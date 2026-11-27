@@ -6,8 +6,10 @@
 
 - 3.0.0 introduces the regions map: states, provinces and other first-level regions through the new, optional `react-svg-worldmap-regions` package (`createRegionsDetailProvider()`), loaded one country at a time as you zoom in. There are no breaking changes: code written for 2.x works unchanged, the default render is the same, and every enhancement stays opt-in.
 
-  - The atlas theme draws region borders as fine solid lines (`0.5` wide, opacity `0.45`); the default theme keeps the dashed region borders of 2.x.
-  - Docs and a new main example (`/examples/regions`) show the atlas theme, Equal Earth, zoom and regions together.
+  - New `theme="atlasLight"`: pale blue water drawn only inside the globe (Equal Earth), white land, soft grey borders.
+  - New `zoom.showRegionLabels` (default `false`) and `regionLabelColor`: region names in small capitals where they fit, never overlapping country labels.
+  - The atlas themes draw region borders as fine solid lines; the default theme keeps the dashed region borders of 2.x.
+  - Docs and a new main example (`/examples/regions`) show `atlasLight`, Equal Earth, zoom up to 16x and labelled regions together.
 
 ## 2.7.0
 

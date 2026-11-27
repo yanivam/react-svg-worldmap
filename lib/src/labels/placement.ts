@@ -139,3 +139,96 @@ export function resolveCountryLabelMapFontSize(
 
   return resolveCountryLabelScreenFontSize(scale, options) / safeMapScale;
 }
+
+/** A region label: small capitals, placed after the country labels. */
+export interface RegionLabelCandidate {
+  regionId: string;
+  countryCode: string;
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  priority: number;
+}
+
+/** Letter spacing of region labels, in em. */
+export const REGION_LABEL_LETTER_SPACING = 0.08;
+// Average width of an upper-case character, in em.
+const UPPER_CASE_CHARACTER_WIDTH = 0.68;
+
+/** Region labels are this much smaller than the country labels. */
+const REGION_LABEL_SIZE_RATIO = 0.6;
+const REGION_LABEL_MIN_SCREEN_SIZE = 9;
+const REGION_LABEL_MAX_SCREEN_SIZE = 12;
+
+/** Region label size in map coordinates, so it renders at the screen size. */
+export function resolveRegionLabelMapFontSize(
+  scale: number,
+  mapScale: number,
+  options: ResolvedZoomOptions,
+): number {
+  const screenSize = clamp(
+    resolveCountryLabelScreenFontSize(scale, options) * REGION_LABEL_SIZE_RATIO,
+    REGION_LABEL_MIN_SCREEN_SIZE,
+    REGION_LABEL_MAX_SCREEN_SIZE,
+  );
+  return screenSize / Math.max(Number.EPSILON, mapScale);
+}
+
+/** A label for a region at `fontSize`, or undefined if it doesn't fit. */
+export function createRegionLabelCandidate(
+  region: { id: string; countryCode: string; name: string },
+  measurement: GeometryMeasurement,
+  fontSize: number,
+): RegionLabelCandidate | undefined {
+  const label = region.name.toUpperCase();
+  const width =
+    label.length *
+    fontSize *
+    (UPPER_CASE_CHARACTER_WIDTH + REGION_LABEL_LETTER_SPACING);
+  const height = fontSize * 1.2;
+  if (measurement.width < width * 1.15 || measurement.height < height * 1.6)
+    return undefined;
+  return {
+    regionId: region.id,
+    countryCode: region.countryCode,
+    label,
+    x: measurement.centroid[0],
+    y: measurement.centroid[1],
+    width,
+    height,
+    priority: measurement.area,
+  };
+}
+
+/**
+ * Keeps the region labels that overlap neither a country label nor a larger
+ * region's label.
+ */
+export function placeRegionLabels(
+  candidates: Array<RegionLabelCandidate | undefined>,
+  countryLabels: readonly CountryLabelCandidate[] = [],
+): RegionLabelCandidate[] {
+  const accepted: RegionLabelCandidate[] = [];
+  const overlaps = (
+    a: { x: number; y: number; width: number; height: number },
+    b: { x: number; y: number; width: number; height: number },
+  ) =>
+    Math.abs(a.x - b.x) * 2 < a.width + b.width &&
+    Math.abs(a.y - b.y) * 2 < a.height + b.height;
+  candidates
+    .filter((candidate): candidate is RegionLabelCandidate =>
+      Boolean(candidate),
+    )
+    .sort((left, right) => right.priority - left.priority)
+    .forEach((candidate) => {
+      if (
+        countryLabels.some((label) => overlaps(label, candidate)) ||
+        accepted.some((label) => overlaps(label, candidate))
+      )
+        return;
+      accepted.push(candidate);
+    });
+  return accepted;
+}

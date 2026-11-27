@@ -13,9 +13,10 @@ export type SizeOption = "sm" | "md" | "lg" | "xl" | "xxl";
 export type ProjectionOption = "mercator" | "equalEarth";
 /**
  * Built-in colour theme. `"default"` keeps the original look; `"atlas"` is a
- * classic atlas style with blue water and light land.
+ * classic atlas style with blue water and light land; `"atlasLight"` is a
+ * lighter atlas with pale blue water drawn only inside the globe.
  */
-export type MapTheme = "default" | "atlas";
+export type MapTheme = "default" | "atlas" | "atlasLight";
 
 /**
  * The SVG layers of the map, in paint order (first is drawn at the back).
@@ -64,6 +65,11 @@ export interface ZoomOptions {
   showControls?: boolean;
   /** Show country names that fit inside their country. Default `true`. */
   showCountryLabels?: boolean;
+  /**
+   * Show region names (with `detailLevel="regions"`) that fit inside their
+   * region, in small capitals, below the country labels. Default `false`.
+   */
+  showRegionLabels?: boolean;
   /** Country label size at zoom level 1, in pixels. Default `12`. */
   countryLabelMinFontSize?: number;
   /** Largest country label size, in pixels. Default `20`. */
@@ -269,9 +275,10 @@ export interface Props<T extends string | number = number> {
   /**
    * Colour theme. `"default"` (the original look) or `"atlas"`: blue water
    * (`#A0D7EB`), slate borders (`#607d86`), light land (`#F4F2F2`) for
-   * countries without data, and borders that stay one pixel wide. Colour
-   * props you pass (`backgroundColor`, `borderColor`, `styleFunction`, ...)
-   * override the theme.
+   * countries without data, and borders that stay one pixel wide.
+   * `"atlasLight"`: pale blue water drawn only inside the globe, white land
+   * and soft grey borders. Colour props you pass (`backgroundColor`,
+   * `borderColor`, `styleFunction`, ...) override the theme.
    */
   theme?: MapTheme;
   frame?: boolean;
@@ -317,6 +324,8 @@ export interface Props<T extends string | number = number> {
   labelColor?: string;
   /** Optional halo drawn behind the country labels. Default: none. */
   labelHaloColor?: string;
+  /** Colour of the region labels (`zoom.showRegionLabels`). */
+  regionLabelColor?: string;
   /**
    * Draw the disputed territories (Crimea, Kashmir areas, West Bank, Gaza,
    * Western Sahara, Kosovo, Taiwan) as an overlay above the countries.

@@ -129,6 +129,53 @@ describe('detailLevel="regions"', () => {
     expect(first!.getAttribute("d")).toMatch(/^M/);
   });
 
+  it("labels regions only with zoom.showRegionLabels", async () => {
+    // Wide regions, so their names fit.
+    const { provider } = makeProvider(() =>
+      Promise.resolve(
+        createReadyDetailResult({
+          ...canada,
+          regions: [
+            { ...canada.regions[0]!, geometry: box(-140, 50, -115, 60) },
+            { ...canada.regions[1]!, geometry: box(-115, 50, -90, 60) },
+          ],
+        }),
+      ),
+    );
+    const labels = (container: HTMLElement) =>
+      [...container.querySelectorAll(".worldmap__region-labels text")].map(
+        (text) => text.textContent,
+      );
+    const off = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        zoom={{ initialScale: 4 }}
+        detailLevel="regions"
+        detailProvider={provider}
+      />,
+    );
+    await waitFor(() => expect(regionPaths(off.container)).toHaveLength(2));
+    expect(off.container.querySelector(".worldmap__region-labels")).toBeNull();
+
+    const on = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        zoom={{ initialScale: 4, showRegionLabels: true }}
+        detailLevel="regions"
+        detailProvider={provider}
+        regionLabelColor="#123456"
+      />,
+    );
+    await waitFor(() => expect(labels(on.container).length).toBeGreaterThan(0));
+    expect(labels(on.container)).toEqual(expect.arrayContaining(["REGION A"]));
+    const text = on.container.querySelector(".worldmap__region-labels text")!;
+    expect(text.getAttribute("fill")).toBe("#123456");
+    expect(text.getAttribute("letter-spacing")).toBe("0.08em");
+    expect(text.getAttribute("data-country-code")).toBe("CA");
+  });
+
   it("does not loop when the parent stores each status", async () => {
     const { provider, loadRegions } = makeProvider();
     let calls = 0;

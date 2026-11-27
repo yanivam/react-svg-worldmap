@@ -13,19 +13,18 @@ export default function Regions(): JSX.Element {
       title="GDP per capita"
       data={gdpData}
       valuePrefix="$"
-      color="#e65100"
+      color="#00897b"
       size="responsive"
-      // Blue water, slate borders, Equal Earth's true-to-area shapes.
-      theme="atlas"
+      // Pale blue water inside the globe, white land, soft grey borders.
+      theme="atlasLight"
       projection="equalEarth"
-      // Drag, double-click or use the buttons to zoom. Country names appear
-      // where they fit, and borders sharpen as you zoom in.
-      zoom
+      // Drag, double-click or use the buttons to zoom, up to 16x. Country
+      // and region names appear where they fit.
+      zoom={{ maxScale: 16, showRegionLabels: true }}
       // Zoomed in far enough, the map draws the states and provinces of the
       // countries in view.
       detailLevel="regions"
       detailProvider={regions}
-      frame
     />
   );
 }

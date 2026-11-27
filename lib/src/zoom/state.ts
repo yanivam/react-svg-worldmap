@@ -10,6 +10,7 @@ export interface ResolvedZoomOptions {
   zoomFactor: number;
   showControls: boolean;
   showCountryLabels: boolean;
+  showRegionLabels: boolean;
   countryLabelMinFontSize: number;
   countryLabelMaxFontSize: number;
   countryLabelZoomGrowthRate: number;

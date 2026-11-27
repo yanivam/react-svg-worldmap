@@ -19,7 +19,7 @@ A lightweight React component for rendering a bundled SVG world map for charts, 
 - CI enforces automated tests and `>90%` coverage
 - Optional dispute metadata and disputed-territory overlay for high-visibility geopolitical cases
 - Opt-in Equal Earth projection alongside the default Mercator projection
-- Opt-in atlas colour theme
+- Opt-in atlas colour themes (`atlas`, and the lighter `atlasLight`)
 - Opt-in zoom and pan, map pins, and country labels
 - Optional states and provinces with the companion [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package, loaded one country at a time as you zoom in
 
@@ -123,9 +123,9 @@ const regions = createRegionsDetailProvider(); // once, outside the component
 
 <WorldMap
   data={data}
-  theme="atlas"
+  theme="atlasLight"
   projection="equalEarth"
-  zoom
+  zoom={{ maxScale: 16, showRegionLabels: true }}
   detailLevel="regions"
   detailProvider={regions}
 />;

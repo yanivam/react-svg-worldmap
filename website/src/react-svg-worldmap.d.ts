@@ -9,7 +9,7 @@ declare module "react-svg-worldmap" {
   export type SizeOption = "sm" | "md" | "lg" | "xl" | "xxl";
   export type ProjectionOption = "mercator" | "equalEarth";
   export const projectionOptions: readonly ProjectionOption[];
-  export type MapTheme = "default" | "atlas";
+  export type MapTheme = "default" | "atlas" | "atlasLight";
   export const mapThemeOptions: readonly MapTheme[];
 
   export interface DataItem<T extends string | number = number> {
@@ -32,6 +32,7 @@ declare module "react-svg-worldmap" {
     zoomFactor?: number;
     showControls?: boolean;
     showCountryLabels?: boolean;
+    showRegionLabels?: boolean;
     countryLabelMinFontSize?: number;
     countryLabelMaxFontSize?: number;
     countryLabelZoomGrowthRate?: number;
@@ -167,6 +168,7 @@ declare module "react-svg-worldmap" {
     pinOutlineColor?: string;
     labelColor?: string;
     labelHaloColor?: string;
+    regionLabelColor?: string;
     showDisputedTerritories?: boolean;
     disputedTerritoryColor?: string;
     disputedTerritoryTooltipFunction?: (

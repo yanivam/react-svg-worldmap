@@ -33,7 +33,7 @@ function country(container: HTMLElement, code: string) {
 
 describe("theme", () => {
   it("lists the themes", () => {
-    expect(mapThemeOptions).toEqual(["default", "atlas"]);
+    expect(mapThemeOptions).toEqual(["default", "atlas", "atlasLight"]);
   });
 
   it("renders the same with theme='default' as without a theme", () => {
@@ -283,5 +283,44 @@ describe("region borders", () => {
     expect(path.getAttribute("stroke-opacity")).toBe("0.45");
     expect(path.getAttribute("stroke-width")).toBe("0.5");
     expect(path.hasAttribute("stroke-dasharray")).toBe(false);
+  });
+});
+
+describe("atlasLight theme", () => {
+  const light = mapThemes.atlasLight;
+
+  it("draws the water only inside the globe with Equal Earth", () => {
+    const { container } = render(
+      <WorldMap data={DATA} theme="atlasLight" projection="equalEarth" />,
+    );
+    const ocean = container.querySelector("[data-map-ocean]")!;
+    expect(ocean.getAttribute("fill")).toBe("none");
+    const globe = container.querySelector(".worldmap__outline")!;
+    expect(globe.getAttribute("fill")).toBe(light.backgroundColor);
+    const figure = container.querySelector("figure")!;
+    expect(figure.style.backgroundColor).toBe("");
+    expect(
+      container.querySelector(".worldmap__land")!.getAttribute("fill"),
+    ).toBe(light.landColor);
+  });
+
+  it("fills the whole box with Mercator, which has no globe outline", () => {
+    const { container } = render(<WorldMap data={DATA} theme="atlasLight" />);
+    expect(
+      container.querySelector("[data-map-ocean]")!.getAttribute("fill"),
+    ).toBe(light.backgroundColor);
+    expect(container.querySelector(".worldmap__outline")).toBeNull();
+  });
+
+  it("leaves the atlas theme's water as it was", () => {
+    const { container } = render(
+      <WorldMap data={DATA} theme="atlas" projection="equalEarth" />,
+    );
+    expect(
+      container.querySelector("[data-map-ocean]")!.getAttribute("fill"),
+    ).toBe(atlas.backgroundColor);
+    expect(
+      container.querySelector(".worldmap__outline")!.getAttribute("fill"),
+    ).toBe("none");
   });
 });

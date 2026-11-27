@@ -3,9 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   createCountryLabelCandidate,
+  createRegionLabelCandidate,
   placeCountryLabels,
+  placeRegionLabels,
   resolveCountryLabelMapFontSize,
   resolveCountryLabelScreenFontSize,
+  resolveRegionLabelMapFontSize,
 } from "../labels/placement.js";
 import type { CountryLabelCandidate } from "../types.js";
 import type { ResolvedZoomOptions } from "../zoom/state.js";
@@ -36,6 +39,7 @@ const zoomOptions: ResolvedZoomOptions = {
   zoomFactor: 1.5,
   showControls: true,
   showCountryLabels: true,
+  showRegionLabels: false,
   countryLabelMinFontSize: 12,
   countryLabelMaxFontSize: 20,
   countryLabelZoomGrowthRate: 0.35,
@@ -118,5 +122,69 @@ describe("label placement", () => {
     expect(resolveCountryLabelMapFontSize(4, 2, zoomOptions)).toBeCloseTo(
       resolveCountryLabelScreenFontSize(4, zoomOptions) / 2,
     );
+  });
+});
+
+describe("region label placement", () => {
+  const measurement = (
+    width: number,
+    height: number,
+    area = width * height,
+  ) => ({
+    bounds: [
+      [0, 0],
+      [width, height],
+    ] as [[number, number], [number, number]],
+    centroid: [width / 2, height / 2] as [number, number],
+    width,
+    height,
+    area,
+  });
+  const region = { id: "US-TX", countryCode: "US", name: "Texas" };
+
+  it("labels a region in capitals when the name fits", () => {
+    const label = createRegionLabelCandidate(region, measurement(100, 40), 8);
+    expect(label).toMatchObject({
+      regionId: "US-TX",
+      countryCode: "US",
+      label: "TEXAS",
+      x: 50,
+      y: 20,
+    });
+    expect(createRegionLabelCandidate(region, measurement(20, 40), 8)).toBe(
+      undefined,
+    );
+    expect(createRegionLabelCandidate(region, measurement(100, 5), 8)).toBe(
+      undefined,
+    );
+  });
+
+  it("drops labels that overlap a country label or a larger region", () => {
+    const big = createRegionLabelCandidate(
+      { ...region, id: "A" },
+      measurement(100, 40, 9000),
+      8,
+    );
+    const small = createRegionLabelCandidate(
+      { ...region, id: "B" },
+      measurement(100, 40, 10),
+      8,
+    );
+    expect(placeRegionLabels([small, big]).map((l) => l.regionId)).toEqual([
+      "A",
+    ]);
+    expect(placeRegionLabels([big], [candidate("Country", 50, 20, 1)])).toEqual(
+      [],
+    );
+    expect(placeRegionLabels([undefined])).toEqual([]);
+  });
+
+  it("sizes region labels smaller than country labels, 9 to 12px", () => {
+    const country = resolveCountryLabelScreenFontSize(3, zoomOptions);
+    expect(resolveRegionLabelMapFontSize(3, 2, zoomOptions) * 2).toBeCloseTo(
+      country * 0.6,
+    );
+    expect(resolveRegionLabelMapFontSize(1, 1, zoomOptions)).toBe(9);
+    expect(resolveRegionLabelMapFontSize(64, 1, zoomOptions)).toBe(12);
   });
 });

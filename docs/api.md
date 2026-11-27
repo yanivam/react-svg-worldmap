@@ -59,11 +59,12 @@ sidebar_position: 4
 | `pinTextColor` | `string` | Color of the pin captions. Default `#1f2937`. |
 | `pinOutlineColor` | `string` | Outline of the pin markers and halo behind their captions. Default `#fff`. |
 | `labelColor` | `string` | Color of the country labels shown with `zoom`. Default `#222`. |
-| `labelHaloColor` | `string` | Halo drawn behind the country labels, for dark or busy maps. Default: none. |
+| `labelHaloColor` | `string` | Halo drawn behind the country and region labels, for dark or busy maps. Default: none. |
+| `regionLabelColor` | `string` | Colour of the region labels (`zoom.showRegionLabels`). Default from the theme (`#555` in the default theme). |
 | `detailLevel` | <code>'countries' &#124; 'regions'</code> | `regions` draws the regions (states, provinces) of the countries in view from `detailProvider`, once zoomed in to `zoom.regionDetailMinScale`. Needs `zoom`. Default `countries`. See [Region detail](#region-detail). |
 | `detailProvider` | `DetailProvider` | Supplies region geometry for `detailLevel="regions"`, for example `createRegionsDetailProvider()` from the optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package. |
 | `onDetailStatusChange` | `(status: DetailProviderResult) => void` | Called when regions start loading, finish or fail for a country, and with `idle` when they are hidden again. |
-| `theme` | <code>'default' &#124; 'atlas'</code> | Colour theme. Default `default` (the original look). `atlas` draws blue water, slate borders and light land, and keeps borders one pixel wide. Colour props you set, including `styleFunction`, override the theme. See [Themes](./customization.md#themes) and the [Atlas theme example](/examples/atlas-theme). |
+| `theme` | <code>'default' &#124; 'atlas' &#124; 'atlasLight'</code> | Colour theme. Default `default` (the original look). `atlas` draws blue water, slate borders and light land, and keeps borders one pixel wide. `atlasLight` draws pale blue water only inside the globe, white land and soft grey borders. Colour props you set, including `styleFunction`, override the theme. See [Themes](./customization.md#themes) and the [Atlas theme example](/examples/atlas-theme). |
 | `projection` | <code>'mercator' &#124; 'equalEarth'</code> | Map projection. Default `mercator`. `equalEarth` shows countries at their true relative size. See [Projections](./customization.md#projections) and the [Equal Earth example](/examples/equal-earth). |
 | :construction: `type` :construction: | `string` | Select type of map you want, either "tooltip" or "marker". <br />:memo: This functionality not only complicates the code, but is infrequently used and needs to be redesigned to make it better. For now it is deprecated and has no effect. :memo: |
 | `styleFunction` | `(context: CountryContext) => React.CSSProperties` | A callback function to customize styling of each country (see [Custom styles example](/examples/custom-style)) |
@@ -121,6 +122,7 @@ type ZoomOptions = {
   zoomFactor?: number; // zoom per button, key or double-click, default 2
   showControls?: boolean; // zoom in / zoom out / reset buttons, default true
   showCountryLabels?: boolean; // default true
+  showRegionLabels?: boolean; // region names in small capitals, default false
   countryLabelMinFontSize?: number; // label size at 1x, in px, default 12
   countryLabelMaxFontSize?: number; // default 20
   countryLabelZoomGrowthRate?: number; // default 0.35
@@ -233,4 +235,4 @@ const provider: DetailProvider = {
 />;
 ```
 
-Region borders are drawn in `borderColor`: dashed at the `strokeOpacity` of the countries in the default theme, and as fine solid lines in the atlas theme. They are in a `<g data-map-sublayer="regions" class="worldmap__regions">` inside the countries layer (so the layer order numbers stay the same); style `.worldmap__regions path` with CSS to change them. `onDetailStatusChange` is called from the load itself, so storing the status in your component can't cause a render loop.
+Region borders are dashed, in `borderColor` at the `strokeOpacity` of the countries, in the default theme, and fine solid lines in the atlas themes. With `zoom={{ showRegionLabels: true }}`, region names that fit inside their region are shown in small capitals (9 to 12 px, `regionLabelColor`), below the country labels and never overlapping them. They are in a `<g data-map-sublayer="regions" class="worldmap__regions">` inside the countries layer (so the layer order numbers stay the same); style `.worldmap__regions path` with CSS to change them. `onDetailStatusChange` is called from the load itself, so storing the status in your component can't cause a render loop.

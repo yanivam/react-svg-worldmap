@@ -34,14 +34,29 @@ export interface ThemeValues {
   /** Keep borders one pixel wide even without zoom. */
   nonScalingStroke: boolean;
   /**
-   * Region borders (`detailLevel="regions"`), drawn in `borderColor`.
-   * `opacity` unset means the map's `strokeOpacity`; `dasharray` unset means
-   * solid lines.
+   * Region borders (`detailLevel="regions"`). `color` unset means
+   * `borderColor`, `opacity` unset means the map's `strokeOpacity`, and
+   * `dasharray` unset means solid lines.
    */
-  regionBorder: { width: number; opacity?: number; dasharray?: string };
+  regionBorder: {
+    width: number;
+    color?: string;
+    opacity?: number;
+    dasharray?: string;
+  };
+  regionLabelColor: string;
+  /**
+   * Where the water is drawn: the whole map box, or only the globe (the
+   * projection's outline; Mercator has no outline, so it fills the box).
+   */
+  oceanShape: "box" | "globe";
 }
 
-export const mapThemeOptions: readonly MapTheme[] = ["default", "atlas"];
+export const mapThemeOptions: readonly MapTheme[] = [
+  "default",
+  "atlas",
+  "atlasLight",
+];
 export const defaultMapTheme: MapTheme = "default";
 
 export const mapThemes: Record<MapTheme, ThemeValues> = {
@@ -55,6 +70,8 @@ export const mapThemes: Record<MapTheme, ThemeValues> = {
     pinOutlineColor: defaultPinOutlineColor,
     nonScalingStroke: false,
     regionBorder: { width: 0.75, dasharray: "3 2" },
+    regionLabelColor: "#555",
+    oceanShape: "box",
   },
   atlas: {
     backgroundColor: "#A0D7EB",
@@ -69,6 +86,25 @@ export const mapThemes: Record<MapTheme, ThemeValues> = {
     nonScalingStroke: true,
     // Fine solid lines, lighter than the country borders.
     regionBorder: { width: 0.5, opacity: 0.45 },
+    regionLabelColor: "#546e7a",
+    oceanShape: "box",
+  },
+  atlasLight: {
+    backgroundColor: "#DCEFF9",
+    borderColor: "#90A4AE",
+    frameColor: "#CFD8DC",
+    labelColor: "#263238",
+    labelHaloColor: "#FFFFFF",
+    pinColor: defaultPinColor,
+    pinTextColor: "#263238",
+    pinOutlineColor: "#fff",
+    landColor: "#FFFFFF",
+    nonScalingStroke: true,
+    // Darker than the country borders' grey, so they show on filled
+    // countries too, but thinner and lighter.
+    regionBorder: { width: 0.5, color: "#455A64", opacity: 0.35 },
+    regionLabelColor: "#455A64",
+    oceanShape: "globe",
   },
 };
 
@@ -88,6 +124,7 @@ export const defaultZoomOptions = {
   zoomFactor: 2,
   showControls: true,
   showCountryLabels: true,
+  showRegionLabels: false,
   countryLabelMinFontSize: 12,
   countryLabelMaxFontSize: 20,
   countryLabelZoomGrowthRate: 0.35,

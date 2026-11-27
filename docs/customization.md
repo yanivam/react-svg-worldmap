@@ -124,22 +124,23 @@ The zoom buttons can be styled through `[aria-label="Map zoom controls"] button`
 
 ## Themes
 
-`theme="atlas"` gives the map a classic atlas look. It is opt-in; without it (or with `theme="default"`) the map renders exactly as before.
+`theme="atlas"` gives the map a classic atlas look, and `theme="atlasLight"` a lighter one whose water is drawn only inside the globe. Both are opt-in; without `theme` (or with `theme="default"`) the map renders exactly as before.
 
 ```tsx
 <WorldMap data={data} theme="atlas" />
 ```
 
-| Value | `default` | `atlas` |
-| --- | --- | --- |
-| `backgroundColor` (water) | `white` | `#A0D7EB` |
-| `borderColor` | `black` | `#607d86` |
-| `frameColor` | `black` | `#607d86` |
-| Countries without data | transparent | `#F4F2F2`, fully opaque |
-| Borders | scale with zoom | always one pixel wide (`vector-effect: non-scaling-stroke`) |
-| `labelColor` / `labelHaloColor` | `#222` / none | `#263238` / `#F4F2F2` |
-| `pinTextColor` | `#1f2937` | `#263238` |
-| Region borders (`detailLevel="regions"`) | dashed, `0.75` wide, at `strokeOpacity` | solid, `0.5` wide, opacity `0.45` |
+| Value | `default` | `atlas` | `atlasLight` |
+| --- | --- | --- | --- |
+| `backgroundColor` (water) | `white` | `#A0D7EB` | `#DCEFF9`, only inside the globe (Equal Earth) |
+| `borderColor` | `black` | `#607d86` | `#90A4AE` |
+| `frameColor` | `black` | `#607d86` | `#CFD8DC` |
+| Countries without data | transparent | `#F4F2F2`, fully opaque | `#FFFFFF`, fully opaque |
+| Borders | scale with zoom | always one pixel wide (`vector-effect: non-scaling-stroke`) | always one pixel wide |
+| `labelColor` / `labelHaloColor` | `#222` / none | `#263238` / `#F4F2F2` | `#263238` / `#FFFFFF` |
+| `regionLabelColor` | `#555` | `#546e7a` | `#455A64` |
+| `pinTextColor` | `#1f2937` | `#263238` | `#263238` |
+| Region borders (`detailLevel="regions"`) | dashed, `0.75` wide, at `strokeOpacity` | solid, `0.5` wide, opacity `0.45` | solid, `0.5` wide, `#455A64` at opacity `0.35` |
 
 - Countries with data keep the `color` prop and its opacity scale. Under `atlas` the land is drawn once beneath the countries (`<path class="worldmap__land" data-map-sublayer="land">` in the countries layer), so they read against land, not water.
 - Any colour prop you pass wins over the theme: `backgroundColor`, `borderColor`, `frameColor`, the pin and label colour props, and `styleFunction`, which replaces the theme's country style entirely.

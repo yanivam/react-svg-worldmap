@@ -38,11 +38,17 @@ import { useZoom } from "./zoom/useZoom.js";
 import { projectMapPins } from "./pins/mapPins.js";
 import {
   createCountryLabelCandidateFromAnchor,
+  createRegionLabelCandidate,
   measureCountryLabelAnchor,
   placeCountryLabels,
+  placeRegionLabels,
+  REGION_LABEL_LETTER_SPACING,
   resolveCountryLabelMapFontSize,
+  resolveRegionLabelMapFontSize,
 } from "./labels/placement.js";
 import type { CountryLabelAnchor } from "./labels/placement.js";
+import { getLargestGeometryPart, measureFeature } from "./zoom/geometry.js";
+import type { GeometryMeasurement } from "./zoom/geometry.js";
 import { disputedTerritories, getDisputeByCountryCode } from "./disputes.js";
 import { disputedTerritoryFeatures } from "./disputedTerritoryAreas.js";
 import {
@@ -215,6 +221,39 @@ function getRegionPaths(
   return paths;
 }
 
+// Where each region's label would go (its largest part), per collection and
+// projection, measured only when region labels are shown.
+const regionAnchorCache = new WeakMap<
+  RegionCollection,
+  Map<ProjectionOption, GeometryMeasurement[]>
+>();
+function getRegionAnchors(
+  collection: RegionCollection,
+  option: ProjectionOption,
+): GeometryMeasurement[] {
+  let byProjection = regionAnchorCache.get(collection);
+  if (!byProjection) {
+    byProjection = new Map();
+    regionAnchorCache.set(collection, byProjection);
+  }
+  let anchors = byProjection.get(option);
+  if (!anchors) {
+    const { pathGenerator } = getProjection(option);
+    anchors = collection.regions.map((region) =>
+      measureFeature(
+        pathGenerator,
+        getLargestGeometryPart(pathGenerator, {
+          type: "Feature",
+          properties: {},
+          geometry: region.geometry,
+        }),
+      ),
+    );
+    byProjection.set(option, anchors);
+  }
+  return anchors;
+}
+
 function toValue({ value }: DataItem<string | number>): number {
   return typeof value === "string" ? 0 : value;
 }
@@ -272,6 +311,7 @@ export default function WorldMap<T extends number | string>(
     pinColor = themeValues.pinColor,
     pinTextColor = themeValues.pinTextColor,
     pinOutlineColor = themeValues.pinOutlineColor,
+    regionLabelColor = themeValues.regionLabelColor,
   } = props;
   const { landColor, regionBorder } = themeValues;
   const [figureEl, setFigureEl] = useState<HTMLElement | null>(null);
@@ -295,6 +335,8 @@ export default function WorldMap<T extends number | string>(
     ? projectionProp
     : defaultProjection;
   const layout = projectionLayouts[projection];
+  // Water only inside the globe, for projections that draw its outline.
+  const oceanInGlobe = themeValues.oceanShape === "globe" && layout.outline;
   const height = width * layout.heightRatio;
   const {
     options: zoomOptions,
@@ -566,6 +608,39 @@ export default function WorldMap<T extends number | string>(
     [labelFontSize, projection, showCountryLabels],
   );
 
+  // Region labels: smaller, in small capitals, kept only where they fit
+  // inside their region without overlapping a country label.
+  const showRegionLabels =
+    zoomOptions.showRegionLabels && regionPaths.length > 0;
+  const regionLabelFontSize = resolveRegionLabelMapFontSize(
+    zoomState.scale,
+    mapScale,
+    zoomOptions,
+  );
+  const readyCollections = visibleCountryCodes.flatMap((countryCode) => {
+    const result: DetailProviderResult | undefined = regionResults[countryCode];
+    return result && isReadyDetailResult(result) ? [result.collection] : [];
+  });
+  const regionLabels = showRegionLabels
+    ? placeRegionLabels(
+        readyCollections.flatMap((collection) => {
+          const anchors = getRegionAnchors(collection, projection);
+          return collection.regions.map((region, i) =>
+            createRegionLabelCandidate(
+              {
+                id: region.id,
+                countryCode: region.countryCode.toUpperCase(),
+                name: region.name,
+              },
+              anchors[i]!,
+              regionLabelFontSize,
+            ),
+          );
+        }),
+        countryLabels,
+      )
+    : [];
+
   // Pins render with or without zoom; overlapping ones are dropped. They are
   // sized in screen pixels, so wait until the map has a width.
   const showPins =
@@ -606,7 +681,7 @@ export default function WorldMap<T extends number | string>(
           y={0}
           width="100%"
           height="100%"
-          fill={backgroundColor}
+          fill={oceanInGlobe ? "none" : backgroundColor}
           aria-hidden="true"
         />
       </g>
@@ -626,7 +701,7 @@ export default function WorldMap<T extends number | string>(
           <path
             className="worldmap__outline"
             d={pathGenerator({ type: "Sphere" })!}
-            fill="none"
+            fill={oceanInGlobe ? backgroundColor : "none"}
             stroke={borderColor}
             strokeOpacity={strokeOpacity}
             vectorEffect={vectorEffect}
@@ -664,7 +739,7 @@ export default function WorldMap<T extends number | string>(
                 data-region-name={region.name}
                 data-country-code={region.countryCode}
                 fill="none"
-                stroke={borderColor}
+                stroke={regionBorder.color ?? borderColor}
                 strokeOpacity={regionBorder.opacity ?? strokeOpacity}
                 strokeWidth={regionBorder.width}
                 strokeDasharray={regionBorder.dasharray}
@@ -691,6 +766,40 @@ export default function WorldMap<T extends number | string>(
           <TextLabel {...labelProps} key={labelProps.label} />
         ))}
       </g>
+      {showRegionLabels && (
+        <g
+          className="worldmap__region-labels"
+          data-map-layer="region-labels"
+          transform={mapTransform}
+          style={layerStyle}
+          pointerEvents="none"
+          aria-hidden="true">
+          {regionLabels.map((label) => (
+            <TextLabel
+              key={label.regionId}
+              label={label.label}
+              x={label.x}
+              y={label.y}
+              data-region-id={label.regionId}
+              data-country-code={label.countryCode}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontSize={regionLabelFontSize}
+              letterSpacing={`${REGION_LABEL_LETTER_SPACING}em`}
+              fill={regionLabelColor}
+              {...(labelHaloColor != null
+                ? {
+                    paintOrder: "stroke",
+                    stroke: labelHaloColor,
+                    strokeWidth: 2 / mapScale,
+                    strokeOpacity: 0.8,
+                    strokeLinejoin: "round" as const,
+                  }
+                : {})}
+            />
+          ))}
+        </g>
+      )}
       {showCountryLabels && (
         <g
           className="worldmap__country-labels"
@@ -764,7 +873,7 @@ export default function WorldMap<T extends number | string>(
       <figure
         ref={setFigureEl}
         className="worldmap__figure-container"
-        style={{ backgroundColor }}>
+        style={oceanInGlobe ? {} : { backgroundColor }}>
         {title && (
           <figcaption className="worldmap__figure-caption">{title}</figcaption>
         )}
