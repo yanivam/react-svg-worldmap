@@ -15,6 +15,9 @@ Focus on simple and free.
 - No internet dependency - All the data is local, no calls to a back-end server.
 - Easy to learn, easy to use, easy to customize.
 - Two projections: the familiar Mercator (default) and the equal-area Equal Earth.
+- Optional states and provinces with the [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package, loaded one country at a time as you zoom in.
+
+See it all together in the [states and provinces example](/examples/regions).
 
 ## Yet another package for world map...but why?
 

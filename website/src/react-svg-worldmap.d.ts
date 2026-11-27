@@ -36,6 +36,9 @@ declare module "react-svg-worldmap" {
     countryLabelMaxFontSize?: number;
     countryLabelZoomGrowthRate?: number;
     showPins?: boolean;
+    detailedGeometry?: boolean;
+    detailedGeometryMinScale?: number;
+    regionDetailMinScale?: number;
   }
 
   export interface MapPin {
@@ -45,6 +48,39 @@ declare module "react-svg-worldmap" {
     countryCode?: ISOCode;
     kind?: string;
     priority?: number;
+  }
+
+  export type DetailLevel = "countries" | "regions";
+  export type DetailStatus =
+    "idle" | "loading" | "ready" | "unavailable" | "failed";
+
+  export interface RegionFeature {
+    id: string;
+    countryCode: ISOCode;
+    name: string;
+    geometry: GeoJSON.Polygon | GeoJSON.MultiPolygon;
+  }
+
+  export interface RegionCollection {
+    countryCode: ISOCode;
+    countryName?: string;
+    coverageStatus?: "complete" | "partial" | "experimental";
+    regions: readonly RegionFeature[];
+    sourceSummary?: string;
+    sourceUrl?: string;
+  }
+
+  export interface DetailProviderResult {
+    status: DetailStatus;
+    layer: "regions";
+    countryCode?: ISOCode;
+    collection?: RegionCollection;
+    warning?: string;
+  }
+
+  export interface DetailProvider {
+    supports: (countryCode: ISOCode) => boolean;
+    loadRegions: (countryCode: ISOCode) => Promise<DetailProviderResult>;
   }
 
   export type DisputeTier = "tier-1";
@@ -122,6 +158,9 @@ declare module "react-svg-worldmap" {
     richInteraction?: boolean;
     zoom?: boolean | ZoomOptions;
     onZoomChange?: (state: ZoomState) => void;
+    detailLevel?: DetailLevel;
+    detailProvider?: DetailProvider;
+    onDetailStatusChange?: (status: DetailProviderResult) => void;
     pins?: readonly MapPin[];
     pinColor?: string;
     pinTextColor?: string;
@@ -158,4 +197,17 @@ declare module "react-svg-worldmap" {
     props: Props<T>,
   ): React.JSX.Element;
   export default WorldMap;
+}
+
+/** Type shim for the optional regions package (see above). */
+declare module "react-svg-worldmap-regions" {
+  import type { DetailProvider } from "react-svg-worldmap";
+
+  export interface RegionsDetailProviderOptions {
+    countries?: readonly string[];
+    exclude?: readonly string[];
+  }
+  export function createRegionsDetailProvider(
+    options?: RegionsDetailProviderOptions,
+  ): DetailProvider;
 }

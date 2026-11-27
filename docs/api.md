@@ -60,8 +60,8 @@ sidebar_position: 4
 | `pinOutlineColor` | `string` | Outline of the pin markers and halo behind their captions. Default `#fff`. |
 | `labelColor` | `string` | Color of the country labels shown with `zoom`. Default `#222`. |
 | `labelHaloColor` | `string` | Halo drawn behind the country labels, for dark or busy maps. Default: none. |
-| `detailLevel` | <code>'countries' &#124; 'regions'</code> | `regions` draws the regions (states, provinces) of the countries in view from `detailProvider`, as dashed borders, once zoomed in to `zoom.regionDetailMinScale`. Needs `zoom`. Default `countries`. See [Region detail](#region-detail). |
-| `detailProvider` | `DetailProvider` | Supplies region geometry for `detailLevel="regions"`. |
+| `detailLevel` | <code>'countries' &#124; 'regions'</code> | `regions` draws the regions (states, provinces) of the countries in view from `detailProvider`, once zoomed in to `zoom.regionDetailMinScale`. Needs `zoom`. Default `countries`. See [Region detail](#region-detail). |
+| `detailProvider` | `DetailProvider` | Supplies region geometry for `detailLevel="regions"`, for example `createRegionsDetailProvider()` from the optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package. |
 | `onDetailStatusChange` | `(status: DetailProviderResult) => void` | Called when regions start loading, finish or fail for a country, and with `idle` when they are hidden again. |
 | `theme` | <code>'default' &#124; 'atlas'</code> | Colour theme. Default `default` (the original look). `atlas` draws blue water, slate borders and light land, and keeps borders one pixel wide. Colour props you set, including `styleFunction`, override the theme. See [Themes](./customization.md#themes) and the [Atlas theme example](/examples/atlas-theme). |
 | `projection` | <code>'mercator' &#124; 'equalEarth'</code> | Map projection. Default `mercator`. `equalEarth` shows countries at their true relative size. See [Projections](./customization.md#projections) and the [Equal Earth example](/examples/equal-earth). |
@@ -176,7 +176,19 @@ The detailed data (about 2.4 MB, 360 kB gzipped) is a separate file, `dist/map-a
 
 ### Region detail
 
-`detailLevel="regions"` draws the regions of the countries in view as dashed borders once zoomed in to `regionDetailMinScale` (default 4). The regions come from a `detailProvider`: the map asks it for each country in view that it `supports`, once per country for the same provider.
+`detailLevel="regions"` draws the regions of the countries in view once zoomed in to `regionDetailMinScale` (default 4). The regions come from a `detailProvider`: the map asks it for each country in view that it `supports`, once per country for the same provider.
+
+The optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package is a ready-made provider: states and provinces for 175 countries from Natural Earth, one lazily loaded file per country, so nothing downloads until the map is zoomed in on a country.
+
+```tsx
+import { createRegionsDetailProvider } from "react-svg-worldmap-regions";
+
+const regions = createRegionsDetailProvider(); // once, outside the component
+
+<WorldMap data={data} zoom detailLevel="regions" detailProvider={regions} />;
+```
+
+You can also write your own provider:
 
 ```ts
 type DetailProvider = {
@@ -221,4 +233,4 @@ const provider: DetailProvider = {
 />;
 ```
 
-Region borders are drawn in `borderColor` at the `strokeOpacity` of the countries, in a `<g data-map-sublayer="regions" class="worldmap__regions">` inside the countries layer (so the layer order numbers stay the same); style `.worldmap__regions path` with CSS to change them. `onDetailStatusChange` is called from the load itself, so storing the status in your component can't cause a render loop.
+Region borders are drawn in `borderColor`: dashed at the `strokeOpacity` of the countries in the default theme, and as fine solid lines in the atlas theme. They are in a `<g data-map-sublayer="regions" class="worldmap__regions">` inside the countries layer (so the layer order numbers stay the same); style `.worldmap__regions path` with CSS to change them. `onDetailStatusChange` is called from the load itself, so storing the status in your component can't cause a render loop.

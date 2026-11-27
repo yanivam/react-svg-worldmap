@@ -1,25 +1,17 @@
 <!--
 Sync Impact Report
-Version change: template -> 1.0.0
+Version change: 1.0.0 -> 1.1.0
 Modified principles:
-- Placeholder principle 1 -> I. Open Source Stewardship
-- Placeholder principle 2 -> II. Political and Geopolitical Neutrality
-- Placeholder principle 3 -> III. Quality Gates Are Non-Negotiable
-- Placeholder principle 4 -> IV. Accessible, Lightweight React Library
-- Placeholder principle 5 -> V. Release Integrity and Compatibility
-Added sections:
-- Project Constraints
-- Development Workflow and Review Gates
-Removed sections:
-- Placeholder SECTION_2_NAME
-- Placeholder SECTION_3_NAME
+- V. Release Integrity and Compatibility: enhancements are opt-in; no breaking changes across the 2.x and 3.x lines; test suite runs with and without optional companion packages
+Added sections: none
+Expanded sections:
+- Project Constraints: optional companion packages (react-svg-worldmap-regions)
+Removed sections: none
 Templates requiring updates:
-- ✅ .specify/templates/plan-template.md
-- ✅ .specify/templates/spec-template.md
-- ✅ .specify/templates/tasks-template.md
-- ✅ .specify/extensions/git/commands/*.md reviewed; no update needed
-- ✅ README.md reviewed; no update needed
-- ✅ docs/map-data-policy.md reviewed; no update needed
+- ✅ .specify/templates/plan-template.md: Release Integrity check adds opt-in and no-breaking-change items
+- ✅ .specify/templates/spec-template.md reviewed; no update needed
+- ✅ .specify/templates/tasks-template.md reviewed; no update needed
+- ✅ README.md and docs/map-data-policy.md updated for the regions package
 Follow-up TODOs: None
 -->
 
@@ -55,11 +47,15 @@ Rationale: The package's value is a simple, bundled, accessible map component th
 
 Published artifacts MUST match the documented package API: ESM, CJS, TypeScript declarations, README content, and npm package contents MUST be generated and verified before release. Breaking API, peer dependency, runtime support, or map policy changes MUST use an appropriate semantic version change and include consumer-facing documentation. Generated docs such as `lib/README.md` MUST stay in sync with their source files.
 
-Rationale: Consumers rely on package metadata, module formats, and docs matching the release they install.
+Every enhancement MUST be opt-in. Releases in the 2.x and 3.x lines MUST NOT break code written for 2.x: the default render and the behavior of every existing prop stay the same, and the default-render snapshot test MUST keep passing unchanged. Behavior that depends on an optional companion package MUST be tested both with and without it.
+
+Rationale: Consumers rely on package metadata, module formats, and docs matching the release they install, and on upgrades that need no code changes.
 
 ## Project Constraints
 
 The repository is a Yarn workspace with `lib` as the published React package and `website` as the documentation and examples site. Node `>=18` is the minimum supported development and package runtime baseline unless a future governance amendment changes it.
+
+Optional companion packages (currently `react-svg-worldmap-regions`, for states and provinces) live in their own repositories, depend on this package as a peer dependency covering every supported major, load their data lazily, and adopt this constitution. Map data they ship MUST follow `docs/map-data-policy.md`.
 
 Feature plans MUST identify whether a change affects the published package, website, map data policy, release process, or generated documentation. Plans that touch map geometry or geopolitical naming MUST include a neutrality review. Plans that touch package outputs MUST include build, packaging, and smoke-test validation.
 
@@ -85,4 +81,4 @@ Versioning follows semantic versioning for governance:
 
 Compliance review is required during specification, planning, implementation, and release validation. A change that cannot satisfy a principle MUST document the violation, rejected alternatives, mitigation plan, and maintainer approval before implementation proceeds.
 
-**Version**: 1.0.0 | **Ratified**: 2026-04-26 | **Last Amended**: 2026-04-26
+**Version**: 1.1.0 | **Ratified**: 2026-04-26 | **Last Amended**: 2026-11-27

@@ -30,6 +30,7 @@ module.exports = {
           type: "dropdown",
           label: "Examples",
           items: [
+            { to: "/examples/regions", label: "States and provinces" },
             { to: "/examples/equal-earth", label: "Equal Earth" },
             { to: "/examples/atlas-theme", label: "Atlas theme" },
             { to: "/examples/sizing", label: "Sizing" },

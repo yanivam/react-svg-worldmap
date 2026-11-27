@@ -8,9 +8,15 @@ All examples share one small data set (`website/src/data/CountryData.ts`): popul
 
 Every example follows the site's light or dark mode. A small hook (`website/src/components/mapTheme.ts`) picks `backgroundColor`, `borderColor`, `strokeOpacity` and the tooltip colors for the current mode, and each example spreads them on `WorldMap` with `{...theme}`.
 
+## [examples/regions](/examples/regions)
+
+- **Start here.** The best-looking setup in a few props: GDP per capita with `theme="atlas"`, `projection="equalEarth"` and `zoom`, plus the states and provinces of the optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package.
+- Zoom in and the map sharpens its borders, names the countries that fit, and draws the regions of the countries in view. Each country's regions download the first time you zoom in on it.
+- Without the regions package (drop `detailLevel` and `detailProvider`), the same map works as before.
+
 ## [examples/equal-earth](/examples/equal-earth)
 
-- Population map with `projection="equalEarth"`, plus a menu to compare with Mercator. This is the recommended setup to start from.
+- Population map with `projection="equalEarth"`, plus a menu to compare with Mercator. A good setup to start from without the regions package.
 - Also turns on `zoom` and the automatic country labels, and loads the detailed borders as you zoom in. Drag to pan, double-click or use the buttons to zoom, or hold ctrl (⌘) and scroll.
 - In Equal Earth, Greenland shrinks and Africa shows its true relative size.
 

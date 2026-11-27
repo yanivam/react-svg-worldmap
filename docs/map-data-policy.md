@@ -109,6 +109,16 @@ With `zoom`, the map draws more detailed country borders once zoomed in. They ar
 - Countries and territories that the default map does not include (for example Andorra, Monaco, Singapore, Malta, or Gibraltar) are left out of the detailed borders too. The generator fails on any Natural Earth unit that is not explicitly listed, so new source units need a policy decision.
 - Some countries gain outlying islands or overseas territories that the coarser default map omits (for example French overseas departments or the Caribbean Netherlands).
 
+## Regions (Optional Companion Package)
+
+States, provinces, and other first-level regions are not part of this package. The optional [`react-svg-worldmap-regions`](https://github.com/yanivam/react-svg-worldmap-regions) package supplies them through `detailProvider`, and follows this policy:
+
+- Source: `Natural Earth Admin 1 States, Provinces` (10m), v5.1.2, public domain, pinned by SHA-256.
+- Regions only subdivide the countries this map draws. Every region must lie inside the country that the detailed borders above draw it in; the generator checks this for every region and fails otherwise, so the two layers never disagree on a disputed boundary.
+- Crimea (UA-43) and Sevastopol (UA-40) are regions of Ukraine. Natural Earth's default view places them in Russia; the generator moves them and fails if they end up anywhere else.
+- Countries and territories the map does not draw get no regions.
+- Recognition-sensitive cases are listed in that repository's `docs/map-data.md`.
+
 ## Maintenance Workflow
 
 When maintainers need to revisit a geopolitical case or update the bundled map:

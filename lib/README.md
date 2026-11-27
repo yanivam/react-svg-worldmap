@@ -21,6 +21,7 @@ A lightweight React component for rendering a bundled SVG world map for charts, 
 - Opt-in Equal Earth projection alongside the default Mercator projection
 - Opt-in atlas colour theme
 - Opt-in zoom and pan, map pins, and country labels
+- Optional states and provinces with the companion [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package, loaded one country at a time as you zoom in
 
 ## Documentation & Examples
 
@@ -106,6 +107,29 @@ Pass `zoom` for zoom and pan with buttons, drag, double-click, keyboard, and ctr
 When zoomed in to 2x or more, the map draws sharper (Natural Earth 10m) country borders, loaded on demand as a separate file that is not part of the default bundle. With `detailLevel="regions"` and a `detailProvider`, it also draws the regions of the countries in view.
 
 Colors are props: `pinColor`, `pinTextColor`, `pinOutlineColor`, `labelColor`, and `labelHaloColor`. Both projections are supported. Without `zoom`, `richInteraction` and the default render are unchanged. See the [API docs](https://yanivam.github.io/react-svg-worldmap/api#zoom-and-pan).
+
+## States And Provinces
+
+The optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package adds the regions (states, provinces) of 175 countries. Each country is its own file that downloads only when the map is zoomed in on it; without the package, nothing changes.
+
+```bash
+npm install react-svg-worldmap-regions
+```
+
+```tsx
+import { createRegionsDetailProvider } from "react-svg-worldmap-regions";
+
+const regions = createRegionsDetailProvider(); // once, outside the component
+
+<WorldMap
+  data={data}
+  theme="atlas"
+  projection="equalEarth"
+  zoom
+  detailLevel="regions"
+  detailProvider={regions}
+/>;
+```
 
 ## Data Sources And Neutrality Policy
 

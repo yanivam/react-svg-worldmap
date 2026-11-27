@@ -35,7 +35,7 @@ Document pass/fail status and evidence for each gate:
 - **Political and Geopolitical Neutrality**: Map data, country names, borders, codes, disputed territories, and docs are unaffected OR reviewed against `docs/map-data-policy.md` and `docs/map-data-overrides.json`.
 - **Quality Gates**: Plan includes formatting, linting, type checking, tests, build, package smoke tests where relevant, and coverage above the project threshold. No package/build/test warnings are hidden.
 - **Accessible, Lightweight React Library**: SVG accessibility behavior, bundle impact, runtime dependencies, and React compatibility are preserved.
-- **Release Integrity and Compatibility**: ESM/CJS/types/package contents, generated README files, semantic versioning, and release notes impact are identified.
+- **Release Integrity and Compatibility**: ESM/CJS/types/package contents, generated README files, semantic versioning, and release notes impact are identified; the change is opt-in and breaks no 2.x code, and behavior that depends on an optional companion package is tested with and without it.
 
 ## Project Structure
 
