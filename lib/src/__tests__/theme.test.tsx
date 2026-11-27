@@ -3,10 +3,11 @@ import { describe, it, expect, vi } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 
 import WorldMap, {
+  createReadyDetailResult,
   mapThemeOptions,
   preloadDetailedCountryGeometry,
 } from "../index.js";
-import type { MapTheme, ProjectionOption } from "../index.js";
+import type { DetailProvider, MapTheme, ProjectionOption } from "../index.js";
 import { mapThemes } from "../constants.js";
 
 // The tooltip needs browser layout APIs.
@@ -215,4 +216,72 @@ describe("atlas theme", () => {
       expect(country(container, "FR").style.fill.toLowerCase()).toBe("#f4f2f2");
     },
   );
+});
+
+describe("region borders", () => {
+  // One region in western Canada, which zoom 4 shows (top-left corner).
+  const provider: DetailProvider = {
+    supports: () => true,
+    loadRegions: (countryCode) =>
+      Promise.resolve(
+        createReadyDetailResult({
+          countryCode,
+          regions: [
+            {
+              id: `${countryCode}-1`,
+              countryCode,
+              name: "Region",
+              geometry: {
+                type: "Polygon",
+                coordinates: [
+                  [
+                    [-125, 50],
+                    [-125, 60],
+                    [-115, 60],
+                    [-115, 50],
+                    [-125, 50],
+                  ],
+                ],
+              },
+            },
+          ],
+        }),
+      ),
+  };
+
+  function firstRegion(theme: MapTheme) {
+    const { container } = render(
+      <WorldMap
+        data={DATA}
+        theme={theme}
+        size={640}
+        zoom={{ initialScale: 4 }}
+        detailLevel="regions"
+        detailProvider={provider}
+      />,
+    );
+    return waitFor(() => {
+      const path = container.querySelector(
+        '[data-map-sublayer="regions"] path',
+      );
+      if (!path) throw new Error("No region drawn yet");
+      return path;
+    });
+  }
+
+  it("are dashed in the default theme, as in 2.x", async () => {
+    const path = await firstRegion("default");
+    expect(path.getAttribute("stroke")).toBe("black");
+    expect(path.getAttribute("stroke-opacity")).toBe("0.2");
+    expect(path.getAttribute("stroke-width")).toBe("0.75");
+    expect(path.getAttribute("stroke-dasharray")).toBe("3 2");
+  });
+
+  it("are fine solid lines in the atlas theme", async () => {
+    const path = await firstRegion("atlas");
+    expect(path.getAttribute("stroke")).toBe(atlas.borderColor);
+    expect(path.getAttribute("stroke-opacity")).toBe("0.45");
+    expect(path.getAttribute("stroke-width")).toBe("0.5");
+    expect(path.hasAttribute("stroke-dasharray")).toBe(false);
+  });
 });

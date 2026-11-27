@@ -33,6 +33,12 @@ export interface ThemeValues {
   landColor?: string;
   /** Keep borders one pixel wide even without zoom. */
   nonScalingStroke: boolean;
+  /**
+   * Region borders (`detailLevel="regions"`), drawn in `borderColor`.
+   * `opacity` unset means the map's `strokeOpacity`; `dasharray` unset means
+   * solid lines.
+   */
+  regionBorder: { width: number; opacity?: number; dasharray?: string };
 }
 
 export const mapThemeOptions: readonly MapTheme[] = ["default", "atlas"];
@@ -48,6 +54,7 @@ export const mapThemes: Record<MapTheme, ThemeValues> = {
     pinTextColor: defaultPinTextColor,
     pinOutlineColor: defaultPinOutlineColor,
     nonScalingStroke: false,
+    regionBorder: { width: 0.75, dasharray: "3 2" },
   },
   atlas: {
     backgroundColor: "#A0D7EB",
@@ -60,6 +67,8 @@ export const mapThemes: Record<MapTheme, ThemeValues> = {
     pinOutlineColor: "#fff",
     landColor: "#F4F2F2",
     nonScalingStroke: true,
+    // Fine solid lines, lighter than the country borders.
+    regionBorder: { width: 0.5, opacity: 0.45 },
   },
 };
 

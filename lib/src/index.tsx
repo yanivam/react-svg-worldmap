@@ -273,7 +273,7 @@ export default function WorldMap<T extends number | string>(
     pinTextColor = themeValues.pinTextColor,
     pinOutlineColor = themeValues.pinOutlineColor,
   } = props;
-  const { landColor } = themeValues;
+  const { landColor, regionBorder } = themeValues;
   const [figureEl, setFigureEl] = useState<HTMLElement | null>(null);
   const containerRef = useRef<SVGSVGElement>(null);
   const containerWidth = useContainerWidth(figureEl);
@@ -665,9 +665,9 @@ export default function WorldMap<T extends number | string>(
                 data-country-code={region.countryCode}
                 fill="none"
                 stroke={borderColor}
-                strokeOpacity={strokeOpacity}
-                strokeWidth={0.75}
-                strokeDasharray="3 2"
+                strokeOpacity={regionBorder.opacity ?? strokeOpacity}
+                strokeWidth={regionBorder.width}
+                strokeDasharray={regionBorder.dasharray}
                 vectorEffect="non-scaling-stroke"
               />
             ))}
