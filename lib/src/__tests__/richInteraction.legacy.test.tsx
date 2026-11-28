@@ -21,7 +21,7 @@ const transformFor = (scale: number, x: number, y: number) =>
 
 function setup() {
   const utils = render(<WorldMap data={DATA} size={400} richInteraction />);
-  const svg = utils.container.querySelector<SVGSVGElement>('svg[role="img"]')!;
+  const svg = utils.container.querySelector<SVGSVGElement>("svg[aria-label]")!;
   const countries = utils.container.querySelector(
     '[data-map-layer="countries"]',
   )!;
@@ -124,7 +124,7 @@ describe("richInteraction markup", () => {
       <WorldMap data={DATA} size={400} richInteraction />,
     );
     expect(
-      container.querySelector('svg[role="img"]')!.getAttributeNames(),
+      container.querySelector("svg[aria-label]")!.getAttributeNames(),
     ).toEqual([
       "role",
       "aria-label",

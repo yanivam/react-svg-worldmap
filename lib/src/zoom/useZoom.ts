@@ -57,17 +57,17 @@ const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
 // Whether the user asked for reduced motion. False on the server, when
 // matchMedia is missing, and while `enabled` is false.
-function usePrefersReducedMotion(enabled: boolean): boolean {
+function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
-    if (!enabled || typeof window.matchMedia !== "function") return undefined;
+    if (typeof window.matchMedia !== "function") return undefined;
     const query = window.matchMedia(reducedMotionQuery);
     const update = () => setReduced(query.matches);
     update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
-  }, [enabled]);
-  return enabled && reduced;
+  }, []);
+  return reduced;
 }
 
 const zoomKeyShortcuts = "+ - Escape ArrowUp ArrowDown ArrowLeft ArrowRight";
@@ -112,7 +112,8 @@ export function useZoom({
   );
   const [status, setStatus] = useState("Map zoom reset");
   const [dragging, setDragging] = useState(false);
-  const reducedMotion = usePrefersReducedMotion(enabled);
+  // With or without zoom: the layers' transition stops for reduced motion.
+  const reducedMotion = usePrefersReducedMotion();
   const stateRef = useRef(state);
   const onZoomChangeRef = useRef(onZoomChange);
   onZoomChangeRef.current = onZoomChange;
@@ -154,9 +155,13 @@ export function useZoom({
         options.maxScale,
       ),
     );
+    // The level makes each message different, so screen readers announce
+    // every step.
+    const level = `${Math.round(stateRef.current.scale * 10) / 10}x`;
     if (factor > 1)
-      setStatus(changed ? "Map zoomed in" : "Map at maximum zoom");
-    else setStatus(changed ? "Map zoomed out" : "Map at minimum zoom");
+      setStatus(changed ? `Map zoomed in to ${level}` : "Map at maximum zoom");
+    else
+      setStatus(changed ? `Map zoomed out to ${level}` : "Map at minimum zoom");
   };
 
   const centre: [number, number] = [width / 2, height / 2];

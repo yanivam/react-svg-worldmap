@@ -82,7 +82,7 @@ describe("zoom.showWater", () => {
         <WorldMap data={DATA} size={640} zoom={{ showWater: true }} />,
       );
       // Double-click three times on the Great Lakes (zoom 2, 4, 8).
-      const svg = container.querySelector('svg[role="img"]')!;
+      const svg = container.querySelector("svg[aria-label]")!;
       for (let i = 0; i < 3; i += 1)
         fireEvent.doubleClick(svg, { clientX: 165, clientY: 230 });
       await waitFor(

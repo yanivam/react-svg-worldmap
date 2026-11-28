@@ -61,6 +61,7 @@ sidebar_position: 4
 | `pinOutlineColor` | `string` | Outline of the pin markers and halo behind their captions. Default `#fff`. |
 | `labelColor` | `string` | Color of the country labels shown with `zoom`. Default `#222`. |
 | `labelHaloColor` | `string` | Halo drawn behind the country and region labels, for dark or busy maps. Default: none. |
+| `dataList` | `boolean \| "visible"` | Also list each country with data, as its tooltip text, in an HTML list after the map, for screen readers and keyboard users. `true` hides it visually, `"visible"` shows it. Default `false`. |
 | `showAntarctica` | `boolean` | Draw Antarctica, as land without data (no tooltip, no data). Default `true` since 3.0.0; `false` gives the 2.x map. |
 | `waterLabelColor` | `string` | Colour of the ocean, sea and lake labels (`zoom.showWater`). Default from the theme. |
 | `regionLabelColor` | `string` | Colour of the region labels (`zoom.showRegionLabels`). Default from the theme (`#555` in the default theme). |
@@ -153,7 +154,8 @@ type MapPin = {
   countryCode?: ISOCode; // written to data-country-code
   kind?: string; // written to data-map-pin, default "pin"
   color?: string; // this pin's marker colour; default the pinColor prop
-  tooltip?: string; // tooltip text on hover; without it the pin ignores the pointer
+  shape?: "pin" | "square" | "diamond"; // marker head, so pins differ by more than colour; default "pin"
+  tooltip?: string; // tooltip on hover and focus; the pin then has a 24 px target, a Tab stop and this text as its name. Without it the pin ignores the pointer
   priority?: number; // higher wins when pins overlap; default: earlier pins win
 };
 ```
@@ -163,10 +165,11 @@ With `zoom` on:
 - **Buttons**: zoom in, zoom out and reset, at the bottom right of the map.
 - **Pointer**: drag to pan, double-click to zoom in around the pointer. A drag keeps going if the pointer leaves the map, and a drag that ends over a country doesn't click it.
 - **Wheel**: hold ctrl (or ⌘) and scroll, or pinch on a trackpad, to zoom around the pointer. A plain wheel scrolls the page as usual, so the map never traps page scrolling.
-- **Keyboard** (once the map has focus): `+` / `=` zoom in, `-` / `_` zoom out, arrow keys pan, `Escape` resets. The buttons come before the map in the tab order.
+- **Keyboard** (once the map has focus): `+` / `=` zoom in, `-` / `_` zoom out, arrow keys pan, `Escape` resets. The buttons come before the map in the tab order, and their hover hints name the keys. Countries and pins out of view leave the tab order.
+- **Tooltips**: they open on focus as on hover. `Escape` closes an open tooltip first; the next `Escape` resets the zoom.
 - The map always covers its viewport: you can't pan past its edges, with either projection.
-- Zoom changes are announced to screen readers through a polite live region.
-- Zooming and panning are animated, except while dragging and when the user prefers reduced motion.
+- Zoom changes are announced to screen readers through a polite live region, with the zoom level ("Map zoomed in to 4x").
+- Zooming and panning are animated, except while dragging and when the user prefers reduced motion (with or without zoom).
 - Country borders keep a constant width while zooming (`vector-effect: non-scaling-stroke`).
 
 Country labels are drawn only where the name fits inside the country, larger countries first, at a constant on-screen size that grows slightly as you zoom in. Pins also keep their on-screen size.

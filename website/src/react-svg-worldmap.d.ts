@@ -55,6 +55,7 @@ declare module "react-svg-worldmap" {
     countryCode?: ISOCode;
     kind?: string;
     color?: string;
+    shape?: "pin" | "square" | "diamond";
     tooltip?: string;
     priority?: number;
   }
@@ -189,6 +190,7 @@ declare module "react-svg-worldmap" {
     regionLabelColor?: string;
     waterLabelColor?: string;
     showAntarctica?: boolean;
+    dataList?: boolean | "visible";
     showDisputedTerritories?: boolean;
     disputedTerritoryColor?: string;
     disputedTerritoryTooltipFunction?: (

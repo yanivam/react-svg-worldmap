@@ -29,7 +29,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 const outputPath = path.join(root, "src/data/cloudRegionPins.ts");
 
-const colors = { aws: "#FF9900", azure: "#0078D4", gcp: "#EA4335" };
+// Each at least 3:1 against the land and the water (WCAG 1.4.11): a darker
+// orange than AWS's own. The shapes tell the clouds apart without colour
+// (WCAG 1.4.1).
+const colors = { aws: "#C46A00", azure: "#0078D4", gcp: "#EA4335" };
+const shapes = { aws: "square", azure: "diamond", gcp: "pin" };
 
 // cspell:disable
 // Each entry: programmatic name, display name, longitude, latitude.
@@ -414,8 +418,9 @@ const lines = [
   "// cspell:disable",
   'import type { MapPin } from "react-svg-worldmap";',
   "",
-  "/** Pin colours of the three clouds. */",
+  "/** Pin colours and shapes of the three clouds. */",
   `export const cloudColors = ${JSON.stringify(colors)} as const;`,
+  `export const cloudShapes = ${JSON.stringify(shapes)} as const;`,
   "",
   "/**",
   " * One pin per AWS, Azure and Google Cloud region, on land in the state or",
@@ -424,7 +429,7 @@ const lines = [
   "export const cloudRegionPins: MapPin[] = [",
   ...ordered.map(
     ({ provider, caption, tooltip, coordinates, countryCode }) =>
-      `  { caption: ${JSON.stringify(caption)}, tooltip: ${JSON.stringify(tooltip)}, coordinates: [${coordinates.join(", ")}], kind: ${JSON.stringify(provider)}, color: cloudColors.${provider}${countryCode ? `, countryCode: ${JSON.stringify(countryCode)}` : ""} },`,
+      `  { caption: ${JSON.stringify(caption)}, tooltip: ${JSON.stringify(tooltip)}, coordinates: [${coordinates.join(", ")}], kind: ${JSON.stringify(provider)}, color: cloudColors.${provider}, shape: cloudShapes.${provider}${countryCode ? `, countryCode: ${JSON.stringify(countryCode)}` : ""} },`,
   ),
   "];",
   "",

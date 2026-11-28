@@ -211,6 +211,9 @@ export interface DetailProvider {
 }
 
 /** A marker drawn at a longitude / latitude with a caption. */
+/** Shapes of a pin marker's head. */
+export type MapPinShape = "pin" | "square" | "diamond";
+
 export interface MapPin {
   /** Stable key. Defaults to the caption and index. */
   id?: string;
@@ -224,9 +227,16 @@ export interface MapPin {
   /** Fill colour of this pin's marker. Default: the `pinColor` prop. */
   color?: string;
   /**
+   * Shape of the marker's head, so pins can differ by more than colour
+   * (WCAG 1.4.1). Default `"pin"` (round).
+   */
+  shape?: MapPinShape;
+  /**
    * Text shown in a tooltip (styled like the country tooltips) when the
-   * pointer is over the marker. Default: none, and the pin ignores the
-   * pointer as in 2.x.
+   * pointer is over the marker or the pin has keyboard focus. The pin then
+   * has a 24 px target, is in the Tab order, and is named by this text for
+   * assistive technology. Default: none, and the pin ignores the pointer
+   * as in 2.x.
    */
   tooltip?: string;
   /**
@@ -397,6 +407,13 @@ export interface Props<T extends string | number = number> {
   labelHaloColor?: string;
   /** Colour of the region labels (`zoom.showRegionLabels`). */
   regionLabelColor?: string;
+  /**
+   * Also list every country with data, as its tooltip text, in an HTML list
+   * after the map: for screen readers and keyboard users, who cannot hover
+   * the countries (WCAG 1.1.1, 2.1.1). `true` hides the list visually;
+   * `"visible"` shows it. Default `false` (no list, as in 2.x).
+   */
+  dataList?: boolean | "visible";
   /** Colour of the ocean, sea and lake labels (`zoom.showWater`). */
   waterLabelColor?: string;
   /**

@@ -179,11 +179,16 @@ Source attribution and policy details:
 
 ## Accessibility
 
-The component is designed to be WCAG 2.2 AA compliant at the component level:
+The component targets WCAG 2.2 AA at the component level:
 
-- The root `<svg>` is annotated with `role="img"` and `aria-labelledby` pointing to an embedded `<title>` element.
-- Each country region SVG element carries its own `<title>` with the country name and value.
-- The component ships no decorative elements without `aria-hidden`.
+- A map with nothing interactive in it is an image (`role="img"`) named by `title` (or "World map"). A map with clickable countries, zoom or pins with tooltips is a group (`role="group"`) with the same name, so its controls are not hidden inside an image.
+- Each country path carries a `<title>` with its name and value. Clickable countries are buttons (or links) in the tab order; when zoomed in, countries out of view leave it.
+- Tooltips open on keyboard focus as on hover, and `Escape` closes them.
+- Pins with a `tooltip` have a 24 px target, a tab stop and the tooltip as their name; `shape` lets pins differ by more than colour.
+- `dataList` lists every country with data in HTML, for users who cannot hover the map. Colour (fill opacity, by default) is otherwise the only cue to a country's value: pass `dataList`, or a `styleFunction` or `color` with enough contrast, when values matter.
+- Regions (`detailLevel="regions"`), region labels and water labels are visual context only and hidden from assistive technology.
+- The zoom buttons are named and the zoom level is announced. In the `atlas` and `atlasLight` themes, labels meet 4.5:1 and borders 3:1 against the land; the default theme's fill opacities do not reach 3:1.
+- Decorative layers are `aria-hidden`.
 
 ### Responsibilities of the consuming application
 

@@ -25,9 +25,10 @@ export default function Regions(): JSX.Element {
         countryLabelFormat: "auto",
         showRegionLabels: true,
         showWater: true,
-        // Pins start at 30% of their size, so every one fits the world
-        // view, and grow as you zoom in; their names show from 8x.
-        pinMinSize: 0.3,
+        // Pins start at half their size, so every one fits the world view,
+        // and grow as you zoom in; their names show from 8x. Each pin with
+        // a tooltip has a 24 px target at any size.
+        pinMinSize: 0.5,
         pinCaptionMinScale: 8,
         // Pins never hide each other; a name that would overlap is hidden.
         keepOverlappingPins: true,
@@ -36,9 +37,10 @@ export default function Regions(): JSX.Element {
       // countries in view.
       detailLevel="regions"
       detailProvider={regions}
-      // A pin per AWS (orange), Azure (blue) and Google Cloud (red)
-      // region, in a row below the name of its state or province. Hover
-      // one for its cloud, display name and programmatic name.
+      // A pin per AWS (orange square), Azure (blue diamond) and Google Cloud
+      // (red pin) region, in a row below the name of its state or province.
+      // Hover or Tab to one for its cloud, display name and programmatic
+      // name.
       pins={cloudRegionPins}
     />
   );

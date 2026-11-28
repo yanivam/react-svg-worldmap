@@ -21,7 +21,7 @@ const PINS: MapPin[] = [
 ];
 
 function getSvg(container: HTMLElement): SVGSVGElement {
-  return container.querySelector<SVGSVGElement>('svg[role="img"]')!;
+  return container.querySelector<SVGSVGElement>("svg[aria-label]")!;
 }
 
 function layerTransform(container: HTMLElement, layer: string) {
@@ -500,11 +500,20 @@ describe("pins", () => {
         ]}
       />,
     );
-    const markers = [...container.querySelectorAll("[data-map-pin] path")];
-    expect(markers.map((m) => m.getAttribute("pointer-events"))).toEqual([
-      "visiblePainted",
-      null,
-    ]);
+    // The pin with a tooltip gets a 24 px target that takes the pointer and
+    // focus, named by its tooltip; the other ignores the pointer.
+    const pins = [...container.querySelectorAll("[data-map-pin]")];
+    const target = pins[0]!.querySelector("circle")!;
+    expect(target).toHaveAttribute("pointer-events", "all");
+    expect(target).toHaveAttribute("tabindex", "0");
+    expect(target).toHaveAttribute(
+      "aria-label",
+      "AWS · Europe (Paris) · eu-west-3",
+    );
+    expect(Number(target.getAttribute("r"))).toBeGreaterThanOrEqual(
+      12 / 1.0001 / (640 / 960),
+    );
+    expect(pins[1]!.querySelector("circle")).toBeNull();
   });
 
   it("drops overlapping markers while captions are hidden, unless keepOverlappingPins", () => {
@@ -676,14 +685,14 @@ describe("zoom layout", () => {
       unmount();
       expect(listeners.size).toBe(0);
 
-      // Without zoom the old transition is kept.
+      // Without zoom, the transition stops for reduced motion too.
       query.matches = true;
       const legacy = render(
         <WorldMap data={DATA} size={400} richInteraction />,
       );
       expect(
         legacy.container.querySelector('[data-map-layer="countries"]'),
-      ).toHaveStyle({ transition: "all 0.2s" });
+      ).toHaveStyle({ transition: "none" });
     } finally {
       vi.unstubAllGlobals();
     }
@@ -697,5 +706,93 @@ describe("zoom layout", () => {
     const remove = vi.spyOn(svg, "removeEventListener");
     act(() => unmount());
     expect(remove).toHaveBeenCalledWith("wheel", expect.any(Function));
+  });
+});
+
+const noop = () => undefined;
+
+describe("accessibility", () => {
+  it("lists the countries with data only with dataList", () => {
+    expect(
+      render(<WorldMap data={DATA} />).container.querySelector(
+        ".worldmap__data-list",
+      ),
+    ).toBeNull();
+    const list = render(
+      <WorldMap data={DATA} dataList title="Population" />,
+    ).container.querySelector(".worldmap__data-list")!;
+    expect(list).toHaveAttribute("aria-label", "Population");
+    expect(list.querySelectorAll("li").length).toBe(DATA.length);
+    expect(list).toHaveStyle({ position: "absolute" });
+    const visible = render(
+      <WorldMap data={DATA} dataList="visible" />,
+    ).container.querySelector(".worldmap__data-list")!;
+    expect(visible.getAttribute("style")).toBeNull();
+  });
+
+  it("is an image without controls, and a group with them", () => {
+    expect(
+      render(<WorldMap data={DATA} />).container.querySelector("svg"),
+    ).toHaveAttribute("role", "img");
+    expect(
+      render(
+        <WorldMap data={DATA} onClickFunction={noop} />,
+      ).container.querySelector("svg"),
+    ).toHaveAttribute("role", "group");
+  });
+
+  it("takes countries out of view out of the Tab order", () => {
+    const { container } = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        zoom={{ initialScale: 4 }}
+        onClickFunction={noop}
+      />,
+    );
+    const tabbable = (code: string) =>
+      container
+        .querySelector(`path[data-country-code="${code}"]`)!
+        .getAttribute("tabindex");
+    // Zoom 4 shows the top-left corner: Canada, not Australia.
+    expect(tabbable("CA")).toBe("0");
+    expect(tabbable("AU")).toBe("-1");
+  });
+
+  it("hides a focused country's tooltip on the first Escape only", () => {
+    const { container } = render(
+      <WorldMap data={DATA} onClickFunction={noop} />,
+    );
+    const country = container.querySelector<SVGPathElement>(
+      'path[data-country-code="US"]',
+    )!;
+    const leave = vi.fn();
+    country.addEventListener("mouseleave", leave);
+    fireEvent.focus(country);
+    const first = fireEvent.keyDown(country, { key: "Escape" });
+    expect(leave).toHaveBeenCalledTimes(1);
+    expect(first).toBe(true);
+    fireEvent.keyDown(country, { key: "Escape" });
+    expect(leave).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws the pin shapes", () => {
+    const { container } = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        pins={[
+          { caption: "a", coordinates: [0, 0], shape: "square" },
+          { caption: "b", coordinates: [60, 0], shape: "diamond" },
+          { caption: "c", coordinates: [120, 0] },
+        ]}
+      />,
+    );
+    const paths = [...container.querySelectorAll("[data-map-pin] path")].map(
+      (path) => path.getAttribute("d")!,
+    );
+    expect(paths[0]).toContain("H");
+    expect(paths[1]).not.toMatch(/[AH]/);
+    expect(paths[2]).toContain("A");
   });
 });

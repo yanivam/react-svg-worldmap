@@ -47,6 +47,8 @@ export default function ZoomControls({
       <button
         type="button"
         aria-label="Zoom in"
+        // Hover hints name the keys too (with the map focused).
+        title="Zoom in (+)"
         onClick={onZoomIn}
         style={{
           ...buttonStyle,
@@ -57,6 +59,7 @@ export default function ZoomControls({
       <button
         type="button"
         aria-label="Zoom out"
+        title="Zoom out (-)"
         onClick={onZoomOut}
         style={{
           ...buttonStyle,
@@ -67,7 +70,7 @@ export default function ZoomControls({
       <button
         type="button"
         aria-label="Reset zoom"
-        title="Reset zoom"
+        title="Reset zoom (Escape); arrow keys pan"
         onClick={onResetZoom}
         style={buttonStyle}>
         <svg

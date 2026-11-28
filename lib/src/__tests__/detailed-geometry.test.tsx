@@ -152,7 +152,7 @@ describe("detailed country geometry on zoom", () => {
       const { container: sixteen } = render(
         <WorldMap data={DATA} size={640} zoom={{ maxScale: 16 }} />,
       );
-      const svg = sixteen.querySelector('svg[role="img"]')!;
+      const svg = sixteen.querySelector("svg[aria-label]")!;
       for (let i = 0; i < 4; i += 1)
         fireEvent.doubleClick(svg, { clientX: 143, clientY: 193 });
       expect(svg.getAttribute("data-zoom-scale")).toBe("16");

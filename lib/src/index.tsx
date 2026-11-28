@@ -34,6 +34,7 @@ import Frame from "./components/Frame.js";
 import Region from "./components/Region.js";
 import TextLabel from "./components/TextLabel.js";
 import PinMarker from "./components/PinMarker.js";
+import { setTooltipShown } from "./components/tooltipTrigger.js";
 import ZoomControls from "./components/ZoomControls.js";
 import ZoomStatus from "./components/ZoomStatus.js";
 import { useZoom } from "./zoom/useZoom.js";
@@ -102,6 +103,7 @@ export type {
   ZoomOptions,
   ZoomState,
   MapPin,
+  MapPinShape,
   CountryLabelCandidate,
   DetailLevel,
   DetailStatus,
@@ -324,6 +326,16 @@ function stickyRect(
   return inside ? previous : next;
 }
 
+// Hidden from view, not from assistive technology.
+const visuallyHidden: React.CSSProperties = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
+};
+
 // Antarctica's path per projection and tier (the detailed one, when loaded,
 // is the last detailed feature).
 const antarcticaPaths = new Map<string, string>();
@@ -471,6 +483,7 @@ export default function WorldMap<T extends number | string>(
     pinOutlineColor = themeValues.pinOutlineColor,
     regionLabelColor = themeValues.regionLabelColor,
     showAntarctica = true,
+    dataList = false,
     waterLabelColor = themeValues.waterLabelColor,
   } = props;
   const { landColor, regionBorder, labelFont } = themeValues;
@@ -801,6 +814,7 @@ export default function WorldMap<T extends number | string>(
   });
 
   const countryPathData: string[] = [];
+  const dataListItems: string[] = [];
   const regionElements = geoFeatures.map((geoFeature, i) => {
     const triggerRef = triggerRefs.current[i]!;
     const d = countryPathOf(geoFeature, i);
@@ -833,6 +847,8 @@ export default function WorldMap<T extends number | string>(
         ? undefined
         : tooltipTextFunction(context);
     const svgTitle = tooltipContent ?? countryName;
+    if (dataList !== false && tooltipContent != null)
+      dataListItems.push(tooltipContent);
     const handleRegionClick =
       onClickFunction == null
         ? undefined
@@ -855,6 +871,8 @@ export default function WorldMap<T extends number | string>(
         vectorEffect={vectorEffect}
         svgTitle={svgTitle}
         isInteractive={isInteractive}
+        // Zoomed in, countries out of view leave the Tab order (WCAG 2.4.11).
+        focusable={!inViewCodes || inViewCodes.has(isoCode)}
         {...(regionClassName != null ? { regionClassName } : {})}
       />
     );
@@ -1165,7 +1183,7 @@ export default function WorldMap<T extends number | string>(
     !zoomEnabled || zoomState.scale >= zoomOptions.pinCaptionMinScale;
   // Tooltip refs for pins with a `tooltip`, kept per pin key.
   const pinTooltipRefs = useRef(
-    new Map<string, { current: SVGPathElement | null }>(),
+    new Map<string, { current: SVGCircleElement | null }>(),
   );
   const pinTooltipRef = (key: string) => {
     let ref = pinTooltipRefs.current.get(key);
@@ -1204,6 +1222,19 @@ export default function WorldMap<T extends number | string>(
   // Build paths
   const countryPaths = regionElements.map((entry) => entry.path);
 
+  // Escape closes a tooltip opened by the pointer (WCAG 1.4.13); focused
+  // countries and pins close their own.
+  React.useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      for (const element of containerRef.current?.querySelectorAll(":hover") ??
+        [])
+        setTooltipShown(element, false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   // Build tooltips
   const regionTooltips = regionElements.map(
     (entry) => entry.highlightedTooltip,
@@ -1214,7 +1245,17 @@ export default function WorldMap<T extends number | string>(
       ref={containerRef}
       // A direct aria-label avoids SSR hydration mismatches from generated
       // ids while still giving the SVG an accessible name (WCAG 1.1.1).
-      role="img"
+      // An image when nothing in it is interactive (as in 2.x); a group
+      // when it holds controls, so they are not hidden inside an image
+      // (WCAG 4.1.2).
+      role={
+        zoomEnabled ||
+        onClickFunction ||
+        hrefFunction ||
+        mapPins.some(({ pin }) => pin.tooltip != null)
+          ? "group"
+          : "img"
+      }
       aria-label={title ?? "World map"}
       // Focus, keyboard and pointer handlers for richInteraction or zoom.
       // Spread before the size so the markup matches earlier releases.
@@ -1480,8 +1521,14 @@ export default function WorldMap<T extends number | string>(
               color={pin.color ?? pinColor}
               size={pinSize}
               showCaption={pinCaptions && showCaption}
+              {...(pin.shape != null ? { shape: pin.shape } : {})}
               {...(pin.tooltip != null
-                ? { markerRef: pinTooltipRef(pinKey(pin, index)) }
+                ? {
+                    markerRef: pinTooltipRef(pinKey(pin, index)),
+                    label: pin.tooltip,
+                    // Out of view, out of the Tab order (WCAG 2.4.11).
+                    focusable: !viewRect || isInRect([x, y], viewRect),
+                  }
                 : {})}
               textColor={pinTextColor}
               outlineColor={pinOutlineColor}
@@ -1525,7 +1572,10 @@ export default function WorldMap<T extends number | string>(
         className="worldmap__figure-container"
         style={oceanInGlobe ? {} : { backgroundColor }}>
         {title && (
-          <figcaption className="worldmap__figure-caption">{title}</figcaption>
+          // The map is named by the same title, so it is read once.
+          <figcaption aria-hidden="true" className="worldmap__figure-caption">
+            {title}
+          </figcaption>
         )}
         {zoomEnabled ? (
           <div
@@ -1545,6 +1595,16 @@ export default function WorldMap<T extends number | string>(
           </div>
         ) : (
           svg
+        )}
+        {dataList !== false && (
+          <ul
+            className="worldmap__data-list"
+            aria-label={title ?? "World map"}
+            style={dataList === "visible" ? undefined : visuallyHidden}>
+            {dataListItems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
         )}
       </figure>
     </div>

@@ -15,7 +15,7 @@ vi.mock("react-path-tooltip", () => ({
 const DATA = [{ country: "us" as const, value: 100 }];
 
 function getMapSvg(container: HTMLElement): SVGSVGElement {
-  return container.querySelector('svg[role="img"]')!;
+  return container.querySelector("svg[aria-label]")!;
 }
 
 function getDirectMapLayerIds(svg: SVGSVGElement): string[] {

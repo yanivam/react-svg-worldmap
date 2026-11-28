@@ -104,20 +104,24 @@ export const mapThemes: Record<MapTheme, ThemeValues> = {
     nonScalingStroke: true,
     // Fine solid lines, lighter than the country borders.
     // Dotted, so they never read as country borders.
+    // At least 3:1 against the land (WCAG 1.4.11).
     regionBorder: {
       width: 1,
-      opacity: 0.6,
+      opacity: 0.9,
       dasharray: "0.1 2.5",
       linecap: "round",
     },
     regionLabelColor: "#546e7a",
-    waterLabelColor: "#2F6582",
+    // At least 4.5:1 on the water (WCAG 1.4.3).
+    waterLabelColor: "#245170",
     labelFont: mapLabelFont,
     oceanShape: "box",
   },
   atlasLight: {
     backgroundColor: "#DCEFF9",
-    borderColor: "#90A4AE",
+    // At least 3:1 against the land and the water (WCAG 1.4.11): the
+    // coastline is this border, since land and water are both pale.
+    borderColor: "#6F8691",
     frameColor: "#CFD8DC",
     labelColor: "#3C4043",
     labelHaloColor: "#FFFFFF",
@@ -131,12 +135,12 @@ export const mapThemes: Record<MapTheme, ThemeValues> = {
     regionBorder: {
       width: 1,
       color: "#455A64",
-      opacity: 0.55,
+      opacity: 0.75,
       dasharray: "0.1 2.5",
       linecap: "round",
     },
     regionLabelColor: "#5F6368",
-    waterLabelColor: "#5B8DB8",
+    waterLabelColor: "#36648A",
     labelFont: mapLabelFont,
     oceanShape: "globe",
   },
