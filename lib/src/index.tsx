@@ -895,9 +895,19 @@ export default function WorldMap<T extends number | string>(
         ? projectMapPins(pins, geoProjection, mapScale, {
             size: pinSize,
             captions: pinCaptions,
+            keepOverlapping: zoomEnabled && zoomOptions.keepOverlappingPins,
           })
         : [],
-    [geoProjection, mapScale, pinCaptions, pinSize, pins, showPins],
+    [
+      geoProjection,
+      mapScale,
+      pinCaptions,
+      pinSize,
+      pins,
+      showPins,
+      zoomEnabled,
+      zoomOptions.keepOverlappingPins,
+    ],
   );
 
   // Build paths
@@ -1169,7 +1179,7 @@ export default function WorldMap<T extends number | string>(
           data-map-layer-order={mapRenderingLayerOrder.pins}
           transform={mapTransform}
           style={layerStyle}>
-          {mapPins.map(({ pin, x, y }, index) => (
+          {mapPins.map(({ pin, x, y, showCaption }, index) => (
             <PinMarker
               key={pinKey(pin, index)}
               caption={pin.caption}
@@ -1178,7 +1188,7 @@ export default function WorldMap<T extends number | string>(
               y={y}
               color={pin.color ?? pinColor}
               size={pinSize}
-              showCaption={pinCaptions}
+              showCaption={pinCaptions && showCaption}
               {...(pin.tooltip != null
                 ? { markerRef: pinTooltipRef(pinKey(pin, index)) }
                 : {})}

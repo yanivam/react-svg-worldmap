@@ -525,6 +525,28 @@ describe("pins", () => {
     expect(count(4)).toBe(1);
   });
 
+  it("keep every pin and hide clashing captions with keepOverlappingPins", () => {
+    const pins = [
+      { caption: "first", coordinates: [2.35, 48.86] as [number, number] },
+      { caption: "second", coordinates: [2.4, 48.86] as [number, number] },
+    ];
+    const pinsShown = (keep: boolean) => {
+      const { container } = render(
+        <WorldMap
+          data={DATA}
+          size={640}
+          zoom={{ keepOverlappingPins: keep }}
+          pins={pins}
+        />,
+      );
+      return [...container.querySelectorAll("[data-map-pin]")].map(
+        (pin) => pin.querySelector("text")?.textContent ?? null,
+      );
+    };
+    expect(pinsShown(false)).toEqual(["first"]);
+    expect(pinsShown(true)).toEqual(["first", null]);
+  });
+
   it("keep their on-screen size as the map zooms", () => {
     const { container } = render(
       <WorldMap data={DATA} size={640} zoom pins={PINS} />,

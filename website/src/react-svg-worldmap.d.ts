@@ -41,6 +41,7 @@ declare module "react-svg-worldmap" {
     showPins?: boolean;
     pinMinSize?: number;
     pinCaptionMinScale?: number;
+    keepOverlappingPins?: boolean;
     detailedGeometry?: boolean;
     detailedGeometryMinScale?: number;
     regionDetailMinScale?: number;

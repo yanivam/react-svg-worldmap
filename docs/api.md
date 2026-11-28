@@ -129,6 +129,7 @@ type ZoomOptions = {
   showWater?: boolean; // ocean, sea and lake names, and the 100 largest lakes as water; default false
   pinMinSize?: number; // pin size at zoom 1 as a share of full size, growing to full size at maxScale; default 1
   pinCaptionMinScale?: number; // zoom level from which pin captions show (below it, overlapping pins are all kept); default 1
+  keepOverlappingPins?: boolean; // keep overlapping pins and hide their clashing captions instead of dropping pins; default false
   countryLabelMinFontSize?: number; // label size at 1x, in px, default 12
   countryLabelMaxFontSize?: number; // default 20
   countryLabelZoomGrowthRate?: number; // default 0.35

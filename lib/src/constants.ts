@@ -170,6 +170,7 @@ export const defaultZoomOptions = {
   showWater: false,
   pinMinSize: 1,
   pinCaptionMinScale: 1,
+  keepOverlappingPins: false,
 };
 
 export const defaultCountryStyle =

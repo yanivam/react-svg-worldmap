@@ -22,6 +22,7 @@ export interface ResolvedZoomOptions {
   showWater: boolean;
   pinMinSize: number;
   pinCaptionMinScale: number;
+  keepOverlappingPins: boolean;
 }
 
 export function resolveZoomOptions(

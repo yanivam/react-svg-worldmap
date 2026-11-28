@@ -22,18 +22,20 @@ export default function Regions(): JSX.Element {
         // Country, region, ocean, sea and lake names appear where they fit.
         showRegionLabels: true,
         showWater: true,
-        // Pins start at a fifth of their size, so every one fits the world
+        // Pins start at 30% of their size, so every one fits the world
         // view, and grow as you zoom in; their names show from 8x.
-        pinMinSize: 0.2,
+        pinMinSize: 0.3,
         pinCaptionMinScale: 8,
+        // Pins never hide each other; a name that would overlap is hidden.
+        keepOverlappingPins: true,
       }}
       // Zoomed in far enough, the map draws the states and provinces of the
       // countries in view.
       detailLevel="regions"
       detailProvider={regions}
-      // A pin per AWS (orange), Azure (blue) and Google Cloud (red) region,
-      // in the middle of its state or province. Hover one for its cloud,
-      // display name and programmatic name.
+      // A pin per AWS (orange), Azure (blue) and Google Cloud (red)
+      // region, in a row below the name of its state or province. Hover
+      // one for its cloud, display name and programmatic name.
       pins={cloudRegionPins}
     />
   );

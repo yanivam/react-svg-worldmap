@@ -13,6 +13,8 @@ export interface ProjectedMapPin {
   width: number;
   height: number;
   priority: number;
+  /** False when the pin is kept but its caption would overlap another. */
+  showCaption: boolean;
 }
 
 function isValidCoordinate(coordinates: readonly [number, number]): boolean {
@@ -62,7 +64,11 @@ export function projectMapPins(
   pins: readonly MapPin[],
   projection: GeoProjection,
   mapScale: number,
-  { size = 1, captions = true }: { size?: number; captions?: boolean } = {},
+  {
+    size = 1,
+    captions = true,
+    keepOverlapping = false,
+  }: { size?: number; captions?: boolean; keepOverlapping?: boolean } = {},
 ): ProjectedMapPin[] {
   return pins
     .map((pin, index): ProjectedMapPin | undefined => {
@@ -88,18 +94,25 @@ export function projectMapPins(
         width,
         height,
         priority: pin.priority ?? pins.length - index,
+        showCaption: captions,
       };
     })
     .filter((pin): pin is ProjectedMapPin => Boolean(pin))
     .sort((left, right) => right.priority - left.priority)
     .reduce<ProjectedMapPin[]>((accepted, pin) => {
       // Markers without captions may overlap: every pin stays on the map.
-      if (
-        captions &&
-        accepted.some((acceptedPin) => intersects(acceptedPin, pin))
-      )
+      if (!captions) {
+        accepted.push(pin);
         return accepted;
-      accepted.push(pin);
+      }
+      const overlaps = accepted.some(
+        (acceptedPin) =>
+          acceptedPin.showCaption && intersects(acceptedPin, pin),
+      );
+      // KeepOverlapping: keep the pin and hide only its caption.
+      if (overlaps && keepOverlapping)
+        accepted.push({ ...pin, showCaption: false });
+      else if (!overlaps) accepted.push(pin);
       return accepted;
     }, []);
 }

@@ -1,7 +1,7 @@
 /**
  * Builds website/src/data/cloudRegionPins.ts: one pin per AWS, Azure and
- * Google Cloud region, placed in the middle of the state or province
- * (react-svg-worldmap-regions) that the region's city is in.
+ * Google Cloud region, in the state or province (react-svg-worldmap-regions)
+ * that the region's city is in, in a row below the state's label.
  *
  * Cities: AWS from src/data/awsRegionLocations.ts; Azure and Google Cloud
  * from their public region lists (sources below), with city coordinates
@@ -141,28 +141,6 @@ function awsRegions() {
   ].map(([, code, name, lon, lat]) => [code, name, Number(lon), Number(lat)]);
 }
 
-// The middle of a polygon: the middle of the widest inside stretch of the
-// parallel through its centroid.
-function middle(polygon) {
-  const [, latitude] = geoCentroid(polygon);
-  const crossings = [];
-  for (const ring of polygon.coordinates)
-    for (let i = 1; i < ring.length; i += 1) {
-      const [x1, y1] = ring[i - 1];
-      const [x2, y2] = ring[i];
-      if (y1 > latitude !== y2 > latitude)
-        crossings.push(x1 + ((latitude - y1) / (y2 - y1)) * (x2 - x1));
-    }
-  crossings.sort((a, b) => a - b);
-  let best = null;
-  for (let i = 0; i + 1 < crossings.length; i += 2) {
-    const width = crossings[i + 1] - crossings[i];
-    if (best == null || width > best.width)
-      best = { width, x: (crossings[i] + crossings[i + 1]) / 2 };
-  }
-  return best == null ? geoCentroid(polygon) : [best.x, latitude];
-}
-
 const round = (value) => Math.round(value * 100) / 100;
 
 // Countries, to find which country's regions to search.
@@ -186,23 +164,23 @@ async function place([name, displayName, lon, lat], provider) {
     const collection = await loadRegionCollection(code, 1);
     region = collection.regions.find((r) => geoContains(r.geometry, point));
   }
-  const center = region
-    ? middle(
-        (region.geometry.type === "Polygon"
-          ? [region.geometry.coordinates]
-          : region.geometry.coordinates
-        )
-          .map((coordinates) => ({ type: "Polygon", coordinates }))
-          .sort((a, b) => geoArea(b) - geoArea(a))[0],
+  // The region's largest polygon: where the map puts its label.
+  const polygon = region
+    ? (region.geometry.type === "Polygon"
+        ? [region.geometry.coordinates]
+        : region.geometry.coordinates
       )
-    : point;
+        .map((coordinates) => ({ type: "Polygon", coordinates }))
+        .sort((a, b) => geoArea(b) - geoArea(a))[0]
+    : null;
   return {
     provider,
     caption: name,
     tooltip: `${providerNames[provider]} · ${displayName} · ${name}`,
     regionId: region?.id ?? null,
     countryCode: code ?? null,
-    coordinates: [round(center[0]), round(center[1])],
+    polygon,
+    coordinates: [lon, lat],
   };
 }
 
@@ -211,19 +189,70 @@ for (const entry of awsRegions()) placed.push(await place(entry, "aws"));
 for (const entry of azure) placed.push(await place(entry, "azure"));
 for (const entry of gcp) placed.push(await place(entry, "gcp"));
 
-// Several clouds in one state share its middle; spread them out in a row.
+// The inside stretches of a polygon along a parallel, west to east.
+function stretches(polygon, latitude) {
+  const crossings = [];
+  for (const ring of polygon.coordinates)
+    for (let i = 1; i < ring.length; i += 1) {
+      const [x1, y1] = ring[i - 1];
+      const [x2, y2] = ring[i];
+      if (y1 > latitude !== y2 > latitude)
+        crossings.push(x1 + ((latitude - y1) / (y2 - y1)) * (x2 - x1));
+    }
+  crossings.sort((a, b) => a - b);
+  const result = [];
+  for (let i = 0; i + 1 < crossings.length; i += 2)
+    result.push([crossings[i], crossings[i + 1]]);
+  return result;
+}
+
+// Pins go in a row below the region's label (which sits at the centroid of
+// its largest polygon): AWS, then Azure, then Google Cloud, west to east,
+// spread evenly over the widest inside stretch of a parallel between the
+// centroid and the region's southern edge.
+const order = { aws: 0, azure: 1, gcp: 2 };
 const byRegion = new Map();
 for (const pin of placed) {
   const key = pin.regionId ?? `${pin.coordinates}`;
   if (!byRegion.has(key)) byRegion.set(key, []);
   byRegion.get(key).push(pin);
 }
-for (const group of byRegion.values())
+for (const group of byRegion.values()) {
+  group.sort((a, b) => order[a.provider] - order[b.provider]);
+  const { polygon } = group[0];
+  let row = null;
+  if (polygon) {
+    const [, centroidLat] = geoCentroid(polygon);
+    const south = Math.min(...polygon.coordinates[0].map(([, y]) => y));
+    // A pin's marker stands above its point, so the row sits well below
+    // the label: two thirds of the way to the southern edge, or nearby.
+    for (const share of [0.65, 0.55, 0.75, 0.45, 0.35]) {
+      const latitude = centroidLat - (centroidLat - south) * share;
+      const widest = stretches(polygon, latitude).sort(
+        (a, b) => b[1] - b[0] - (a[1] - a[0]),
+      )[0];
+      if (widest) {
+        row = { latitude, west: widest[0], east: widest[1] };
+        break;
+      }
+    }
+  }
   group.forEach((pin, i) => {
-    pin.coordinates[0] = round(
-      pin.coordinates[0] + (i - (group.length - 1) / 2) * 0.4,
-    );
+    if (row) {
+      const share = (i + 1) / (group.length + 1);
+      pin.coordinates = [
+        round(row.west + (row.east - row.west) * share),
+        round(row.latitude),
+      ];
+    } else {
+      // No region (Singapore, Bahrain): a short row at the city.
+      pin.coordinates = [
+        round(pin.coordinates[0] + (i - (group.length - 1) / 2) * 0.4),
+        round(pin.coordinates[1]),
+      ];
+    }
   });
+}
 
 // Earlier pins win when pins overlap; interleave the clouds so each shows
 // up at every zoom level.

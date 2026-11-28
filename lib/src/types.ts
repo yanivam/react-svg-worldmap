@@ -93,6 +93,12 @@ export interface ZoomOptions {
   /** Zoom level from which pin captions are shown. Default `1`: always. */
   pinCaptionMinScale?: number;
   /**
+   * When pins overlap, keep every pin and hide the captions that would
+   * overlap (of the lower-priority pins) instead of dropping those pins.
+   * Default `false`.
+   */
+  keepOverlappingPins?: boolean;
+  /**
    * Load the detailed (Natural Earth 10m) country borders when zoomed in to
    * `detailedGeometryMinScale` or more. They load once, on first use, as a
    * separate file. Default `true`.
