@@ -13,6 +13,7 @@ import type {
   ProjectionOption,
   DetailProviderResult,
   DetailView,
+  MapPin,
   RegionCollection,
 } from "./types.js";
 import { mapRenderingLayerOrder } from "./types.js";
@@ -856,6 +857,23 @@ export default function WorldMap<T extends number | string>(
     : 1;
   const pinCaptions =
     !zoomEnabled || zoomState.scale >= zoomOptions.pinCaptionMinScale;
+  // Tooltip refs for pins with a `tooltip`, kept per pin key.
+  const pinTooltipRefs = useRef(
+    new Map<string, { current: SVGPathElement | null }>(),
+  );
+  const pinTooltipRef = (key: string) => {
+    let ref = pinTooltipRefs.current.get(key);
+    if (!ref) {
+      ref = { current: null };
+      pinTooltipRefs.current.set(key, ref);
+    }
+    return ref;
+  };
+  // A pin's key does not depend on which other pins are shown, so its
+  // marker (and tooltip) survive pins appearing and disappearing.
+  const pinKey = (pin: MapPin, index: number) =>
+    pin.id ??
+    `${pin.caption}-${pin.coordinates.join(",")}-${pins?.indexOf(pin) ?? index}`;
   const mapPins = React.useMemo(
     () =>
       showPins
@@ -1138,7 +1156,7 @@ export default function WorldMap<T extends number | string>(
           style={layerStyle}>
           {mapPins.map(({ pin, x, y }, index) => (
             <PinMarker
-              key={pin.id ?? `${pin.caption}-${index}`}
+              key={pinKey(pin, index)}
               caption={pin.caption}
               mapScale={mapScale}
               x={x}
@@ -1146,6 +1164,9 @@ export default function WorldMap<T extends number | string>(
               color={pin.color ?? pinColor}
               size={pinSize}
               showCaption={pinCaptions}
+              {...(pin.tooltip != null
+                ? { markerRef: pinTooltipRef(pinKey(pin, index)) }
+                : {})}
               textColor={pinTextColor}
               outlineColor={pinOutlineColor}
               {...(pin.countryCode != null
@@ -1157,6 +1178,20 @@ export default function WorldMap<T extends number | string>(
         </g>
       )}
       {regionTooltips}
+      {mapPins.map(({ pin }, index) =>
+        pin.tooltip != null ? (
+          <React.Fragment key={`tooltip-pin-${pinKey(pin, index)}`}>
+            {drawTooltip(
+              pin.tooltip,
+              tooltipBgColor,
+              tooltipTextColor,
+              rtl,
+              pinTooltipRef(pinKey(pin, index)),
+              containerRef,
+            )}
+          </React.Fragment>
+        ) : null,
+      )}
       {territoryElements.map((entry) => entry.tooltip)}
     </svg>
   );

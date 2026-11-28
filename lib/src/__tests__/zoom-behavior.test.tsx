@@ -489,6 +489,42 @@ describe("pins", () => {
     expect(max.width * mapScale(16)).toBeCloseTo(1.5);
   });
 
+  it("take the pointer only when they have a tooltip", () => {
+    const { container } = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        pins={[
+          { ...PINS[0]!, tooltip: "AWS · Europe (Paris) · eu-west-3" },
+          { caption: "Tokyo", coordinates: [139.69, 35.68] },
+        ]}
+      />,
+    );
+    const markers = [...container.querySelectorAll("[data-map-pin] path")];
+    expect(markers.map((m) => m.getAttribute("pointer-events"))).toEqual([
+      "visiblePainted",
+      null,
+    ]);
+  });
+
+  it("keep overlapping pins while captions are hidden", () => {
+    const pins = [
+      { caption: "a", coordinates: [2.35, 48.86] as [number, number] },
+      { caption: "b", coordinates: [2.36, 48.86] as [number, number] },
+    ];
+    const count = (scale: number) =>
+      render(
+        <WorldMap
+          data={DATA}
+          size={640}
+          zoom={{ initialScale: scale, pinCaptionMinScale: 4 }}
+          pins={pins}
+        />,
+      ).container.querySelectorAll("[data-map-pin]").length;
+    expect(count(1)).toBe(2);
+    expect(count(4)).toBe(1);
+  });
+
   it("keep their on-screen size as the map zooms", () => {
     const { container } = render(
       <WorldMap data={DATA} size={640} zoom pins={PINS} />,

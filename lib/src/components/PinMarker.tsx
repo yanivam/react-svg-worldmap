@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { RefObject } from "react";
 
 import TextLabel from "./TextLabel.js";
 import type { ISOCode } from "../types.js";
@@ -18,6 +19,8 @@ export interface Props {
   readonly size?: number;
   /** Whether to draw the caption. Default `true`. */
   readonly showCaption?: boolean;
+  /** Set for a pin with a tooltip: the marker then takes the pointer. */
+  readonly markerRef?: RefObject<SVGPathElement>;
 }
 
 export default function PinMarker({
@@ -32,6 +35,7 @@ export default function PinMarker({
   outlineColor,
   size = 1,
   showCaption = true,
+  markerRef,
 }: Props): JSX.Element {
   const markerScale = size / mapScale;
   const labelOffset = 10 * markerScale;
@@ -50,6 +54,9 @@ export default function PinMarker({
         : {})}
       pointerEvents="none">
       <path
+        {...(markerRef != null
+          ? { ref: markerRef, pointerEvents: "visiblePainted" }
+          : {})}
         d={[
           `M ${x} ${y + pinTip}`,
           `C ${x - pinInset} ${y + markerScale}`,

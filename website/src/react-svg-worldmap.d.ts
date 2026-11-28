@@ -53,6 +53,7 @@ declare module "react-svg-worldmap" {
     countryCode?: ISOCode;
     kind?: string;
     color?: string;
+    tooltip?: string;
     priority?: number;
   }
 

@@ -128,7 +128,7 @@ type ZoomOptions = {
   regionLabelFormat?: "auto" | "long" | "short"; // default "auto": long where it fits, else short
   showWater?: boolean; // ocean, sea and lake names, and the 100 largest lakes as water; default false
   pinMinSize?: number; // pin size at zoom 1 as a share of full size, growing to full size at maxScale; default 1
-  pinCaptionMinScale?: number; // zoom level from which pin captions show; default 1
+  pinCaptionMinScale?: number; // zoom level from which pin captions show (below it, overlapping pins are all kept); default 1
   countryLabelMinFontSize?: number; // label size at 1x, in px, default 12
   countryLabelMaxFontSize?: number; // default 20
   countryLabelZoomGrowthRate?: number; // default 0.35
@@ -150,6 +150,7 @@ type MapPin = {
   countryCode?: ISOCode; // written to data-country-code
   kind?: string; // written to data-map-pin, default "pin"
   color?: string; // this pin's marker colour; default the pinColor prop
+  tooltip?: string; // tooltip text on hover; without it the pin ignores the pointer
   priority?: number; // higher wins when pins overlap; default: earlier pins win
 };
 ```
@@ -185,7 +186,7 @@ The detailed data (about 3.3 MB, 860 kB gzipped, at the full resolution of its s
 
 ### Oceans, seas and lakes
 
-`zoom={{ showWater: true }}` names the oceans and seas (with the larger gulfs, bays and straits) and the 100 largest lakes, and draws those lakes as water (the country borders include them as land). Labels are italic, in `waterLabelColor`, sized by kind (oceans largest), stay over water (a name of three or more words that would reach land is split over two lines, never three, and dropped if it still doesn't fit), and never overlap a country label; smaller seas appear as you zoom in, and a lake is named only where its name fits inside it. The data (about 350 kB, 95 kB gzipped) is a separate file, `dist/map-assets/water.cjs`, loaded with `import()` the first time it is needed. Names follow the [map data policy](./map-data-policy.md#oceans-seas-and-lakes).
+`zoom={{ showWater: true }}` names the oceans and seas (with the larger gulfs, bays and straits) and the 100 largest lakes, and draws those lakes as water (the country borders include them as land). Labels are italic, in `waterLabelColor`, sized by kind (oceans largest), stay over water (a name of three or more words that would reach land is split over two lines, never three, an ocean name may shrink to a third of its size, and a label that still doesn't fit is dropped), and never overlap a country label; smaller seas appear as you zoom in, and a lake is named only where its name fits inside it. The data (about 350 kB, 95 kB gzipped) is a separate file, `dist/map-assets/water.cjs`, loaded with `import()` the first time it is needed. Names follow the [map data policy](./map-data-policy.md#oceans-seas-and-lakes).
 
 ### Region detail
 

@@ -325,7 +325,8 @@ export function waterLabelLayouts(name: string): string[][] {
  * measurement and is dropped when it doesn't fit inside the lake. An ocean
  * or sea label is tried on one line, then (three or more words) on two, each
  * at its point and a few positions around it, and kept at the first for
- * which `inWater` holds; otherwise dropped.
+ * which `inWater` holds; an ocean name then tries smaller sizes, down to a
+ * third; otherwise it is dropped.
  */
 export function createWaterLabelCandidate(
   water: { key: string; kind: "ocean" | "sea" | "lake"; name: string },
@@ -336,6 +337,41 @@ export function createWaterLabelCandidate(
 ): WaterLabelCandidate | undefined {
   const em = 0.56 + WATER_LABEL_LETTER_SPACING[water.kind];
   const layouts = lake ? [[water.name]] : waterLabelLayouts(water.name);
+  // Ocean names may shrink, down to a third of their size, to stay over
+  // water.
+  const sizes =
+    water.kind === "ocean" && inWater
+      ? OCEAN_LABEL_SHRINK.map((factor) => fontSize * factor)
+      : [fontSize];
+  for (const size of sizes) {
+    const label = layoutWaterLabel(
+      water,
+      point,
+      size,
+      em,
+      layouts,
+      lake,
+      inWater,
+    );
+    if (label !== null) return label;
+  }
+  return undefined;
+}
+
+/** Shares of full size an ocean name may shrink to, largest first. */
+const OCEAN_LABEL_SHRINK = [1, 0.85, 0.7, 0.55, 0.45, 0.34];
+
+// `null`: nothing fits at this size; `undefined`: a lake name that doesn't
+// fit its lake.
+function layoutWaterLabel(
+  water: { key: string; kind: "ocean" | "sea" | "lake"; name: string },
+  point: [number, number],
+  fontSize: number,
+  em: number,
+  layouts: string[][],
+  lake: GeometryMeasurement | undefined,
+  inWater: ((box: LabelBox, lines: number) => boolean) | undefined,
+): WaterLabelCandidate | undefined | null {
   for (const lines of layouts) {
     const width = Math.max(...lines.map((line) => line.length)) * fontSize * em;
     const height = fontSize * 1.2 * lines.length;
@@ -375,7 +411,7 @@ export function createWaterLabelCandidate(
       priority: WATER_LABEL_PRIORITY[water.kind] * 1e9 + (lake?.area ?? 0),
     };
   }
-  return undefined;
+  return lake ? undefined : null;
 }
 
 /** Keeps the water labels that overlap neither a land label nor each other. */

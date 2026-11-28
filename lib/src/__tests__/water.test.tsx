@@ -173,6 +173,36 @@ describe("water label layout", () => {
   });
 });
 
+describe("ocean label size", () => {
+  it("shrinks an ocean name, down to a third, to stay over water", () => {
+    const ocean = { key: "o", kind: "ocean" as const, name: "Indian Ocean" };
+    // Fits once the label is at most 40 wide.
+    const narrow = (box: { width: number }) => box.width <= 40;
+    const label = createWaterLabelCandidate(
+      ocean,
+      [0, 0],
+      10,
+      undefined,
+      narrow,
+    );
+    expect(label!.fontSize).toBeLessThan(10);
+    expect(label!.fontSize).toBeGreaterThanOrEqual(3.4);
+    expect(
+      createWaterLabelCandidate(ocean, [0, 0], 10, undefined, () => false),
+    ).toBeUndefined();
+    // Seas do not shrink.
+    expect(
+      createWaterLabelCandidate(
+        { ...ocean, kind: "sea", name: "Red Sea Gulf" },
+        [0, 0],
+        10,
+        undefined,
+        (box) => box.width <= 10,
+      ),
+    ).toBeUndefined();
+  });
+});
+
 describe("water labels on the map", () => {
   it("draws two-line labels as two text spans", async () => {
     const { container } = render(

@@ -208,6 +208,12 @@ export interface MapPin {
   /** Fill colour of this pin's marker. Default: the `pinColor` prop. */
   color?: string;
   /**
+   * Text shown in a tooltip (styled like the country tooltips) when the
+   * pointer is over the marker. Default: none, and the pin ignores the
+   * pointer as in 2.x.
+   */
+  tooltip?: string;
+  /**
    * When pins overlap, the one with the higher priority is kept. Defaults to
    * the order of the `pins` array (earlier pins win).
    */
