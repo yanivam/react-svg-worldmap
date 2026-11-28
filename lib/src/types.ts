@@ -197,6 +197,8 @@ export interface MapPin {
   countryCode?: ISOCode;
   /** Written to the pin's `data-map-pin` attribute. Default `"pin"`. */
   kind?: string;
+  /** Fill colour of this pin's marker. Default: the `pinColor` prop. */
+  color?: string;
   /**
    * When pins overlap, the one with the higher priority is kept. Defaults to
    * the order of the `pins` array (earlier pins win).

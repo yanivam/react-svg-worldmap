@@ -12,7 +12,10 @@ export default function RegionsExample(): JSX.Element {
       <main id="main-content" className={styles.main}>
         <p>
           Zoom in (double-click, drag, or use the buttons) to see the states and
-          provinces of the countries in view.
+          provinces of the countries in view, and every cloud region:{" "}
+          <span style={{ color: "#FF9900" }}>●</span> AWS,{" "}
+          <span style={{ color: "#0078D4" }}>●</span> Azure,{" "}
+          <span style={{ color: "#EA4335" }}>●</span> Google Cloud.
         </p>
         <Map />
         <div className={styles.code}>

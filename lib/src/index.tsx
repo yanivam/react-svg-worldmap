@@ -1086,7 +1086,7 @@ export default function WorldMap<T extends number | string>(
               mapScale={mapScale}
               x={x}
               y={y}
-              color={pinColor}
+              color={pin.color ?? pinColor}
               textColor={pinTextColor}
               outlineColor={pinOutlineColor}
               {...(pin.countryCode != null

@@ -5,3 +5,4 @@ build
 .github
 .specify
 lib/src/antarctica.ts
+website/src/data/cloudRegionPins.ts

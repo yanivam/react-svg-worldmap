@@ -50,6 +50,7 @@ declare module "react-svg-worldmap" {
     caption: string;
     countryCode?: ISOCode;
     kind?: string;
+    color?: string;
     priority?: number;
   }
 

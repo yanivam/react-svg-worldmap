@@ -2,6 +2,7 @@ import * as React from "react";
 import WorldMap from "react-svg-worldmap";
 import { createRegionsDetailProvider } from "react-svg-worldmap-regions";
 import { gdpData } from "../data/CountryData";
+import { cloudRegionPins } from "../data/cloudRegionPins";
 
 // Create the provider once. Each country's states and provinces download
 // the first time you zoom in on it, and never before.
@@ -25,6 +26,9 @@ export default function Regions(): JSX.Element {
       // countries in view.
       detailLevel="regions"
       detailProvider={regions}
+      // A pin per AWS (orange), Azure (blue) and Google Cloud (red) region,
+      // in the middle of its state or province. Zoom in to see them all.
+      pins={cloudRegionPins}
     />
   );
 }

@@ -21,6 +21,7 @@
     ".specify",
     ".github",
     "**/__snapshots__/**",
-    "lib/src/antarctica.ts"
+    "lib/src/antarctica.ts",
+    "website/src/data/cloudRegionPins.ts"
   ]
 }

@@ -147,6 +147,7 @@ type MapPin = {
   caption: string;
   countryCode?: ISOCode; // written to data-country-code
   kind?: string; // written to data-map-pin, default "pin"
+  color?: string; // this pin's marker colour; default the pinColor prop
   priority?: number; // higher wins when pins overlap; default: earlier pins win
 };
 ```

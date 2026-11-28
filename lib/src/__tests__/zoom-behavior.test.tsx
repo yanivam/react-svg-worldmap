@@ -443,6 +443,24 @@ describe("pins", () => {
     expect(caption.getAttribute("stroke")).toBe("black");
   });
 
+  it("use a pin's own color over pinColor", () => {
+    const { container } = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        pins={[
+          { ...PINS[0]!, color: "#FF9900" },
+          { caption: "Tokyo", coordinates: [139.69, 35.68] },
+        ]}
+        pinColor="gold"
+      />,
+    );
+    const fills = [...container.querySelectorAll("[data-map-pin] path")].map(
+      (path) => path.getAttribute("fill"),
+    );
+    expect(fills).toEqual(expect.arrayContaining(["#FF9900", "gold"]));
+  });
+
   it("keep their on-screen size as the map zooms", () => {
     const { container } = render(
       <WorldMap data={DATA} size={640} zoom pins={PINS} />,
