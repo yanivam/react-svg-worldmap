@@ -33,6 +33,7 @@ declare module "react-svg-worldmap" {
     showControls?: boolean;
     showCountryLabels?: boolean;
     showRegionLabels?: boolean;
+    regionLabelFormat?: "auto" | "long" | "short";
     countryLabelMinFontSize?: number;
     countryLabelMaxFontSize?: number;
     countryLabelZoomGrowthRate?: number;
@@ -59,6 +60,7 @@ declare module "react-svg-worldmap" {
     id: string;
     countryCode: ISOCode;
     name: string;
+    shortName?: string;
     geometry: GeoJSON.Polygon | GeoJSON.MultiPolygon;
   }
 

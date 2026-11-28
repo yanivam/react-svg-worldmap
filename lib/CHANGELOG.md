@@ -7,9 +7,10 @@
 - 3.0.0 introduces the regions map: states, provinces and other first-level regions through the new, optional `react-svg-worldmap-regions` package (`createRegionsDetailProvider()`), loaded one country at a time as you zoom in. There are no breaking changes: code written for 2.x works unchanged, the default render is the same, and every enhancement stays opt-in.
 
   - New `theme="atlasLight"`: pale blue water drawn only inside the globe (Equal Earth), white land, soft grey borders.
-  - New `zoom.showRegionLabels` (default `false`) and `regionLabelColor`: region names in small capitals where they fit, never overlapping country labels.
-  - The atlas themes draw region borders as fine solid lines; the default theme keeps the dashed region borders of 2.x.
-  - Docs and a new main example (`/examples/regions`) show `atlasLight`, Equal Earth, zoom up to 32x and labelled regions together.
+  - New `zoom.showRegionLabels` (default `false`), `zoom.regionLabelFormat` (`"auto"`, `"long"` or `"short"`) and `regionLabelColor`: region names where they fit, or their short names (`RegionFeature.shortName`, such as MA for Massachusetts), never overlapping country labels.
+  - The atlas themes use a clean sans-serif label font (Roboto where installed; medium weight for countries, regular for regions) and draw region borders as dots, so they never read as country borders.
+  - The default theme keeps the dashed region borders and the page font of 2.x.
+  - Docs and a new main example (`/examples/regions`) show `atlasLight`, Equal Earth, zoom up to 64x and labelled regions together.
   - The detailed country borders keep the full resolution of their source (Natural Earth 10m), so they stay sharp up to 32x. The lazily loaded file grows from about 2.4 MB (360 kB gzipped) to 3.3 MB (860 kB gzipped); the default bundle does not change.
 
 ## 2.7.0

@@ -140,7 +140,7 @@ export function resolveCountryLabelMapFontSize(
   return resolveCountryLabelScreenFontSize(scale, options) / safeMapScale;
 }
 
-/** A region label: small capitals, placed after the country labels. */
+/** A region label (name or short name), placed after the country labels. */
 export interface RegionLabelCandidate {
   regionId: string;
   countryCode: string;
@@ -153,9 +153,7 @@ export interface RegionLabelCandidate {
 }
 
 /** Letter spacing of region labels, in em. */
-export const REGION_LABEL_LETTER_SPACING = 0.08;
-// Average width of an upper-case character, in em.
-const UPPER_CASE_CHARACTER_WIDTH = 0.68;
+export const REGION_LABEL_LETTER_SPACING = 0.04;
 
 /** Region labels are this much smaller than the country labels. */
 const REGION_LABEL_SIZE_RATIO = 0.6;
@@ -176,30 +174,51 @@ export function resolveRegionLabelMapFontSize(
   return screenSize / Math.max(Number.EPSILON, mapScale);
 }
 
+/**
+ * Which region name to show: `auto` uses the short one when the long one
+ * doesn't fit.
+ */
+export type RegionLabelFormat = "auto" | "long" | "short";
+
+function regionLabelSize(label: string, fontSize: number) {
+  // Codes are capitals; names are mixed case.
+  const em = label === label.toUpperCase() ? 0.68 : 0.56;
+  return {
+    width: label.length * fontSize * (em + REGION_LABEL_LETTER_SPACING),
+    height: fontSize * 1.2,
+  };
+}
+
 /** A label for a region at `fontSize`, or undefined if it doesn't fit. */
 export function createRegionLabelCandidate(
-  region: { id: string; countryCode: string; name: string },
+  region: { id: string; countryCode: string; name: string; shortName?: string },
   measurement: GeometryMeasurement,
   fontSize: number,
+  format: RegionLabelFormat = "auto",
 ): RegionLabelCandidate | undefined {
-  const label = region.name.toUpperCase();
-  const width =
-    label.length *
-    fontSize *
-    (UPPER_CASE_CHARACTER_WIDTH + REGION_LABEL_LETTER_SPACING);
-  const height = fontSize * 1.2;
-  if (measurement.width < width * 1.15 || measurement.height < height * 1.6)
-    return undefined;
-  return {
-    regionId: region.id,
-    countryCode: region.countryCode,
-    label,
-    x: measurement.centroid[0],
-    y: measurement.centroid[1],
-    width,
-    height,
-    priority: measurement.area,
-  };
+  const options =
+    format === "long"
+      ? [region.name]
+      : format === "short"
+        ? [region.shortName ?? region.name]
+        : [region.name, region.shortName];
+  for (const label of options) {
+    if (!label) continue;
+    const { width, height } = regionLabelSize(label, fontSize);
+    if (measurement.width < width * 1.15 || measurement.height < height * 1.6)
+      continue;
+    return {
+      regionId: region.id,
+      countryCode: region.countryCode,
+      label,
+      x: measurement.centroid[0],
+      y: measurement.centroid[1],
+      width,
+      height,
+      priority: measurement.area,
+    };
+  }
+  return undefined;
 }
 
 /**

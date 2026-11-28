@@ -142,12 +142,12 @@ describe("region label placement", () => {
   });
   const region = { id: "US-TX", countryCode: "US", name: "Texas" };
 
-  it("labels a region in capitals when the name fits", () => {
+  it("labels a region with its name when it fits", () => {
     const label = createRegionLabelCandidate(region, measurement(100, 40), 8);
     expect(label).toMatchObject({
       regionId: "US-TX",
       countryCode: "US",
-      label: "TEXAS",
+      label: "Texas",
       x: 50,
       y: 20,
     });
@@ -157,6 +157,35 @@ describe("region label placement", () => {
     expect(createRegionLabelCandidate(region, measurement(100, 5), 8)).toBe(
       undefined,
     );
+  });
+
+  it("falls back to the short name, or uses the format asked for", () => {
+    const massachusetts = {
+      id: "US-MA",
+      countryCode: "US",
+      name: "Massachusetts",
+      shortName: "MA",
+    };
+    const small = measurement(30, 40);
+    expect(createRegionLabelCandidate(massachusetts, small, 8)?.label).toBe(
+      "MA",
+    );
+    const wide = measurement(200, 40);
+    expect(createRegionLabelCandidate(massachusetts, wide, 8)?.label).toBe(
+      "Massachusetts",
+    );
+    expect(
+      createRegionLabelCandidate(massachusetts, wide, 8, "short")?.label,
+    ).toBe("MA");
+    expect(
+      createRegionLabelCandidate(massachusetts, small, 8, "long"),
+    ).toBeUndefined();
+    expect(createRegionLabelCandidate(region, wide, 8, "short")?.label).toBe(
+      "Texas",
+    );
+    expect(
+      createRegionLabelCandidate(region, measurement(20, 40), 8),
+    ).toBeUndefined();
   });
 
   it("drops labels that overlap a country label or a larger region", () => {

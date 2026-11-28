@@ -169,10 +169,10 @@ describe('detailLevel="regions"', () => {
       />,
     );
     await waitFor(() => expect(labels(on.container).length).toBeGreaterThan(0));
-    expect(labels(on.container)).toEqual(expect.arrayContaining(["REGION A"]));
+    expect(labels(on.container)).toEqual(expect.arrayContaining(["Region A"]));
     const text = on.container.querySelector(".worldmap__region-labels text")!;
     expect(text.getAttribute("fill")).toBe("#123456");
-    expect(text.getAttribute("letter-spacing")).toBe("0.08em");
+    expect(text.getAttribute("letter-spacing")).toBe("0.04em");
     expect(text.getAttribute("data-country-code")).toBe("CA");
   });
 

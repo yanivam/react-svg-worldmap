@@ -43,7 +43,14 @@ export interface ThemeValues {
     color?: string;
     opacity?: number;
     dasharray?: string;
+    /** `round` with a near-zero dash draws dots. */
+    linecap?: "butt" | "round";
   };
+  /**
+   * Font of the country and region labels. Unset keeps the page's font, as
+   * in 2.x.
+   */
+  labelFont?: { family: string; countryWeight: number; regionWeight: number };
   regionLabelColor: string;
   /**
    * Where the water is drawn: the whole map box, or only the globe (the
@@ -58,6 +65,15 @@ export const mapThemeOptions: readonly MapTheme[] = [
   "atlasLight",
 ];
 export const defaultMapTheme: MapTheme = "default";
+
+// Clean sans-serif map labels in the spirit of online maps: medium weight
+// for countries, regular for regions. No web font is loaded; the first
+// installed family wins.
+const mapLabelFont = {
+  family: 'Roboto, "Helvetica Neue", Arial, sans-serif',
+  countryWeight: 500,
+  regionWeight: 400,
+};
 
 export const mapThemes: Record<MapTheme, ThemeValues> = {
   default: {
@@ -85,25 +101,39 @@ export const mapThemes: Record<MapTheme, ThemeValues> = {
     landColor: "#F4F2F2",
     nonScalingStroke: true,
     // Fine solid lines, lighter than the country borders.
-    regionBorder: { width: 0.5, opacity: 0.45 },
+    // Dotted, so they never read as country borders.
+    regionBorder: {
+      width: 1,
+      opacity: 0.6,
+      dasharray: "0.1 2.5",
+      linecap: "round",
+    },
     regionLabelColor: "#546e7a",
+    labelFont: mapLabelFont,
     oceanShape: "box",
   },
   atlasLight: {
     backgroundColor: "#DCEFF9",
     borderColor: "#90A4AE",
     frameColor: "#CFD8DC",
-    labelColor: "#263238",
+    labelColor: "#3C4043",
     labelHaloColor: "#FFFFFF",
     pinColor: defaultPinColor,
     pinTextColor: "#263238",
     pinOutlineColor: "#fff",
     landColor: "#FFFFFF",
     nonScalingStroke: true,
-    // Darker than the country borders' grey, so they show on filled
-    // countries too, but thinner and lighter.
-    regionBorder: { width: 0.5, color: "#455A64", opacity: 0.35 },
-    regionLabelColor: "#455A64",
+    // Dotted and darker than the country borders' grey, so they show on
+    // filled countries too and never read as country borders.
+    regionBorder: {
+      width: 1,
+      color: "#455A64",
+      opacity: 0.55,
+      dasharray: "0.1 2.5",
+      linecap: "round",
+    },
+    regionLabelColor: "#5F6368",
+    labelFont: mapLabelFont,
     oceanShape: "globe",
   },
 };
@@ -125,6 +155,7 @@ export const defaultZoomOptions = {
   showControls: true,
   showCountryLabels: true,
   showRegionLabels: false,
+  regionLabelFormat: "auto" as "auto" | "long" | "short",
   countryLabelMinFontSize: 12,
   countryLabelMaxFontSize: 20,
   countryLabelZoomGrowthRate: 0.35,

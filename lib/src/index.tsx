@@ -313,7 +313,7 @@ export default function WorldMap<T extends number | string>(
     pinOutlineColor = themeValues.pinOutlineColor,
     regionLabelColor = themeValues.regionLabelColor,
   } = props;
-  const { landColor, regionBorder } = themeValues;
+  const { landColor, regionBorder, labelFont } = themeValues;
   const [figureEl, setFigureEl] = useState<HTMLElement | null>(null);
   const containerRef = useRef<SVGSVGElement>(null);
   const containerWidth = useContainerWidth(figureEl);
@@ -631,9 +631,13 @@ export default function WorldMap<T extends number | string>(
                 id: region.id,
                 countryCode: region.countryCode.toUpperCase(),
                 name: region.name,
+                ...(region.shortName != null
+                  ? { shortName: region.shortName }
+                  : {}),
               },
               anchors[i]!,
               regionLabelFontSize,
+              zoomOptions.regionLabelFormat,
             ),
           );
         }),
@@ -743,6 +747,7 @@ export default function WorldMap<T extends number | string>(
                 strokeOpacity={regionBorder.opacity ?? strokeOpacity}
                 strokeWidth={regionBorder.width}
                 strokeDasharray={regionBorder.dasharray}
+                strokeLinecap={regionBorder.linecap}
                 vectorEffect="non-scaling-stroke"
               />
             ))}
@@ -786,6 +791,12 @@ export default function WorldMap<T extends number | string>(
               dominantBaseline="middle"
               fontSize={regionLabelFontSize}
               letterSpacing={`${REGION_LABEL_LETTER_SPACING}em`}
+              {...(labelFont != null
+                ? {
+                    fontFamily: labelFont.family,
+                    fontWeight: labelFont.regionWeight,
+                  }
+                : {})}
               fill={regionLabelColor}
               {...(labelHaloColor != null
                 ? {
@@ -819,6 +830,12 @@ export default function WorldMap<T extends number | string>(
               textAnchor="middle"
               dominantBaseline="middle"
               fontSize={labelFontSize}
+              {...(labelFont != null
+                ? {
+                    fontFamily: labelFont.family,
+                    fontWeight: labelFont.countryWeight,
+                  }
+                : {})}
               fill={labelColor}
               {...(labelHaloColor != null
                 ? {

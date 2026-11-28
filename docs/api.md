@@ -122,7 +122,8 @@ type ZoomOptions = {
   zoomFactor?: number; // zoom per button, key or double-click, default 2
   showControls?: boolean; // zoom in / zoom out / reset buttons, default true
   showCountryLabels?: boolean; // default true
-  showRegionLabels?: boolean; // region names in small capitals, default false
+  showRegionLabels?: boolean; // region names, default false
+  regionLabelFormat?: "auto" | "long" | "short"; // default "auto": long where it fits, else short
   countryLabelMinFontSize?: number; // label size at 1x, in px, default 12
   countryLabelMaxFontSize?: number; // default 20
   countryLabelZoomGrowthRate?: number; // default 0.35
@@ -202,6 +203,7 @@ type RegionFeature = {
   id: string; // written to data-region-id
   countryCode: ISOCode;
   name: string; // written to data-region-name
+  shortName?: string; // shown when the name does not fit, such as "MA"
   geometry: GeoJSON.Polygon | GeoJSON.MultiPolygon; // [longitude, latitude]
 };
 
@@ -235,4 +237,4 @@ const provider: DetailProvider = {
 />;
 ```
 
-Region borders are dashed, in `borderColor` at the `strokeOpacity` of the countries, in the default theme, and fine solid lines in the atlas themes. With `zoom={{ showRegionLabels: true }}`, region names that fit inside their region are shown in small capitals (9 to 12 px, `regionLabelColor`), below the country labels and never overlapping them. They are in a `<g data-map-sublayer="regions" class="worldmap__regions">` inside the countries layer (so the layer order numbers stay the same); style `.worldmap__regions path` with CSS to change them. `onDetailStatusChange` is called from the load itself, so storing the status in your component can't cause a render loop.
+Region borders are dashed, in `borderColor` at the `strokeOpacity` of the countries, in the default theme, and dotted in the atlas themes. With `zoom={{ showRegionLabels: true }}`, region names are shown where they fit inside their region (9 to 12 px, `regionLabelColor`), below the country labels and never overlapping them. With the default `regionLabelFormat: "auto"`, a region whose name does not fit shows its `shortName` (MA for Massachusetts) instead; `"long"` and `"short"` show only one of the two. They are in a `<g data-map-sublayer="regions" class="worldmap__regions">` inside the countries layer (so the layer order numbers stay the same); style `.worldmap__regions path` with CSS to change them. `onDetailStatusChange` is called from the load itself, so storing the status in your component can't cause a render loop.

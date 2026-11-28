@@ -67,9 +67,15 @@ export interface ZoomOptions {
   showCountryLabels?: boolean;
   /**
    * Show region names (with `detailLevel="regions"`) that fit inside their
-   * region, in small capitals, below the country labels. Default `false`.
+   * region, below the country labels. Default `false`.
    */
   showRegionLabels?: boolean;
+  /**
+   * Which region name to show: `"long"` (Massachusetts), `"short"` (MA), or
+   * `"auto"`, the long name where it fits and the short one otherwise.
+   * Default `"auto"`.
+   */
+  regionLabelFormat?: "auto" | "long" | "short";
   /** Country label size at zoom level 1, in pixels. Default `12`. */
   countryLabelMinFontSize?: number;
   /** Largest country label size, in pixels. Default `20`. */
@@ -112,6 +118,8 @@ export interface RegionFeature {
   id: string;
   countryCode: ISOCode;
   name: string;
+  /** Short name, such as `"MA"`, shown when `name` doesn't fit. */
+  shortName?: string;
   geometry: GeoJSON.Polygon | GeoJSON.MultiPolygon;
 }
 

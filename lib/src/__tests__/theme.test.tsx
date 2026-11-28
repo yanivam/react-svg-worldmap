@@ -277,12 +277,41 @@ describe("region borders", () => {
     expect(path.getAttribute("stroke-dasharray")).toBe("3 2");
   });
 
-  it("are fine solid lines in the atlas theme", async () => {
-    const path = await firstRegion("atlas");
-    expect(path.getAttribute("stroke")).toBe(atlas.borderColor);
-    expect(path.getAttribute("stroke-opacity")).toBe("0.45");
-    expect(path.getAttribute("stroke-width")).toBe("0.5");
-    expect(path.hasAttribute("stroke-dasharray")).toBe(false);
+  it.each(["atlas", "atlasLight"] as MapTheme[])(
+    "are dotted in the %s theme",
+    async (theme) => {
+      const path = await firstRegion(theme);
+      const { regionBorder } = mapThemes[theme];
+      expect(path.getAttribute("stroke")).toBe(
+        regionBorder.color ?? mapThemes[theme].borderColor,
+      );
+      expect(path.getAttribute("stroke-dasharray")).toBe("0.1 2.5");
+      expect(path.getAttribute("stroke-linecap")).toBe("round");
+      expect(path.getAttribute("stroke-width")).toBe("1");
+    },
+  );
+
+  it("keep the page font in the default theme and use the map font in atlasLight", () => {
+    const plain = render(
+      <WorldMap data={DATA} size={640} zoom={{ initialScale: 2 }} />,
+    );
+    const plainLabel = plain.container.querySelector(
+      ".worldmap__country-labels text",
+    )!;
+    expect(plainLabel.hasAttribute("font-family")).toBe(false);
+    const light = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        theme="atlasLight"
+        zoom={{ initialScale: 2 }}
+      />,
+    );
+    const label = light.container.querySelector(
+      ".worldmap__country-labels text",
+    )!;
+    expect(label.getAttribute("font-family")).toContain("Roboto");
+    expect(label.getAttribute("font-weight")).toBe("500");
   });
 });
 

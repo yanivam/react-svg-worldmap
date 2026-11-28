@@ -137,10 +137,11 @@ The zoom buttons can be styled through `[aria-label="Map zoom controls"] button`
 | `frameColor` | `black` | `#607d86` | `#CFD8DC` |
 | Countries without data | transparent | `#F4F2F2`, fully opaque | `#FFFFFF`, fully opaque |
 | Borders | scale with zoom | always one pixel wide (`vector-effect: non-scaling-stroke`) | always one pixel wide |
-| `labelColor` / `labelHaloColor` | `#222` / none | `#263238` / `#F4F2F2` | `#263238` / `#FFFFFF` |
-| `regionLabelColor` | `#555` | `#546e7a` | `#455A64` |
+| `labelColor` / `labelHaloColor` | `#222` / none | `#263238` / `#F4F2F2` | `#3C4043` / `#FFFFFF` |
+| Label font | the page's | `Roboto, "Helvetica Neue", Arial, sans-serif`; countries 500, regions 400 | same as `atlas` |
+| `regionLabelColor` | `#555` | `#546e7a` | `#5F6368` |
 | `pinTextColor` | `#1f2937` | `#263238` | `#263238` |
-| Region borders (`detailLevel="regions"`) | dashed, `0.75` wide, at `strokeOpacity` | solid, `0.5` wide, opacity `0.45` | solid, `0.5` wide, `#455A64` at opacity `0.35` |
+| Region borders (`detailLevel="regions"`) | dashed, `0.75` wide, at `strokeOpacity` | dotted, opacity `0.6` | dotted, `#455A64` at opacity `0.55` |
 
 - Countries with data keep the `color` prop and its opacity scale. Under `atlas` the land is drawn once beneath the countries (`<path class="worldmap__land" data-map-sublayer="land">` in the countries layer), so they read against land, not water.
 - Any colour prop you pass wins over the theme: `backgroundColor`, `borderColor`, `frameColor`, the pin and label colour props, and `styleFunction`, which replaces the theme's country style entirely.
