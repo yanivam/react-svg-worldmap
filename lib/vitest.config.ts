@@ -26,6 +26,10 @@ export default defineConfig({
         "src/__tests__/**",
         // Large TopoJSON data file — no logic to test
         "src/countries.topo.ts",
+        // Generated data and import tables — no logic to test
+        "src/antarctica.ts",
+        "src/countryShortNames.ts",
+        "src/map-assets/**",
         // Pure TypeScript type declarations — no runtime code to cover
         "src/types.ts",
       ],

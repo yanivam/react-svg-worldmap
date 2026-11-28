@@ -15,7 +15,8 @@
     "dist/index.d.ts",
     "dist/index.d.cts",
     "dist/map-assets/countries-detailed.cjs",
-    "dist/map-assets/water.cjs"
+    "dist/map-assets/water.cjs",
+    "dist/map-assets/countries-fine/*.cjs"
   ],
   "sideEffects": false,
   "engines": {

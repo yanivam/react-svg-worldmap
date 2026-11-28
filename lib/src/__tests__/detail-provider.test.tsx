@@ -28,7 +28,8 @@ vi.mock("react-path-tooltip", () => ({
 
 const DATA = [{ country: "us" as const, value: 1 }];
 
-// Two boxes in western Canada, in [longitude, latitude] (clockwise).
+// Two boxes in northern Canada, in view at zoom 4 (top-left corner), in
+// [longitude, latitude] (clockwise).
 const box = (west: number, south: number, east: number, north: number) => ({
   type: "Polygon" as const,
   coordinates: [
@@ -50,13 +51,13 @@ const canada: RegionCollection = {
       id: "ca-a",
       countryCode: "CA",
       name: "Region A",
-      geometry: box(-125, 50, -115, 60),
+      geometry: box(-125, 70, -115, 80),
     },
     {
       id: "ca-b",
       countryCode: "CA",
       name: "Region B",
-      geometry: box(-115, 50, -105, 60),
+      geometry: box(-115, 70, -105, 80),
     },
   ],
 };
@@ -137,8 +138,8 @@ describe('detailLevel="regions"', () => {
         createReadyDetailResult({
           ...canada,
           regions: [
-            { ...canada.regions[0]!, geometry: box(-140, 50, -115, 60) },
-            { ...canada.regions[1]!, geometry: box(-115, 50, -90, 60) },
+            { ...canada.regions[0]!, geometry: box(-140, 70, -115, 80) },
+            { ...canada.regions[1]!, geometry: box(-115, 70, -90, 80) },
           ],
         }),
       ),

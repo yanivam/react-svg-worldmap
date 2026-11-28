@@ -3198,7 +3198,7 @@ exports[`WorldMap — default render > matches the 3.0 default render snapshot 1
         <path
           aria-hidden="true"
           class="worldmap__antarctica"
-          d="sha1:2282d4426ab3"
+          d="sha1:e34160ff60fa"
           fill="none"
           pointer-events="none"
           stroke="black"

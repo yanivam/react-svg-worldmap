@@ -59,11 +59,18 @@ import { disputedTerritories, getDisputeByCountryCode } from "./disputes.js";
 import { disputedTerritoryFeatures } from "./disputedTerritoryAreas.js";
 import {
   getDetailedCountryPaths,
+  compactPath,
+  getCountryPathInView,
+  getFineCountryPath,
+  loadFineCountry,
   useDetailedCountryFeatures,
+  useFineCountries,
 } from "./geometry/detailedCountries.js";
 import { useRegionDetail } from "./detail/useRegionDetail.js";
 import { useWater } from "./geometry/water.js";
 import { antarcticaGeometry } from "./antarctica.js";
+import { createLandMask, landAt } from "./geometry/landMask.js";
+import type { LandMask } from "./geometry/landMask.js";
 import type { WaterData } from "./geometry/water.js";
 import { isReadyDetailResult } from "./detail/providerState.js";
 import {
@@ -136,9 +143,23 @@ const geoCollection = topoFeature(
   topoData.objects.countries,
 ) as unknown as GeoJSON.FeatureCollection;
 /* eslint-enable @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access */
-const geoFeatures = geoCollection.features as Array<
-  GeoJSON.Feature & { properties: { N: string; I: string } }
->;
+type CountryGeoFeature = GeoJSON.Feature & {
+  properties: { N: string; I: string };
+};
+const geoFeatures = geoCollection.features as CountryGeoFeature[];
+
+/** Runs `task` when the browser is idle; returns a cancel function. */
+function whenIdle(task: () => void): () => void {
+  if (typeof window.requestIdleCallback === "function") {
+    const handle = window.requestIdleCallback(task, { timeout: 2000 });
+    return () => window.cancelIdleCallback(handle);
+  }
+  const handle = window.setTimeout(task, 200);
+  return () => window.clearTimeout(handle);
+}
+
+// Zoom level from which countries in view load at full detail.
+const FINE_MIN_SCALE = 16;
 
 // One projection and path generator per projection option, built on first
 // use. The projections never change between renders.
@@ -195,6 +216,7 @@ interface ProjectedRegion {
   countryCode: string;
   name: string;
   d: string;
+  bounds: [[number, number], [number, number]];
 }
 
 // Projected region paths, per collection and projection.
@@ -215,7 +237,7 @@ function getRegionPaths(
   if (!paths) {
     const { pathGenerator } = getProjection(option);
     paths = collection.regions.flatMap((region) => {
-      const d = pathGenerator(region.geometry);
+      const d = compactPath(pathGenerator(region.geometry));
       return d
         ? [
             {
@@ -223,6 +245,7 @@ function getRegionPaths(
               countryCode: region.countryCode.toUpperCase(),
               name: region.name,
               d,
+              bounds: pathGenerator.bounds(region.geometry),
             },
           ]
         : [];
@@ -285,6 +308,35 @@ function getAntarcticaPath(
   return path;
 }
 
+// The land mask for placing water labels, per projection and with or
+// without Antarctica; built once, on first use.
+const landMasks = new Map<string, LandMask | undefined>();
+function getLandMask(option: ProjectionOption, antarctica: boolean) {
+  const key = `${option}:${String(antarctica)}`;
+  if (!landMasks.has(key)) {
+    const { pathGenerator } = getProjection(option);
+    const paths = geoFeatures.map((feature) => pathGenerator(feature) ?? "");
+    if (antarctica) paths.push(pathGenerator(antarcticaGeometry) ?? "");
+    const bounds = pathGenerator.bounds({ type: "Sphere" });
+    landMasks.set(key, createLandMask(paths, bounds));
+  }
+  return landMasks.get(key);
+}
+
+// Antarctica's projected bounds, per projection, to tell when it is in view.
+const antarcticaBounds = new Map<
+  ProjectionOption,
+  [[number, number], [number, number]]
+>();
+function getAntarcticaBounds(option: ProjectionOption) {
+  let bounds = antarcticaBounds.get(option);
+  if (!bounds) {
+    bounds = getProjection(option).pathGenerator.bounds(antarcticaGeometry);
+    antarcticaBounds.set(option, bounds);
+  }
+  return bounds;
+}
+
 // Projected lake paths and label anchors, per data set and projection.
 interface ProjectedLake {
   name: string;
@@ -305,7 +357,7 @@ function getLakes(water: WaterData, option: ProjectionOption): ProjectedLake[] {
   if (!lakes) {
     const { pathGenerator } = getProjection(option);
     lakes = water.lakes.flatMap((lake) => {
-      const d = pathGenerator(lake);
+      const d = compactPath(pathGenerator(lake));
       return d
         ? [
             {
@@ -485,8 +537,136 @@ export default function WorldMap<T extends number | string>(
     [detailedFeatures, pathGenerator, projection],
   );
 
+  // What is in view, when zoomed in: the visible part of the map (with a
+  // margin, so panning doesn't show gaps) and the countries it overlaps.
+  // Countries out of view keep their light default borders; those in view
+  // get the detailed ones, and from FINE_MIN_SCALE the full-detail ones.
+  const zoomedIn = zoomEnabled && zoomState.scale > 1 && mapScale > 0;
+  const [viewTranslateX, viewTranslateY] = zoomState.translate;
+  const viewRect = React.useMemo(() => {
+    if (!zoomedIn) return undefined;
+    const marginX = (width / mapScale) * 0.15;
+    const marginY = (height / mapScale) * 0.15;
+    return {
+      left: -viewTranslateX / mapScale - contentX - marginX,
+      right: (width - viewTranslateX) / mapScale - contentX + marginX,
+      top: -viewTranslateY / mapScale - contentY - marginY,
+      bottom: (height - viewTranslateY) / mapScale - contentY + marginY,
+    };
+  }, [
+    contentX,
+    contentY,
+    height,
+    mapScale,
+    viewTranslateX,
+    viewTranslateY,
+    width,
+    zoomedIn,
+  ]);
+  const inViewCodes = React.useMemo((): ReadonlySet<string> | undefined => {
+    if (!viewRect) return undefined;
+    const bounds = getCountryBounds(projection);
+    return new Set(
+      geoFeatures
+        .filter((_, i) => {
+          const [[x0, y0], [x1, y1]] = bounds[i]!;
+          return (
+            x1 >= viewRect.left &&
+            x0 <= viewRect.right &&
+            y1 >= viewRect.top &&
+            y0 <= viewRect.bottom
+          );
+        })
+        .map((geoFeature) => geoFeature.properties.I),
+    );
+  }, [projection, viewRect]);
+  const fineActive =
+    detailedFeatures != null && zoomState.scale >= FINE_MIN_SCALE;
+  const fineCountries = useFineCountries(
+    fineActive,
+    fineActive && inViewCodes
+      ? [
+          ...inViewCodes,
+          ...(showAntarctica &&
+          viewRect &&
+          getAntarcticaBounds(projection)[0][1] <= viewRect.bottom
+            ? ["AQ"]
+            : []),
+        ]
+      : [],
+  );
+  // One zoom step before full detail, fetch it for the countries in the
+  // middle of the view while the browser is idle, so the next step does not
+  // wait for the network.
+  const prefetchFine =
+    detailedFeatures != null &&
+    !fineActive &&
+    zoomState.scale * (zoomOptions.zoomFactor || 2) >= FINE_MIN_SCALE;
+  const centerCodes = React.useMemo(() => {
+    if (!prefetchFine || !viewRect) return "";
+    const midX = (viewRect.left + viewRect.right) / 2;
+    const midY = (viewRect.top + viewRect.bottom) / 2;
+    const halfW = (viewRect.right - viewRect.left) / 4;
+    const halfH = (viewRect.bottom - viewRect.top) / 4;
+    const bounds = getCountryBounds(projection);
+    return geoFeatures
+      .filter((_, i) => {
+        const [[x0, y0], [x1, y1]] = bounds[i]!;
+        return (
+          x1 >= midX - halfW &&
+          x0 <= midX + halfW &&
+          y1 >= midY - halfH &&
+          y0 <= midY + halfH
+        );
+      })
+      .map((feature) => feature.properties.I)
+      .join(",");
+  }, [prefetchFine, projection, viewRect]);
+  React.useEffect(() => {
+    if (!centerCodes) return undefined;
+    return whenIdle(() => {
+      for (const code of centerCodes.split(",")) void loadFineCountry(code);
+    });
+  }, [centerCodes]);
+
+  // Detailed or full-detail countries in view draw only their parts in
+  // view; parts out of view keep the light default outline.
+  const detailedByCode = React.useMemo(
+    () =>
+      new Map(
+        (detailedFeatures ?? []).map((feature) => [
+          feature.properties.I,
+          feature,
+        ]),
+      ),
+    [detailedFeatures],
+  );
+  const countryPathOf = (geoFeature: CountryGeoFeature, i: number): string => {
+    const code = geoFeature.properties.I;
+    if (inViewCodes && !inViewCodes.has(code))
+      return pathGenerator(geoFeature)!;
+    const detailed =
+      (fineActive ? fineCountries.get(code) : undefined) ??
+      detailedByCode.get(code);
+    if (!detailed) return detailedPaths?.[i] ?? pathGenerator(geoFeature)!;
+    return (
+      getCountryPathInView(projection, pathGenerator, detailed, viewRect) ??
+      pathGenerator(geoFeature)!
+    );
+  };
+
+  // Antarctica: detailed only when in view.
+  const antarcticaInView =
+    !viewRect || getAntarcticaBounds(projection)[0][1] <= viewRect.bottom;
+  const fineAntarctica =
+    fineActive && antarcticaInView ? fineCountries.get("AQ") : undefined;
   const antarcticaPath = showAntarctica
-    ? getAntarcticaPath(projection, detailedFeatures)
+    ? fineAntarctica
+      ? getFineCountryPath(projection, pathGenerator, fineAntarctica)
+      : getAntarcticaPath(
+          projection,
+          antarcticaInView ? detailedFeatures : undefined,
+        )
     : undefined;
 
   // Region detail: the regions of the countries in view, once zoomed in.
@@ -575,19 +755,31 @@ export default function WorldMap<T extends number | string>(
     view: detailView,
     onStatusChange: onDetailStatusChange,
   });
+  // Only the regions in view are drawn.
   const regionPaths = visibleCountryCodes.flatMap((countryCode) => {
     const result: DetailProviderResult | undefined = regionResults[countryCode];
     return result && isReadyDetailResult(result)
-      ? getRegionPaths(result.collection, projection)
+      ? getRegionPaths(result.collection, projection).filter(
+          ({ bounds: [[x0, y0], [x1, y1]] }) =>
+            !viewRect ||
+            (x1 >= viewRect.left &&
+              x0 <= viewRect.right &&
+              y1 >= viewRect.top &&
+              y0 <= viewRect.bottom),
+        )
       : [];
   });
 
   const countryPathData: string[] = [];
   const regionElements = geoFeatures.map((geoFeature, i) => {
     const triggerRef = triggerRefs.current[i]!;
-    const d = detailedPaths?.[i] ?? pathGenerator(geoFeature)!;
-    countryPathData.push(d);
+    const d = countryPathOf(geoFeature, i);
     const { N: countryName, I: isoCode } = geoFeature.properties;
+    // With the theme's own country style, countries without data are
+    // painted in the land colour already; the land beneath them is only
+    // needed under countries with data.
+    if (styleFunctionProp != null || countryValueMap[isoCode] !== undefined)
+      countryPathData.push(d);
     const context: CountryContext<T> = {
       countryCode: isoCode as ISOCode,
       countryValue: countryValueMap[isoCode],
@@ -745,11 +937,33 @@ export default function WorldMap<T extends number | string>(
   // that overlap no country label.
   const showWater = zoomEnabled && zoomOptions.showWater;
   const water = useWater(showWater);
-  const lakes = water ? getLakes(water, projection) : [];
+  const lakesInView = React.useMemo(() => {
+    const lakes = water ? getLakes(water, projection) : [];
+    return viewRect
+      ? lakes.filter(
+          ({
+            measurement: {
+              bounds: [[x0, y0], [x1, y1]],
+            },
+          }) =>
+            x1 >= viewRect.left &&
+            x0 <= viewRect.right &&
+            y1 >= viewRect.top &&
+            y0 <= viewRect.bottom,
+        )
+      : lakes;
+  }, [projection, viewRect, water]);
   // Whether a label box lies over water only: points across it, on each
   // line, must be on no country (nor Antarctica when drawn).
   const countryBoundsList = water ? getCountryBounds(projection) : [];
+  const landMask = water
+    ? getLandMask(projection, antarcticaPath != null)
+    : undefined;
   const isOnLand = (x: number, y: number): boolean => {
+    if (landMask) {
+      const kind = landAt(landMask, x, y);
+      if (kind !== "coast") return kind === "land";
+    }
     const lonLat = geoProjection.invert!([x, y]);
     if (lonLat == null) return false;
     if (antarcticaPath != null && geoContains(antarcticaGeometry, lonLat))
@@ -785,7 +999,15 @@ export default function WorldMap<T extends number | string>(
                 .filter((label) => label.minScale <= zoomState.scale)
                 .map((label, i) => {
                   const point = geoProjection(label.coordinates);
-                  return point
+                  // Only the names around the view are placed.
+                  const inView =
+                    point &&
+                    (!viewRect ||
+                      (point[0] >= viewRect.left &&
+                        point[0] <= viewRect.right &&
+                        point[1] >= viewRect.top &&
+                        point[1] <= viewRect.bottom));
+                  return inView
                     ? createWaterLabelCandidate(
                         { key: `w${i}`, kind: label.kind, name: label.name },
                         point,
@@ -800,7 +1022,7 @@ export default function WorldMap<T extends number | string>(
                       )
                     : undefined;
                 }),
-              ...lakes.map((lake, i) =>
+              ...lakesInView.map((lake, i) =>
                 createWaterLabelCandidate(
                   { key: `l${i}`, kind: "lake", name: lake.name },
                   lake.measurement.centroid,
@@ -822,9 +1044,10 @@ export default function WorldMap<T extends number | string>(
     [
       antarcticaPath,
       countryLabels,
-      lakes,
+      lakesInView,
       mapScale,
       projection,
+      viewRect,
       water,
       zoomState.scale,
     ],
@@ -978,14 +1201,14 @@ export default function WorldMap<T extends number | string>(
             aria-hidden="true"
           />
         )}
-        {/* Themes with a land colour paint all land once beneath the
+        {/* Themes with a land colour paint the land once beneath the
             countries, so countries with data (drawn semi-transparent) show
-            over land rather than water. */}
+            over land rather than water. Antarctica paints itself. */}
         {landColor != null && (
           <path
             className="worldmap__land"
             data-map-sublayer="land"
-            d={countryPathData.join("") + (antarcticaPath ?? "")}
+            d={countryPathData.join("")}
             fill={landColor}
             stroke="none"
             pointerEvents="none"
@@ -1011,11 +1234,11 @@ export default function WorldMap<T extends number | string>(
         )}
         {/* The largest lakes, as water, above the countries (whose borders
             include them as land). */}
-        {lakes.length > 0 && (
+        {lakesInView.length > 0 && (
           <path
             className="worldmap__lakes"
             data-map-sublayer="lakes"
-            d={lakes.map((lake) => lake.d).join("")}
+            d={lakesInView.map((lake) => lake.d).join("")}
             fill={backgroundColor}
             stroke="none"
             pointerEvents="none"

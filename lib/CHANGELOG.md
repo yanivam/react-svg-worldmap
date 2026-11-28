@@ -18,7 +18,7 @@
   - `DetailProvider` can have an optional `viewKey`: the map then passes the view (`DetailView`: zoom and bounds in degrees) to `loadRegions` and asks again when the key changes, keeping the earlier regions until the new ones are ready. Providers without it work as before.
   - The default theme keeps the dashed region borders and the page font of 2.x.
   - Docs and a new main example (`/examples/regions`) show `atlasLight`, Equal Earth, zoom up to 64x and labelled regions together.
-  - The detailed country borders keep the full resolution of their source (Natural Earth 10m), so they stay sharp up to 32x. The lazily loaded file grows from about 2.4 MB (360 kB gzipped) to 3.3 MB (860 kB gzipped); the default bundle does not change.
+  - Faster zoom, in the spirit of map tiles. The detailed country borders come in two levels: the whole world, simplified, from zoom 2 (`countries-detailed.cjs`, 1.1 MB, 230 kB gzipped, down from 2.4 MB), and each country in view at full source resolution from zoom 16 (`countries-fine/XX.cjs`), prefetched while idle one step earlier, so borders stay sharp to 64x. Only the countries, parts of countries, regions and lakes in view get detailed geometry; detailed paths are rounded to a hundredth of a map unit; water labels are placed against a cached land mask, only around the view. In the docs example, blocking per zoom step went from 300–560 ms to 100–250 ms, and the geometry in the page at 32x from about 42 M to 1.4 M characters.
 
 ## 2.7.0
 

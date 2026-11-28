@@ -99,9 +99,26 @@ describe("atlas theme", () => {
       land.compareDocumentPosition(country(container, "FR")) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+    // Under the countries with data; countries without data (France) are
+    // painted in the land colour themselves.
     expect(land.getAttribute("d")).toContain(
+      country(container, "US").getAttribute("d"),
+    );
+    expect(land.getAttribute("d")).not.toContain(
       country(container, "FR").getAttribute("d"),
     );
+    expect(country(container, "FR").style.fill.toLowerCase()).toBe(
+      atlas.landColor!.toLowerCase(),
+    );
+  });
+
+  it("draws the land under every country with a custom styleFunction", () => {
+    const { container } = render(
+      <WorldMap data={DATA} theme="atlas" styleFunction={customStyle} />,
+    );
+    expect(
+      container.querySelector(".worldmap__land")!.getAttribute("d"),
+    ).toContain(country(container, "FR").getAttribute("d"));
   });
 
   it("lets explicit colour props override the theme", () => {
@@ -219,7 +236,7 @@ describe("atlas theme", () => {
 });
 
 describe("region borders", () => {
-  // One region in western Canada, which zoom 4 shows (top-left corner).
+  // One region in northern Canada, which zoom 4 shows (top-left corner).
   const provider: DetailProvider = {
     supports: () => true,
     loadRegions: (countryCode) =>
@@ -235,11 +252,11 @@ describe("region borders", () => {
                 type: "Polygon",
                 coordinates: [
                   [
-                    [-125, 50],
-                    [-125, 60],
-                    [-115, 60],
-                    [-115, 50],
-                    [-125, 50],
+                    [-125, 70],
+                    [-125, 80],
+                    [-115, 80],
+                    [-115, 70],
+                    [-125, 70],
                   ],
                 ],
               },

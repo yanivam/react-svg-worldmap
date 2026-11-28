@@ -22,6 +22,7 @@
     ".github",
     "**/__snapshots__/**",
     "lib/src/antarctica.ts",
-    "website/src/data/cloudRegionPins.ts"
+    "website/src/data/cloudRegionPins.ts",
+    "lib/src/map-assets/countries-fine"
   ]
 }

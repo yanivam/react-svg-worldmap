@@ -8,3 +8,4 @@ lib/src/antarctica.ts
 website/src/data/cloudRegionPins.ts
 
 lib/src/countryShortNames.ts
+lib/src/map-assets

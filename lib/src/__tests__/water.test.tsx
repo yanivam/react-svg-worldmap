@@ -1,6 +1,6 @@
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, waitFor } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 
 import WorldMap from "../index.js";
 import { loadWater } from "../geometry/water.js";
@@ -79,12 +79,12 @@ describe("zoom.showWater", () => {
     { timeout: 20000 },
     async () => {
       const { container } = render(
-        <WorldMap
-          data={DATA}
-          size={640}
-          zoom={{ showWater: true, initialScale: 8 }}
-        />,
+        <WorldMap data={DATA} size={640} zoom={{ showWater: true }} />,
       );
+      // Double-click three times on the Great Lakes (zoom 2, 4, 8).
+      const svg = container.querySelector('svg[role="img"]')!;
+      for (let i = 0; i < 3; i += 1)
+        fireEvent.doubleClick(svg, { clientX: 165, clientY: 230 });
       await waitFor(
         () =>
           expect(

@@ -37,10 +37,10 @@ describe("showAntarctica", () => {
     expect(path.getAttribute("d")).toMatch(/^M/);
     expect(path.getAttribute("fill")).toBe(mapThemes.atlasLight.landColor);
     expect(path.getAttribute("pointer-events")).toBe("none");
-    // The land beneath the countries includes it.
+    // It paints itself; the land beneath the countries leaves it out.
     expect(
       container.querySelector(".worldmap__land")!.getAttribute("d"),
-    ).toContain(path.getAttribute("d"));
+    ).not.toContain(path.getAttribute("d"));
   });
 
   it("is an outline in the default theme", () => {

@@ -42,6 +42,7 @@ méxico
 Nagorno
 Neue
 Ningxia
+nocheck
 npmjs
 npmrc
 OIDC
@@ -74,6 +75,7 @@ UNSD
 unsourced
 unstub
 UNTERM
+Visvalingam
 vitest
 WCAG
 worktree
