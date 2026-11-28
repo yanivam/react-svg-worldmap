@@ -12,6 +12,7 @@ import type {
   ISOCode,
   ProjectionOption,
   DetailProviderResult,
+  DetailView,
   RegionCollection,
 } from "./types.js";
 import { mapRenderingLayerOrder } from "./types.js";
@@ -61,6 +62,7 @@ import {
 } from "./geometry/detailedCountries.js";
 import { useRegionDetail } from "./detail/useRegionDetail.js";
 import { useWater } from "./geometry/water.js";
+import { antarcticaGeometry } from "./antarctica.js";
 import type { WaterData } from "./geometry/water.js";
 import { isReadyDetailResult } from "./detail/providerState.js";
 import {
@@ -96,6 +98,7 @@ export type {
   DetailStatus,
   DetailProvider,
   DetailProviderResult,
+  DetailView,
   RegionCoverageStatus,
   RegionFeature,
   RegionCollection,
@@ -260,6 +263,26 @@ function getRegionAnchors(
   return anchors;
 }
 
+// Antarctica's path per projection and tier (the detailed one, when loaded,
+// is the last detailed feature).
+const antarcticaPaths = new Map<string, string>();
+function getAntarcticaPath(
+  option: ProjectionOption,
+  detailed: readonly GeoJSON.Feature[] | undefined,
+): string {
+  const detailedAntarctica = detailed?.find(
+    (feature) => (feature.properties as { I?: string } | null)?.I === "AQ",
+  );
+  const key = `${option}:${detailedAntarctica ? "detailed" : "default"}`;
+  let path = antarcticaPaths.get(key);
+  if (path == null) {
+    const { pathGenerator } = getProjection(option);
+    path = pathGenerator(detailedAntarctica ?? antarcticaGeometry) ?? "";
+    antarcticaPaths.set(key, path);
+  }
+  return path;
+}
+
 // Projected lake paths and label anchors, per data set and projection.
 interface ProjectedLake {
   name: string;
@@ -357,6 +380,7 @@ export default function WorldMap<T extends number | string>(
     pinTextColor = themeValues.pinTextColor,
     pinOutlineColor = themeValues.pinOutlineColor,
     regionLabelColor = themeValues.regionLabelColor,
+    showAntarctica = false,
     waterLabelColor = themeValues.waterLabelColor,
   } = props;
   const { landColor, regionBorder, labelFont } = themeValues;
@@ -459,6 +483,10 @@ export default function WorldMap<T extends number | string>(
     [detailedFeatures, pathGenerator, projection],
   );
 
+  const antarcticaPath = showAntarctica
+    ? getAntarcticaPath(projection, detailedFeatures)
+    : undefined;
+
   // Region detail: the regions of the countries in view, once zoomed in.
   const regionsActive =
     detailLevel === "regions" &&
@@ -491,10 +519,58 @@ export default function WorldMap<T extends number | string>(
     translateY,
     width,
   ]);
+  // The visible area in degrees, for providers that load by view.
+  const detailView = React.useMemo((): DetailView | undefined => {
+    if (!regionsActive || detailProvider.viewKey == null) return undefined;
+    const left = -translateX / mapScale - contentX;
+    const top = -translateY / mapScale - contentY;
+    const spanX = width / mapScale;
+    const spanY = height / mapScale;
+    const points: Array<[number, number]> = [];
+    for (let i = 0; i <= 6; i += 1) {
+      for (let j = 0; j <= 6; j += 1) {
+        const x = left + (spanX * i) / 6;
+        const y = top + (spanY * j) / 6;
+        const point = geoProjection.invert!([x, y]);
+        // Points off the globe (Equal Earth's corners) don't round-trip.
+        const back = point && geoProjection(point);
+        if (
+          point &&
+          back &&
+          Math.abs(back[0] - x) < 1e-3 &&
+          Math.abs(back[1] - y) < 1e-3
+        )
+          points.push(point);
+      }
+    }
+    if (points.length === 0) return undefined;
+    const longitudes = points.map(([lon]) => lon);
+    const latitudes = points.map(([, lat]) => lat);
+    return {
+      scale: zoomState.scale,
+      bounds: [
+        [Math.min(...longitudes), Math.min(...latitudes)],
+        [Math.max(...longitudes), Math.max(...latitudes)],
+      ],
+    };
+  }, [
+    contentX,
+    contentY,
+    detailProvider,
+    geoProjection,
+    height,
+    mapScale,
+    regionsActive,
+    translateX,
+    translateY,
+    width,
+    zoomState.scale,
+  ]);
   const regionResults = useRegionDetail({
     active: regionsActive,
     provider: detailProvider,
     countryCodes: visibleCountryCodes,
+    view: detailView,
     onStatusChange: onDetailStatusChange,
   });
   const regionPaths = visibleCountryCodes.flatMap((countryCode) => {
@@ -809,9 +885,24 @@ export default function WorldMap<T extends number | string>(
           <path
             className="worldmap__land"
             data-map-sublayer="land"
-            d={countryPathData.join("")}
+            d={countryPathData.join("") + (antarcticaPath ?? "")}
             fill={landColor}
             stroke="none"
+            pointerEvents="none"
+            aria-hidden="true"
+          />
+        )}
+        {antarcticaPath != null && (
+          <path
+            className="worldmap__antarctica"
+            data-country-code="AQ"
+            data-country-name="Antarctica"
+            d={antarcticaPath}
+            fill={landColor ?? "none"}
+            stroke={borderColor}
+            strokeOpacity={strokeOpacity}
+            strokeWidth={1}
+            vectorEffect={vectorEffect}
             pointerEvents="none"
             aria-hidden="true"
           />

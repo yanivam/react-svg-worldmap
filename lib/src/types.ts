@@ -151,14 +151,39 @@ export interface DetailProviderResult {
   warning?: string;
 }
 
+/** The part of the map in view, passed to a `DetailProvider`. */
+export interface DetailView {
+  /** Zoom level. */
+  scale: number;
+  /**
+   * The visible area, `[[west, south], [east, north]]` in degrees. `west` is
+   * greater than `east` when the view crosses the antimeridian.
+   */
+  bounds: [[number, number], [number, number]];
+}
+
 /**
  * Supplies region geometry for `detailLevel="regions"`. The map asks for the
  * countries in view once it is zoomed in to `regionDetailMinScale`, at most
  * once per country for a given provider.
+ *
+ * A provider with `viewKey` is asked again whenever the key it returns for a
+ * country changes, with the current view, so it can load only what is in view
+ * and at a level of detail for the zoom. The map keeps showing the previous
+ * regions until the new ones are ready.
  */
 export interface DetailProvider {
   supports: (countryCode: ISOCode) => boolean;
-  loadRegions: (countryCode: ISOCode) => Promise<DetailProviderResult>;
+  loadRegions: (
+    countryCode: ISOCode,
+    view?: DetailView,
+  ) => Promise<DetailProviderResult>;
+  /**
+   * Optional. Names the data `loadRegions` would return for this view (for
+   * example a level of detail and the tiles in view). Called on every render
+   * while regions are shown, so keep it cheap.
+   */
+  viewKey?: (countryCode: ISOCode, view: DetailView) => string;
 }
 
 /** A marker drawn at a longitude / latitude with a caption. */
@@ -342,6 +367,11 @@ export interface Props<T extends string | number = number> {
   regionLabelColor?: string;
   /** Colour of the ocean, sea and lake labels (`zoom.showWater`). */
   waterLabelColor?: string;
+  /**
+   * Draw Antarctica, as land without data. It is not a country of the map:
+   * it has no tooltip and takes no data. Default `false`.
+   */
+  showAntarctica?: boolean;
   /**
    * Draw the disputed territories (Crimea, Kashmir areas, West Bank, Gaza,
    * Western Sahara, Kosovo, Taiwan) as an overlay above the countries.

@@ -109,6 +109,10 @@ With `zoom`, the map draws more detailed country borders once zoomed in. They ar
 - Countries and territories that the default map does not include (for example Andorra, Monaco, Singapore, Malta, or Gibraltar) are left out of the detailed borders too. The generator fails on any Natural Earth unit that is not explicitly listed, so new source units need a policy decision.
 - Some countries gain outlying islands or overseas territories that the coarser default map omits (for example French overseas departments or the Caribbean Netherlands).
 
+## Antarctica
+
+With `showAntarctica`, the map draws Antarctica as land without data, from the same Natural Earth sources (110m by default, 10m when zoomed in). It is not one of the map's countries: it takes no data and has no tooltip. Territorial claims, which the Antarctic Treaty sets aside, are not shown.
+
 ## Oceans, Seas And Lakes
 
 With `zoom.showWater`, the map names oceans, seas and lakes and draws the 100 largest lakes as water.

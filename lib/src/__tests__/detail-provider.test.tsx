@@ -18,6 +18,7 @@ import WorldMap, {
 import type {
   DetailProvider,
   DetailProviderResult,
+  DetailView,
   RegionCollection,
 } from "../index.js";
 
@@ -174,6 +175,53 @@ describe('detailLevel="regions"', () => {
     expect(text.getAttribute("fill")).toBe("#123456");
     expect(text.getAttribute("letter-spacing")).toBe("0.04em");
     expect(text.getAttribute("data-country-code")).toBe("CA");
+  });
+
+  it("asks a provider with viewKey again when the key for the view changes", async () => {
+    const views: DetailView[] = [];
+    let release: (() => void) | undefined = undefined;
+    const provider: DetailProvider = {
+      supports: (code) => code.toUpperCase() === "CA",
+      viewKey: (_code, view) => (view.scale >= 8 ? "fine" : "coarse"),
+      loadRegions: vi.fn(async (_code, view?: DetailView) => {
+        views.push(view!);
+        if (view!.scale >= 8) {
+          await new Promise<void>((resolve) => {
+            release = resolve;
+          });
+        }
+        return createReadyDetailResult(canada);
+      }),
+    };
+    const { container } = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        zoom={{ initialScale: 4 }}
+        detailLevel="regions"
+        detailProvider={provider}
+      />,
+    );
+    await waitFor(() => expect(regionPaths(container)).toHaveLength(2));
+    expect(views).toHaveLength(1);
+    const [[west, south], [east, north]] = views[0]!.bounds;
+    expect(views[0]!.scale).toBe(4);
+    expect(west).toBeLessThan(-150);
+    expect(east).toBeGreaterThan(west);
+    expect(north).toBeGreaterThan(south);
+
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    await waitFor(() => expect(views).toHaveLength(2));
+    expect(views[1]!.scale).toBe(8);
+    // The coarse regions stay while the fine ones load.
+    expect(regionPaths(container)).toHaveLength(2);
+    act(() => release?.());
+    await waitFor(() => expect(regionPaths(container)).toHaveLength(2));
+
+    // The same key does not ask again.
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    await act(() => Promise.resolve());
+    expect(views).toHaveLength(2);
   });
 
   it("does not loop when the parent stores each status", async () => {

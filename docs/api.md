@@ -60,6 +60,7 @@ sidebar_position: 4
 | `pinOutlineColor` | `string` | Outline of the pin markers and halo behind their captions. Default `#fff`. |
 | `labelColor` | `string` | Color of the country labels shown with `zoom`. Default `#222`. |
 | `labelHaloColor` | `string` | Halo drawn behind the country and region labels, for dark or busy maps. Default: none. |
+| `showAntarctica` | `boolean` | Draw Antarctica, as land without data (no tooltip, no data). Default `false`. |
 | `waterLabelColor` | `string` | Colour of the ocean, sea and lake labels (`zoom.showWater`). Default from the theme. |
 | `regionLabelColor` | `string` | Colour of the region labels (`zoom.showRegionLabels`). Default from the theme (`#555` in the default theme). |
 | `detailLevel` | <code>'countries' &#124; 'regions'</code> | `regions` draws the regions (states, provinces) of the countries in view from `detailProvider`, once zoomed in to `zoom.regionDetailMinScale`. Needs `zoom`. Default `countries`. See [Region detail](#region-detail). |
@@ -197,12 +198,21 @@ const regions = createRegionsDetailProvider(); // once, outside the component
 <WorldMap data={data} zoom detailLevel="regions" detailProvider={regions} />;
 ```
 
-You can also write your own provider:
+You can also write your own provider. A provider with the optional `viewKey` is asked again, with the current `view` (`{ scale, bounds: [[west, south], [east, north]] }` in degrees), whenever the key it returns for a country changes, so it can load only the part in view and at a level of detail for the zoom; the map keeps the previous regions on screen until the new ones are ready. `react-svg-worldmap-regions` uses this to load a small file per country below zoom 8 and only the chunks in view above it.
 
 ```ts
 type DetailProvider = {
   supports: (countryCode: ISOCode) => boolean;
-  loadRegions: (countryCode: ISOCode) => Promise<DetailProviderResult>;
+  loadRegions: (
+    countryCode: ISOCode,
+    view?: DetailView, // only for a provider with viewKey
+  ) => Promise<DetailProviderResult>;
+  viewKey?: (countryCode: ISOCode, view: DetailView) => string;
+};
+
+type DetailView = {
+  scale: number; // zoom level
+  bounds: [[number, number], [number, number]]; // [[west, south], [east, north]]
 };
 
 type RegionFeature = {

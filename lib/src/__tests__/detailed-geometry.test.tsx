@@ -56,11 +56,13 @@ function countryPath(container: HTMLElement, code: string) {
     .getAttribute("d");
 }
 
-describe.each(tiers)("%s country geometry", (_, features) => {
+describe.each(tiers)("%s country geometry", (tier, features) => {
   it("has the same countries, in the same order, as the default tier", () => {
-    expect(features.map((f) => f.properties.I)).toEqual(
-      regions.map((r) => r.code),
-    );
+    // The detailed tier adds Antarctica last, for showAntarctica.
+    expect(features.map((f) => f.properties.I)).toEqual([
+      ...regions.map((r) => r.code),
+      ...(tier === "detailed" ? ["AQ"] : []),
+    ]);
   });
 
   it.each(Object.entries(crimea))(

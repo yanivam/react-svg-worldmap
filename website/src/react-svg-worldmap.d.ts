@@ -82,9 +82,18 @@ declare module "react-svg-worldmap" {
     warning?: string;
   }
 
+  export interface DetailView {
+    scale: number;
+    bounds: [[number, number], [number, number]];
+  }
+
   export interface DetailProvider {
     supports: (countryCode: ISOCode) => boolean;
-    loadRegions: (countryCode: ISOCode) => Promise<DetailProviderResult>;
+    loadRegions: (
+      countryCode: ISOCode,
+      view?: DetailView,
+    ) => Promise<DetailProviderResult>;
+    viewKey?: (countryCode: ISOCode, view: DetailView) => string;
   }
 
   export type DisputeTier = "tier-1";
@@ -173,6 +182,7 @@ declare module "react-svg-worldmap" {
     labelHaloColor?: string;
     regionLabelColor?: string;
     waterLabelColor?: string;
+    showAntarctica?: boolean;
     showDisputedTerritories?: boolean;
     disputedTerritoryColor?: string;
     disputedTerritoryTooltipFunction?: (

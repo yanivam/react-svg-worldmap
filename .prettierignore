@@ -4,3 +4,4 @@ build
 .docusaurus
 .github
 .specify
+lib/src/antarctica.ts
