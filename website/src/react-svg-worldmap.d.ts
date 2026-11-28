@@ -228,6 +228,7 @@ declare module "react-svg-worldmap-regions" {
   export interface RegionsDetailProviderOptions {
     countries?: readonly string[];
     exclude?: readonly string[];
+    tier?: "governing" | "all";
   }
   export function createRegionsDetailProvider(
     options?: RegionsDetailProviderOptions,

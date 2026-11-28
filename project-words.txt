@@ -10,6 +10,8 @@ bbox
 Brasília
 Burkina
 colour
+Côte
+d'Ivoire
 Darussalam
 Demchok
 Dhabi
@@ -21,6 +23,7 @@ Eswatini
 Faso
 featurecla
 formik
+geoBoundaries
 Gilgit
 Guantánamo
 habitantes
@@ -63,12 +66,14 @@ socio-economic
 softprops
 Spratly
 sublayer
+Subnational
 testid
 topo
 topojson
 trackpad
 Transnistria
 typecheck
+UCLG
 unidos
 UNMOGIP
 UNSD
@@ -78,6 +83,7 @@ UNTERM
 Visvalingam
 vitest
 WCAG
+WOFI
 worktree
 worldmap
 yanivam

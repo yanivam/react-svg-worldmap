@@ -195,7 +195,7 @@ The detailed data comes in two levels, like map tiles. From zoom 2, the whole wo
 
 `detailLevel="regions"` draws the regions of the countries in view once zoomed in to `regionDetailMinScale` (default 4). The regions come from a `detailProvider`: the map asks it for each country in view that it `supports`, once per country for the same provider.
 
-The optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package is a ready-made provider: states and provinces for 175 countries from Natural Earth, one lazily loaded file per country, so nothing downloads until the map is zoomed in on a country.
+The optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package is a ready-made provider: states and provinces that have their own government (113 countries; every first-level division of 175 countries with `createRegionsDetailProvider({ tier: "all" })`), one lazily loaded file per country, so nothing downloads until the map is zoomed in on a country.
 
 ```tsx
 import { createRegionsDetailProvider } from "react-svg-worldmap-regions";

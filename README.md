@@ -113,7 +113,7 @@ Colors are props: `pinColor`, `pinTextColor`, `pinOutlineColor`, `labelColor`, a
 
 ## States And Provinces
 
-The optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package adds the regions (states, provinces) of 175 countries. Each country is its own file that downloads only when the map is zoomed in on it; without the package, nothing changes.
+The optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package adds the regions (states, provinces) that have their own government, in 113 countries, or every first-level division of 175 countries with `tier: "all"`. Each country is its own file that downloads only when the map is zoomed in on it; without the package, nothing changes.
 
 ```bash
 npm install react-svg-worldmap-regions

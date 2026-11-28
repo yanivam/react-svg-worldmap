@@ -1,7 +1,8 @@
 /**
  * Builds website/src/data/cloudRegionPins.ts: one pin per AWS, Azure and
  * Google Cloud region, in the state or province (react-svg-worldmap-regions)
- * that the region's city is in, in a row below the state's label.
+ * that the region's city is in, in a row below the state's label. Uses the
+ * governing tier, the provider's default, as the example does.
  *
  * Cities: AWS from src/data/awsRegionLocations.ts; Azure and Google Cloud
  * from their public region lists (sources below), with city coordinates
@@ -161,7 +162,7 @@ async function place([name, displayName, lon, lat], provider) {
   const code = country?.properties.I;
   let region;
   if (code && withRegions.has(code)) {
-    const collection = await loadRegionCollection(code, 1);
+    const collection = await loadRegionCollection(code, { level: 1 });
     region = collection.regions.find((r) => geoContains(r.geometry, point));
   }
   // The region's largest polygon: where the map puts its label.

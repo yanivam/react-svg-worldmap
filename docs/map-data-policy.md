@@ -123,9 +123,10 @@ With `zoom.showWater`, the map names oceans, seas and lakes and draws the 100 la
 
 ## Regions (Optional Companion Package)
 
-States, provinces, and other first-level regions are not part of this package. The optional [`react-svg-worldmap-regions`](https://github.com/yanivam/react-svg-worldmap-regions) package supplies them through `detailProvider`, and follows this policy:
+States, provinces, and other regions are not part of this package. The optional [`react-svg-worldmap-regions`](https://github.com/yanivam/react-svg-worldmap-regions) package supplies them through `detailProvider`, and follows this policy:
 
-- Source: `Natural Earth Admin 1 States, Provinces` (10m), v5.1.2, public domain, pinned by SHA-256.
+- Sources: `Natural Earth Admin 1 States, Provinces` (10m), v5.1.2, public domain, pinned by SHA-256; and, for Kenya, Nepal, Bangladesh, Côte d'Ivoire and Senegal, whose Natural Earth divisions were replaced, geoBoundaries (public domain, CC BY 3.0 IGO or CC BY 4.0 by country, attribution in that repository), pinned by SHA-256.
+- By default only regions that govern: a level of government between the country and its municipalities, per the OECD–UCLG World Observatory on Subnational Government Finance and Investment (SNG-WOFI) and national sources. Countries without one (for example Israel or Ireland) have no regions. `tier: "all"` gives every Natural Earth admin-1 unit. Each country's tier and the reason are listed in that repository's `docs/governing-tier.md`.
 - Regions only subdivide the countries this map draws. Every region must lie inside the country that the detailed borders above draw it in; the generator checks this for every region and fails otherwise, so the two layers never disagree on a disputed boundary.
 - Crimea (UA-43) and Sevastopol (UA-40) are regions of Ukraine. Natural Earth's default view places them in Russia; the generator moves them and fails if they end up anywhere else.
 - Countries and territories the map does not draw get no regions.
