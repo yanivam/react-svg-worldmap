@@ -9,8 +9,8 @@ import styles from "./styles.module.css";
 export default function RegionsExample(): JSX.Element {
   return (
     <Layout title="States and provinces example">
-      <main id="main-content" className={styles.main}>
-        <p>
+      <main id="main-content" className={styles.mainWide}>
+        <p className={styles.intro}>
           Zoom in (double-click, drag, or use the buttons) to see the states and
           provinces of the countries in view, and every cloud region:{" "}
           <span style={{ color: "#FF9900" }}>●</span> AWS,{" "}
