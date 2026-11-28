@@ -39,6 +39,8 @@ declare module "react-svg-worldmap" {
     countryLabelMaxFontSize?: number;
     countryLabelZoomGrowthRate?: number;
     showPins?: boolean;
+    pinMinSize?: number;
+    pinCaptionMinScale?: number;
     detailedGeometry?: boolean;
     detailedGeometryMinScale?: number;
     regionDetailMinScale?: number;

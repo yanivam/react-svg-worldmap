@@ -20,6 +20,8 @@ export interface ResolvedZoomOptions {
   detailedGeometryMinScale: number;
   regionDetailMinScale: number;
   showWater: boolean;
+  pinMinSize: number;
+  pinCaptionMinScale: number;
 }
 
 export function resolveZoomOptions(

@@ -221,7 +221,7 @@ export function createRegionLabelCandidate(
   return undefined;
 }
 
-interface LabelBox {
+export interface LabelBox {
   x: number;
   y: number;
   width: number;
@@ -261,11 +261,12 @@ export function placeRegionLabels(
   return accepted;
 }
 
-/** A water label: an ocean, sea or lake name. */
+/** A water label: an ocean, sea or lake name, on one or two lines. */
 export interface WaterLabelCandidate {
   key: string;
   kind: "ocean" | "sea" | "lake";
   label: string;
+  lines: string[];
   x: number;
   y: number;
   width: number;
@@ -299,33 +300,82 @@ export function resolveWaterLabelMapFontSize(
 }
 
 /**
+ * The ways to lay out a water name: one line, then, for a name of three or
+ * more words, the two-line split with the shortest longest line (ties: more
+ * words on the first line). Never more than two lines.
+ */
+export function waterLabelLayouts(name: string): string[][] {
+  const words = name.split(" ");
+  if (words.length < 3) return [[name]];
+  let best = [name];
+  let bestWidth = Infinity;
+  for (let i = 1; i < words.length; i += 1) {
+    const lines = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
+    const width = Math.max(...lines.map((line) => line.length));
+    if (width <= bestWidth) {
+      best = lines;
+      bestWidth = width;
+    }
+  }
+  return [[name], best];
+}
+
+/**
  * A water label at a projected point. A lake label needs the lake's
- * measurement and is dropped when it doesn't fit inside the lake.
+ * measurement and is dropped when it doesn't fit inside the lake. An ocean
+ * or sea label is tried on one line, then (three or more words) on two, each
+ * at its point and a few positions around it, and kept at the first for
+ * which `inWater` holds; otherwise dropped.
  */
 export function createWaterLabelCandidate(
   water: { key: string; kind: "ocean" | "sea" | "lake"; name: string },
   point: [number, number],
   fontSize: number,
   lake?: GeometryMeasurement,
+  inWater?: (box: LabelBox, lines: number) => boolean,
 ): WaterLabelCandidate | undefined {
-  const width =
-    water.name.length *
-    fontSize *
-    (0.56 + WATER_LABEL_LETTER_SPACING[water.kind]);
-  const height = fontSize * 1.2;
-  if (lake && (lake.width < width * 1.1 || lake.height < height * 1.4))
-    return undefined;
-  return {
-    key: water.key,
-    kind: water.kind,
-    label: water.name,
-    x: point[0],
-    y: point[1],
-    width,
-    height,
-    fontSize,
-    priority: WATER_LABEL_PRIORITY[water.kind] * 1e9 + (lake?.area ?? 0),
-  };
+  const em = 0.56 + WATER_LABEL_LETTER_SPACING[water.kind];
+  const layouts = lake ? [[water.name]] : waterLabelLayouts(water.name);
+  for (const lines of layouts) {
+    const width = Math.max(...lines.map((line) => line.length)) * fontSize * em;
+    const height = fontSize * 1.2 * lines.length;
+    if (lake && (lake.width < width * 1.1 || lake.height < height * 1.4))
+      return undefined;
+    // Natural Earth's label point first, then nearby positions, so a name
+    // near a coast can move off the land.
+    const offsets: Array<[number, number]> = inWater
+      ? [
+          [0, 0],
+          [0, -height],
+          [0, height],
+          [-width / 4, 0],
+          [width / 4, 0],
+          [0, -2 * height],
+          [0, 2 * height],
+          [-width / 2, 0],
+          [width / 2, 0],
+        ]
+      : [[0, 0]];
+    const box = offsets
+      .map(([dx, dy]) => ({
+        x: point[0] + dx,
+        y: point[1] + dy,
+        width,
+        height,
+      }))
+      .find((candidate) => !inWater || inWater(candidate, lines.length));
+    if (!box) continue;
+    return {
+      key: water.key,
+      kind: water.kind,
+      label: water.name,
+      lines,
+      ...box,
+      fontSize,
+      priority: WATER_LABEL_PRIORITY[water.kind] * 1e9 + (lake?.area ?? 0),
+    };
+  }
+  return undefined;
 }
 
 /** Keeps the water labels that overlap neither a land label nor each other. */

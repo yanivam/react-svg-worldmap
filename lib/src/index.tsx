@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useState, useRef } from "react";
 import type GeoJSON from "geojson";
-import { geoPath } from "d3-geo";
+import { geoContains, geoPath } from "d3-geo";
 import { feature as topoFeature } from "topojson-client";
 import topoData from "./countries.topo.js";
 import type {
@@ -36,7 +36,7 @@ import PinMarker from "./components/PinMarker.js";
 import ZoomControls from "./components/ZoomControls.js";
 import ZoomStatus from "./components/ZoomStatus.js";
 import { useZoom } from "./zoom/useZoom.js";
-import { projectMapPins } from "./pins/mapPins.js";
+import { projectMapPins, resolvePinSize } from "./pins/mapPins.js";
 import {
   createCountryLabelCandidateFromAnchor,
   createRegionLabelCandidate,
@@ -735,6 +735,34 @@ export default function WorldMap<T extends number | string>(
   const showWater = zoomEnabled && zoomOptions.showWater;
   const water = useWater(showWater);
   const lakes = water ? getLakes(water, projection) : [];
+  // Whether a label box lies over water only: points across it, on each
+  // line, must be on no country (nor Antarctica when drawn).
+  const countryBoundsList = water ? getCountryBounds(projection) : [];
+  const isOnLand = (x: number, y: number): boolean => {
+    const lonLat = geoProjection.invert!([x, y]);
+    if (lonLat == null) return false;
+    if (antarcticaPath != null && geoContains(antarcticaGeometry, lonLat))
+      return true;
+    return geoFeatures.some((country, i) => {
+      const [[x0, y0], [x1, y1]] = countryBoundsList[i]!;
+      return (
+        x >= x0 && x <= x1 && y >= y0 && y <= y1 && geoContains(country, lonLat)
+      );
+    });
+  };
+  const isInWater = (
+    box: { x: number; y: number; width: number; height: number },
+    lineCount: number,
+  ): boolean => {
+    const left = box.x - box.width / 2;
+    const top = box.y - box.height / 2;
+    const xs = [0, 0.25, 0.5, 0.75, 1].map((f) => left + box.width * f);
+    const ys = Array.from(
+      { length: lineCount * 2 + 1 },
+      (_, i) => top + (box.height * i) / (lineCount * 2),
+    );
+    return xs.every((x) => ys.every((y) => !isOnLand(x, y)));
+  };
   const waterLabels =
     water && mapScale > 0
       ? placeWaterLabels(
@@ -753,6 +781,8 @@ export default function WorldMap<T extends number | string>(
                         mapScale,
                         zoomOptions,
                       ),
+                      undefined,
+                      isInWater,
                     )
                   : undefined;
               }),
@@ -815,9 +845,26 @@ export default function WorldMap<T extends number | string>(
   // sized in screen pixels, so wait until the map has a width.
   const showPins =
     zoomOptions.showPins && pins != null && pins.length > 0 && mapScale > 0;
+  // With zoom, pins can start small and without captions (pinMinSize,
+  // pinCaptionMinScale) and grow as you zoom in.
+  const pinSize = zoomEnabled
+    ? resolvePinSize(
+        zoomState.scale,
+        zoomOptions.maxScale,
+        zoomOptions.pinMinSize,
+      )
+    : 1;
+  const pinCaptions =
+    !zoomEnabled || zoomState.scale >= zoomOptions.pinCaptionMinScale;
   const mapPins = React.useMemo(
-    () => (showPins ? projectMapPins(pins, geoProjection, mapScale) : []),
-    [geoProjection, mapScale, pins, showPins],
+    () =>
+      showPins
+        ? projectMapPins(pins, geoProjection, mapScale, {
+            size: pinSize,
+            captions: pinCaptions,
+          })
+        : [],
+    [geoProjection, mapScale, pinCaptions, pinSize, pins, showPins],
   );
 
   // Build paths
@@ -1015,11 +1062,11 @@ export default function WorldMap<T extends number | string>(
           pointerEvents="none"
           aria-hidden="true">
           {waterLabels.map((label) => (
-            <TextLabel
+            <text
               key={label.key}
-              label={label.label}
               x={label.x}
               y={label.y}
+              aria-label={label.label}
               data-water-kind={label.kind}
               textAnchor="middle"
               dominantBaseline="middle"
@@ -1029,8 +1076,18 @@ export default function WorldMap<T extends number | string>(
               {...(labelFont != null
                 ? { fontFamily: labelFont.family, fontWeight: 400 }
                 : {})}
-              fill={waterLabelColor}
-            />
+              fill={waterLabelColor}>
+              {label.lines.length === 1
+                ? label.label
+                : label.lines.map((line, i) => (
+                    <tspan
+                      key={line}
+                      x={label.x}
+                      dy={`${i === 0 ? -0.6 : 1.2}em`}>
+                      {line}
+                    </tspan>
+                  ))}
+            </text>
           ))}
         </g>
       )}
@@ -1087,6 +1144,8 @@ export default function WorldMap<T extends number | string>(
               x={x}
               y={y}
               color={pin.color ?? pinColor}
+              size={pinSize}
+              showCaption={pinCaptions}
               textColor={pinTextColor}
               outlineColor={pinOutlineColor}
               {...(pin.countryCode != null

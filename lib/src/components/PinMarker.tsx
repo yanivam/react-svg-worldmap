@@ -14,6 +14,10 @@ export interface Props {
   readonly color: string;
   readonly textColor: string;
   readonly outlineColor: string;
+  /** Marker size as a share of full size. Default `1`. */
+  readonly size?: number;
+  /** Whether to draw the caption. Default `true`. */
+  readonly showCaption?: boolean;
 }
 
 export default function PinMarker({
@@ -26,8 +30,10 @@ export default function PinMarker({
   color,
   textColor,
   outlineColor,
+  size = 1,
+  showCaption = true,
 }: Props): JSX.Element {
-  const markerScale = 1 / mapScale;
+  const markerScale = size / mapScale;
   const labelOffset = 10 * markerScale;
   const fontSize = 10 * markerScale;
   const strokeWidth = 1.5 * markerScale;
@@ -59,16 +65,18 @@ export default function PinMarker({
         stroke={outlineColor}
         strokeWidth={strokeWidth}
       />
-      <TextLabel
-        label={caption}
-        x={x + labelOffset}
-        y={y - labelOffset}
-        fill={textColor}
-        fontSize={fontSize}
-        paintOrder="stroke"
-        stroke={outlineColor}
-        strokeWidth={3 * markerScale}
-      />
+      {showCaption && (
+        <TextLabel
+          label={caption}
+          x={x + labelOffset}
+          y={y - labelOffset}
+          fill={textColor}
+          fontSize={fontSize}
+          paintOrder="stroke"
+          stroke={outlineColor}
+          strokeWidth={3 * markerScale}
+        />
+      )}
     </g>
   );
 }

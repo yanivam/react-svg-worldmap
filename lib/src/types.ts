@@ -85,6 +85,14 @@ export interface ZoomOptions {
   /** Show the `pins` prop's pins. Default `true`. */
   showPins?: boolean;
   /**
+   * Pin size at zoom level 1, as a share of full size. Pins grow gradually
+   * (with the zoom level, on a log scale) to full size at `maxScale`.
+   * Default `1`: always full size.
+   */
+  pinMinSize?: number;
+  /** Zoom level from which pin captions are shown. Default `1`: always. */
+  pinCaptionMinScale?: number;
+  /**
    * Load the detailed (Natural Earth 10m) country borders when zoomed in to
    * `detailedGeometryMinScale` or more. They load once, on first use, as a
    * separate file. Default `true`.

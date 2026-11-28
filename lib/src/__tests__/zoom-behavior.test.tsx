@@ -461,6 +461,34 @@ describe("pins", () => {
     expect(fills).toEqual(expect.arrayContaining(["#FF9900", "gold"]));
   });
 
+  it("start small and without captions with pinMinSize and pinCaptionMinScale", () => {
+    const options = { maxScale: 16, pinMinSize: 0.5, pinCaptionMinScale: 4 };
+    const marker = (scale: number) => {
+      const { container } = render(
+        <WorldMap
+          data={DATA}
+          size={640}
+          zoom={{ ...options, initialScale: scale }}
+          pins={PINS}
+        />,
+      );
+      const pin = container.querySelector("[data-map-pin]")!;
+      return {
+        width: Number(pin.querySelector("path")!.getAttribute("stroke-width")),
+        caption: pin.querySelector("text"),
+      };
+    };
+    const mapScale = (scale: number) => (640 / 960) * scale;
+    const world = marker(1);
+    expect(world.caption).toBeNull();
+    expect(world.width * mapScale(1)).toBeCloseTo(1.5 * 0.5);
+    const close = marker(4);
+    expect(close.caption).not.toBeNull();
+    expect(close.width * mapScale(4)).toBeCloseTo(1.5 * 0.75);
+    const max = marker(16);
+    expect(max.width * mapScale(16)).toBeCloseTo(1.5);
+  });
+
   it("keep their on-screen size as the map zooms", () => {
     const { container } = render(
       <WorldMap data={DATA} size={640} zoom pins={PINS} />,

@@ -168,6 +168,8 @@ export const defaultZoomOptions = {
   detailedGeometryMinScale: 2,
   regionDetailMinScale: 4,
   showWater: false,
+  pinMinSize: 1,
+  pinCaptionMinScale: 1,
 };
 
 export const defaultCountryStyle =

@@ -7,6 +7,7 @@ import { loadWater } from "../geometry/water.js";
 import {
   createWaterLabelCandidate,
   placeWaterLabels,
+  waterLabelLayouts,
 } from "../labels/placement.js";
 
 vi.mock("react-path-tooltip", () => ({ PathTooltip: () => null }));
@@ -125,5 +126,66 @@ describe("water label placement", () => {
     expect(
       placeWaterLabels([ocean], [{ x: 0, y: 0, width: 10, height: 10 }]),
     ).toEqual([]);
+  });
+});
+
+describe("water label layout", () => {
+  it("splits only names of three or more words, into two balanced lines", () => {
+    expect(waterLabelLayouts("Red Sea")).toEqual([["Red Sea"]]);
+    expect(waterLabelLayouts("North Atlantic Ocean")).toEqual([
+      ["North Atlantic Ocean"],
+      ["North Atlantic", "Ocean"],
+    ]);
+    expect(waterLabelLayouts("Gulf of Saint Lawrence")).toEqual([
+      ["Gulf of Saint Lawrence"],
+      ["Gulf of Saint", "Lawrence"],
+    ]);
+  });
+
+  it("uses two lines when one would reach land, and drops what fits neither", () => {
+    const sea = {
+      key: "s",
+      kind: "sea" as const,
+      name: "North Atlantic Ocean",
+    };
+    const twoLinesOnly = (_box: unknown, lines: number) => lines === 2;
+    const label = createWaterLabelCandidate(
+      sea,
+      [0, 0],
+      10,
+      undefined,
+      twoLinesOnly,
+    );
+    expect(label?.lines).toEqual(["North Atlantic", "Ocean"]);
+    expect(label!.height).toBeCloseTo(24);
+    expect(
+      createWaterLabelCandidate(sea, [0, 0], 10, undefined, () => false),
+    ).toBeUndefined();
+    expect(
+      createWaterLabelCandidate(
+        { ...sea, name: "Red Sea" },
+        [0, 0],
+        10,
+        undefined,
+        twoLinesOnly,
+      ),
+    ).toBeUndefined();
+  });
+});
+
+describe("water labels on the map", () => {
+  it("draws two-line labels as two text spans", async () => {
+    const { container } = render(
+      <WorldMap
+        data={DATA}
+        size={960}
+        projection="equalEarth"
+        zoom={{ showWater: true }}
+      />,
+    );
+    await waitFor(() => expect(texts(container).length).toBeGreaterThan(5));
+    // Two-line labels are drawn with text spans.
+    const multi = container.querySelectorAll(".worldmap__water-labels tspan");
+    expect(multi.length % 2).toBe(0);
   });
 });
