@@ -61,6 +61,20 @@ module.exports = {
       darkTheme: darkCodeTheme,
     },
   },
+  plugins: [
+    // The map and the regions package can be local builds, replaced in
+    // place without a new version number. Webpack's cache trusts the version
+    // of a package in node_modules, so it would keep serving the old build;
+    // check these two packages' files instead.
+    () => ({
+      name: "local-map-packages",
+      configureWebpack: () => ({
+        snapshot: {
+          managedPaths: [/^(.+?[\\/]node_modules[\\/])(?!react-svg-worldmap)/],
+        },
+      }),
+    }),
+  ],
   presets: [
     [
       "@docusaurus/preset-classic",
