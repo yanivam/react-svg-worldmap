@@ -9,7 +9,8 @@
   - New `theme="atlasLight"`: pale blue water drawn only inside the globe (Equal Earth), white land, soft grey borders.
   - New `zoom.showRegionLabels` (default `false`) and `regionLabelColor`: region names in small capitals where they fit, never overlapping country labels.
   - The atlas themes draw region borders as fine solid lines; the default theme keeps the dashed region borders of 2.x.
-  - Docs and a new main example (`/examples/regions`) show `atlasLight`, Equal Earth, zoom up to 16x and labelled regions together.
+  - Docs and a new main example (`/examples/regions`) show `atlasLight`, Equal Earth, zoom up to 32x and labelled regions together.
+  - The detailed country borders keep the full resolution of their source (Natural Earth 10m), so they stay sharp up to 32x. The lazily loaded file grows from about 2.4 MB (360 kB gzipped) to 3.3 MB (860 kB gzipped); the default bundle does not change.
 
 ## 2.7.0
 

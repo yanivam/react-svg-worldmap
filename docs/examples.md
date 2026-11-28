@@ -10,7 +10,7 @@ Every example follows the site's light or dark mode. A small hook (`website/src/
 
 ## [examples/regions](/examples/regions)
 
-- **Start here.** The best-looking setup in a few props: GDP per capita with `theme="atlasLight"`, `projection="equalEarth"` and `zoom` up to 16x, plus the states and provinces of the optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package.
+- **Start here.** The best-looking setup in a few props: GDP per capita with `theme="atlasLight"`, `projection="equalEarth"` and `zoom` up to 32x, plus the states and provinces of the optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package.
 - Zoom in and the map sharpens its borders, names the countries that fit, and draws the regions of the countries in view, with their names in small capitals where they fit (`showRegionLabels`). Each country's regions download the first time you zoom in on it.
 - Without the regions package (drop `detailLevel` and `detailProvider`), the same map works as before.
 
