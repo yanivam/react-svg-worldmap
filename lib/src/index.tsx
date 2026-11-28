@@ -764,46 +764,61 @@ export default function WorldMap<T extends number | string>(
     );
     return xs.every((x) => ys.every((y) => !isOnLand(x, y)));
   };
-  const waterLabels =
-    water && mapScale > 0
-      ? placeWaterLabels(
-          [
-            ...water.labels
-              .filter((label) => label.minScale <= zoomState.scale)
-              .map((label, i) => {
-                const point = geoProjection(label.coordinates);
-                return point
-                  ? createWaterLabelCandidate(
-                      { key: `w${i}`, kind: label.kind, name: label.name },
-                      point,
-                      resolveWaterLabelMapFontSize(
-                        label.kind,
-                        zoomState.scale,
-                        mapScale,
-                        zoomOptions,
-                      ),
-                      undefined,
-                      isInWater,
-                    )
-                  : undefined;
-              }),
-            ...lakes.map((lake, i) =>
-              createWaterLabelCandidate(
-                { key: `l${i}`, kind: "lake", name: lake.name },
-                lake.measurement.centroid,
-                resolveWaterLabelMapFontSize(
-                  "lake",
-                  zoomState.scale,
-                  mapScale,
-                  zoomOptions,
+  // Placed only when the zoom level or the data changes: checking labels
+  // against the land is the costly part.
+  const waterLabels = React.useMemo(
+    () =>
+      water && mapScale > 0
+        ? placeWaterLabels(
+            [
+              ...water.labels
+                .filter((label) => label.minScale <= zoomState.scale)
+                .map((label, i) => {
+                  const point = geoProjection(label.coordinates);
+                  return point
+                    ? createWaterLabelCandidate(
+                        { key: `w${i}`, kind: label.kind, name: label.name },
+                        point,
+                        resolveWaterLabelMapFontSize(
+                          label.kind,
+                          zoomState.scale,
+                          mapScale,
+                          zoomOptions,
+                        ),
+                        undefined,
+                        isInWater,
+                      )
+                    : undefined;
+                }),
+              ...lakes.map((lake, i) =>
+                createWaterLabelCandidate(
+                  { key: `l${i}`, kind: "lake", name: lake.name },
+                  lake.measurement.centroid,
+                  resolveWaterLabelMapFontSize(
+                    "lake",
+                    zoomState.scale,
+                    mapScale,
+                    zoomOptions,
+                  ),
+                  lake.measurement,
                 ),
-                lake.measurement,
               ),
-            ),
-          ],
-          countryLabels,
-        )
-      : [];
+            ],
+            countryLabels,
+          )
+        : [],
+    // GeoProjection, isInWater and the font sizes follow from these.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      antarcticaPath,
+      countryLabels,
+      lakes,
+      mapScale,
+      projection,
+      water,
+      zoomState.scale,
+    ],
+  );
 
   // Region labels: smaller, in small capitals, kept only where they fit
   // inside their region without overlapping a country label.

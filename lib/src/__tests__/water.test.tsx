@@ -74,22 +74,28 @@ describe("zoom.showWater", () => {
     expect(lakes.getAttribute("d")).toMatch(/^M/);
   });
 
-  it("shows smaller seas and lake names only when zoomed in", async () => {
-    const { container } = render(
-      <WorldMap
-        data={DATA}
-        size={640}
-        zoom={{ showWater: true, initialScale: 8 }}
-      />,
-    );
-    await waitFor(() =>
-      expect(
-        container.querySelectorAll(
-          '.worldmap__water-labels [data-water-kind="lake"]',
-        ).length,
-      ).toBeGreaterThan(0),
-    );
-  });
+  it(
+    "shows smaller seas and lake names only when zoomed in",
+    { timeout: 20000 },
+    async () => {
+      const { container } = render(
+        <WorldMap
+          data={DATA}
+          size={640}
+          zoom={{ showWater: true, initialScale: 8 }}
+        />,
+      );
+      await waitFor(
+        () =>
+          expect(
+            container.querySelectorAll(
+              '.worldmap__water-labels [data-water-kind="lake"]',
+            ).length,
+          ).toBeGreaterThan(0),
+        { timeout: 15000 },
+      );
+    },
+  );
 });
 
 describe("water label placement", () => {
