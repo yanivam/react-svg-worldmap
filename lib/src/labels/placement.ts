@@ -3,6 +3,7 @@ import type { GeoPath } from "d3-geo";
 import type { CountryLabelCandidate, ISOCode } from "../types.js";
 import type { ResolvedZoomOptions } from "../zoom/state.js";
 import { getLargestGeometryPart, measureFeature } from "../zoom/geometry.js";
+import { countryShortNames } from "../countryShortNames.js";
 import type { GeometryMeasurement } from "../zoom/geometry.js";
 
 const LABEL_FONT_SIZE = 12;
@@ -57,30 +58,60 @@ export function measureCountryLabelAnchor(
 }
 
 /** A label for the anchor at `fontSize`, or undefined if it doesn't fit. */
+/**
+ * Which country name to show: `"long"` (the name), `"short"` (its UN
+ * three-letter code, such as USA), or `"auto"`, the name where it fits and
+ * the code otherwise.
+ */
+export type CountryLabelFormat = "auto" | "long" | "short";
+
+// Codes are capitals, wider per character than a mixed-case name.
+const SHORT_LABEL_CHARACTER_WIDTH = 0.68;
+
 export function createCountryLabelCandidateFromAnchor(
   { countryCode, countryName, measurement }: CountryLabelAnchor,
   fontSize: number,
+  format: CountryLabelFormat = "long",
 ): CountryLabelCandidate | undefined {
-  const width = estimateTextWidth(countryName, fontSize);
-  const height = estimateTextHeight(fontSize);
-  const minWidth = Math.max(width * 1.2, fontSize * 1.2);
-  const minHeight = height * 1.4;
+  const shortName = countryShortNames[countryCode] ?? countryName;
+  const options =
+    format === "long"
+      ? [countryName]
+      : format === "short"
+        ? [shortName]
+        : [countryName, shortName];
+  for (const label of options) {
+    const width =
+      label === countryName
+        ? estimateTextWidth(label, fontSize)
+        : label.length * fontSize * SHORT_LABEL_CHARACTER_WIDTH;
+    const height = estimateTextHeight(fontSize);
+    const minWidth = Math.max(width * 1.2, fontSize * 1.2);
+    const minHeight = height * 1.4;
+    if (measurement.width < minWidth || measurement.height < minHeight)
+      continue;
+    return countryLabel(label, width, height);
+  }
+  return undefined;
 
-  if (measurement.width < minWidth || measurement.height < minHeight)
-    return undefined;
-
-  return {
-    countryCode,
-    countryName,
-    label: countryName,
-    x: measurement.centroid[0],
-    y: measurement.centroid[1],
-    width,
-    height,
-    availableWidth: measurement.width,
-    availableHeight: measurement.height,
-    priority: measurement.area,
-  };
+  function countryLabel(
+    label: string,
+    width: number,
+    height: number,
+  ): CountryLabelCandidate {
+    return {
+      countryCode,
+      countryName,
+      label,
+      x: measurement.centroid[0],
+      y: measurement.centroid[1],
+      width,
+      height,
+      availableWidth: measurement.width,
+      availableHeight: measurement.height,
+      priority: measurement.area,
+    };
+  }
 }
 
 export function createCountryLabelCandidate(

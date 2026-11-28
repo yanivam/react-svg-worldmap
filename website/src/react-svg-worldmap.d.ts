@@ -33,6 +33,7 @@ declare module "react-svg-worldmap" {
     showControls?: boolean;
     showCountryLabels?: boolean;
     showRegionLabels?: boolean;
+    countryLabelFormat?: "auto" | "long" | "short";
     regionLabelFormat?: "auto" | "long" | "short";
     showWater?: boolean;
     countryLabelMinFontSize?: number;

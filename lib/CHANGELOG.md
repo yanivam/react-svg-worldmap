@@ -9,6 +9,7 @@
   **Migration: Antarctica is now drawn by default.** It is land without data, after the country paths, and carries no `data-country-code`, so country selectors, data and tooltips are unaffected. Pass `showAntarctica={false}` for exactly the 2.x map.
 
   - New `theme="atlasLight"`: pale blue water drawn only inside the globe (Equal Earth), white land, soft grey borders.
+  - New `zoom.countryLabelFormat` (`"long"` by default, as in 2.x; `"short"` or `"auto"`) and the `countryShortNames` export: country labels can use the UN three-letter code (USA, ISR) where the name does not fit.
   - New `zoom.showRegionLabels` (default `false`), `zoom.regionLabelFormat` (`"auto"`, `"long"` or `"short"`) and `regionLabelColor`: region names where they fit, or their short names (`RegionFeature.shortName`, such as MA for Massachusetts), never overlapping country labels.
   - The atlas themes use a clean sans-serif label font (Roboto where installed; medium weight for countries, regular for regions) and draw region borders as dots, so they never read as country borders.
   - New `zoom.showWater` (default `false`) and `waterLabelColor`: italic labels for the oceans, seas and the 100 largest lakes (kept over water: moved, put on two lines, or for oceans shrunk to a third when needed), and those lakes drawn as water, from a lazily loaded file (`dist/map-assets/water.cjs`, about 350 kB, 95 kB gzipped).

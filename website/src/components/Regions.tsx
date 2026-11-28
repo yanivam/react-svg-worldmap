@@ -19,7 +19,10 @@ export default function Regions(): JSX.Element {
       zoom={{
         // Drag, double-click or use the buttons to zoom, up to 64x.
         maxScale: 64,
-        // Country, region, ocean, sea and lake names appear where they fit.
+        // Country, region, ocean, sea and lake names appear where they fit;
+        // countries and regions too small for their name show a short one
+        // (USA, MA).
+        countryLabelFormat: "auto",
         showRegionLabels: true,
         showWater: true,
         // Pins start at 30% of their size, so every one fits the world

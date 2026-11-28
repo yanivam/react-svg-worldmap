@@ -8,6 +8,7 @@ sidebar_position: 4
 
 - `SizeOption`: the union of available sizes.
 - `ProjectionOption`: the union of available projections, `"mercator" | "equalEarth"`.
+- `countryShortNames`: the short country names used by `zoom.countryLabelFormat`, keyed by country code: the ISO 3166-1 alpha-3 code the UN uses (USA, ISR), and Natural Earth's for areas without one (Kosovo KOS, Northern Cyprus CYN, Somaliland SOL).
 - `projectionOptions`: the list of available projections.
 - `MapTheme`: the union of available themes, `"default" | "atlas"`.
 - `mapThemeOptions`: the list of available themes.
@@ -124,6 +125,7 @@ type ZoomOptions = {
   zoomFactor?: number; // zoom per button, key or double-click, default 2
   showControls?: boolean; // zoom in / zoom out / reset buttons, default true
   showCountryLabels?: boolean; // default true
+  countryLabelFormat?: "auto" | "long" | "short"; // "short": UN three-letter code (USA); "auto": name where it fits, else code; default "long"
   showRegionLabels?: boolean; // region names, default false
   regionLabelFormat?: "auto" | "long" | "short"; // default "auto": long where it fits, else short
   showWater?: boolean; // ocean, sea and lake names, and the 100 largest lakes as water; default false

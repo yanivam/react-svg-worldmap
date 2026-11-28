@@ -117,6 +117,7 @@ export { disputedTerritoryAreas } from "./disputedTerritoryAreas.js";
 export type { DisputedTerritoryArea } from "./disputedTerritoryAreas.js";
 export { projectionOptions } from "./projections.js";
 export { mapThemeOptions } from "./constants.js";
+export { countryShortNames } from "./countryShortNames.js";
 export {
   createIdleDetailResult,
   createUnavailableDetailResult,
@@ -724,11 +725,20 @@ export default function WorldMap<T extends number | string>(
       showCountryLabels
         ? placeCountryLabels(
             getLabelAnchors(projection).map((anchor) =>
-              createCountryLabelCandidateFromAnchor(anchor, labelFontSize),
+              createCountryLabelCandidateFromAnchor(
+                anchor,
+                labelFontSize,
+                zoomOptions.countryLabelFormat,
+              ),
             ),
           )
         : [],
-    [labelFontSize, projection, showCountryLabels],
+    [
+      labelFontSize,
+      projection,
+      showCountryLabels,
+      zoomOptions.countryLabelFormat,
+    ],
   );
 
   // Water: the largest lakes drawn as water, and ocean, sea and lake labels

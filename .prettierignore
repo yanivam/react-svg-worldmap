@@ -6,3 +6,5 @@ build
 .specify
 lib/src/antarctica.ts
 website/src/data/cloudRegionPins.ts
+
+lib/src/countryShortNames.ts

@@ -159,6 +159,7 @@ export const defaultZoomOptions = {
   showControls: true,
   showCountryLabels: true,
   showRegionLabels: false,
+  countryLabelFormat: "long" as "auto" | "long" | "short",
   regionLabelFormat: "auto" as "auto" | "long" | "short",
   countryLabelMinFontSize: 12,
   countryLabelMaxFontSize: 20,

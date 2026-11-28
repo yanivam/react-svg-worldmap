@@ -1,8 +1,11 @@
 import type { GeoPath } from "d3-geo";
 import { describe, expect, it } from "vitest";
 
+import { regions } from "../index.js";
+import { countryShortNames } from "../countryShortNames.js";
 import {
   createCountryLabelCandidate,
+  createCountryLabelCandidateFromAnchor,
   createRegionLabelCandidate,
   placeCountryLabels,
   placeRegionLabels,
@@ -215,5 +218,56 @@ describe("region label placement", () => {
     );
     expect(resolveRegionLabelMapFontSize(1, 1, zoomOptions)).toBe(9);
     expect(resolveRegionLabelMapFontSize(64, 1, zoomOptions)).toBe(12);
+  });
+});
+
+describe("country label format", () => {
+  const anchor = (width: number) => ({
+    countryCode: "US",
+    countryName: "United States",
+    measurement: {
+      bounds: [
+        [0, 0],
+        [width, 40],
+      ] as [[number, number], [number, number]],
+      centroid: [width / 2, 20] as [number, number],
+      width,
+      height: 40,
+      area: width * 40,
+    },
+  });
+
+  it("keeps the name by default, as in 2.x", () => {
+    expect(createCountryLabelCandidateFromAnchor(anchor(200), 10)?.label).toBe(
+      "United States",
+    );
+    expect(createCountryLabelCandidateFromAnchor(anchor(40), 10)).toBe(
+      undefined,
+    );
+  });
+
+  it("falls back to the UN code with auto, or always uses it with short", () => {
+    expect(
+      createCountryLabelCandidateFromAnchor(anchor(40), 10, "auto")?.label,
+    ).toBe("USA");
+    expect(
+      createCountryLabelCandidateFromAnchor(anchor(200), 10, "auto")?.label,
+    ).toBe("United States");
+    expect(
+      createCountryLabelCandidateFromAnchor(anchor(200), 10, "short")?.label,
+    ).toBe("USA");
+    expect(
+      createCountryLabelCandidateFromAnchor(anchor(10), 10, "auto"),
+    ).toBeUndefined();
+  });
+});
+
+describe("countryShortNames", () => {
+  it("has a letters-only three-letter code for every country, all different", () => {
+    const codes = regions.map(({ code }) => countryShortNames[code]);
+    for (const code of codes) expect(code).toMatch(/^[A-Z]{3}$/);
+    expect(new Set(codes).size).toBe(codes.length);
+    expect(countryShortNames.US).toBe("USA");
+    expect(countryShortNames.IL).toBe("ISR");
   });
 });

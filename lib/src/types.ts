@@ -66,6 +66,12 @@ export interface ZoomOptions {
   /** Show country names that fit inside their country. Default `true`. */
   showCountryLabels?: boolean;
   /**
+   * Which country name to show: `"long"` (United States), `"short"` (the UN
+   * three-letter code, USA), or `"auto"`, the name where it fits and the
+   * code otherwise. Default `"long"`.
+   */
+  countryLabelFormat?: "auto" | "long" | "short";
+  /**
    * Show region names (with `detailLevel="regions"`) that fit inside their
    * region, below the country labels. Default `false`.
    */

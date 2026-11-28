@@ -11,6 +11,7 @@ export interface ResolvedZoomOptions {
   showControls: boolean;
   showCountryLabels: boolean;
   showRegionLabels: boolean;
+  countryLabelFormat: "auto" | "long" | "short";
   regionLabelFormat: "auto" | "long" | "short";
   countryLabelMinFontSize: number;
   countryLabelMaxFontSize: number;
