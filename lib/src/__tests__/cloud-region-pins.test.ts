@@ -37,6 +37,13 @@ function country(code: string): GeoJSON.Feature {
   return collection.features[0]!;
 }
 
+// A variable name, so the test also runs where the package is missing.
+const regionsPackageName = "react-svg-worldmap-regions";
+const regionsPackage = (await import(
+  /* @vite-ignore */ regionsPackageName
+).catch(() => null)) as typeof import("react-svg-worldmap-regions") | null;
+const requireRegions = process.env.REQUIRE_REGIONS === "1";
+
 describe("cloud region pins", () => {
   it("lists all 126 pins", () => {
     expect(pins).toHaveLength(126);
@@ -59,34 +66,34 @@ describe("cloud region pins", () => {
   // dependency), each pin of a country with regions is inside one of them,
   // except where the country's regions leave land without one: England
   // has no regional government, so London's pins are in no region.
-  it("stands inside a region where the country has regions", async () => {
-    const regionsPackage = await import("react-svg-worldmap-regions").catch(
-      () => null,
-    );
-    // Not installed: nothing to check.
-    if (regionsPackage == null) return;
-    const outside: string[] = [];
-    const inEngland = new Set(["eu-west-2", "uksouth", "europe-west2"]);
-    for (const { caption, point, countryCode } of pins) {
-      if (
-        countryCode == null ||
-        inEngland.has(caption) ||
-        !regionsPackage.hasRegions(countryCode)
-      )
-        continue;
-      const collection = await regionsPackage.loadRegionCollection(
-        countryCode,
-        { level: 1 },
-      );
-      if (
-        !collection?.regions.some((region) =>
-          geoContains(region.geometry, point),
+  // Skipped, visibly, without the package; CI sets REQUIRE_REGIONS=1.
+  it.skipIf(regionsPackage == null && !requireRegions)(
+    "stands inside a region where the country has regions",
+    async () => {
+      expect(regionsPackage).not.toBeNull();
+      const outside: string[] = [];
+      const inEngland = new Set(["eu-west-2", "uksouth", "europe-west2"]);
+      for (const { caption, point, countryCode } of pins) {
+        if (
+          countryCode == null ||
+          inEngland.has(caption) ||
+          !regionsPackage!.hasRegions(countryCode)
         )
-      )
-        outside.push(caption);
-    }
-    expect(outside).toEqual([]);
-  });
+          continue;
+        const collection = await regionsPackage!.loadRegionCollection(
+          countryCode,
+          { level: 1 },
+        );
+        if (
+          !collection?.regions.some((region) =>
+            geoContains(region.geometry, point),
+          )
+        )
+          outside.push(caption);
+      }
+      expect(outside).toEqual([]);
+    },
+  );
 
   it("places only pins of countries the map does not draw without one", () => {
     expect(

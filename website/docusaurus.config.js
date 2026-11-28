@@ -70,7 +70,9 @@ module.exports = {
       name: "local-map-packages",
       configureWebpack: () => ({
         snapshot: {
-          managedPaths: [/^(.+?[\\/]node_modules[\\/])(?!react-svg-worldmap)/],
+          managedPaths: [
+            /^(?<managed>.+?[\\/]node_modules[\\/])(?!react-svg-worldmap)/,
+          ],
         },
       }),
     }),

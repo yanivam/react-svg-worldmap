@@ -96,7 +96,8 @@ export function getDetailedCountryPaths(
   return paths;
 }
 
-// Full-detail countries (zoom 8 and above), one file per country.
+// Full-detail countries (zoom 16 and above, FINE_MIN_SCALE in index.tsx),
+// one file per country.
 const fineCountries = new Map<string, CountryFeature>();
 const finePending = new Map<string, Promise<CountryFeature | undefined>>();
 

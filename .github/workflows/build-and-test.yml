@@ -44,7 +44,13 @@ jobs:
       - name: Build package
         run: yarn build:package
 
+      - name: Check package size (without lazily loaded data)
+        run: yarn workspace react-svg-worldmap check:size
+
       - name: Run unit tests
+        # The tests against the optional regions package must run here.
+        env:
+          REQUIRE_REGIONS: "1"
         run: |
           if [ "${{ inputs.run_coverage }}" = "true" ]; then
             yarn test:coverage

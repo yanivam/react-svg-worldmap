@@ -50,6 +50,34 @@ describe("map pins", () => {
     expect(pins).toHaveLength(1);
     expect(pins[0]!.pin.caption).toBe("High priority");
   });
+
+  const stacked = [
+    { caption: "Low", coordinates: [0, 0] as [number, number], priority: 1 },
+    {
+      caption: "High",
+      coordinates: [0.01, 0.01] as [number, number],
+      priority: 10,
+    },
+  ];
+
+  it("drops overlapping markers without captions", () => {
+    const pins = projectMapPins(stacked, geoMercator(), 1, {
+      captions: false,
+    });
+    expect(pins.map((pin) => pin.pin.caption)).toEqual(["High"]);
+  });
+
+  it("keeps overlapping markers with keepOverlapping", () => {
+    const withoutCaptions = projectMapPins(stacked, geoMercator(), 1, {
+      captions: false,
+      keepOverlapping: true,
+    });
+    expect(withoutCaptions).toHaveLength(2);
+    const withCaptions = projectMapPins(stacked, geoMercator(), 1, {
+      keepOverlapping: true,
+    });
+    expect(withCaptions.map((pin) => pin.showCaption)).toEqual([true, false]);
+  });
 });
 
 describe("resolvePinSize", () => {

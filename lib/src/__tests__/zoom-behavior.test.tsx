@@ -507,22 +507,27 @@ describe("pins", () => {
     ]);
   });
 
-  it("keep overlapping pins while captions are hidden", () => {
+  it("drops overlapping markers while captions are hidden, unless keepOverlappingPins", () => {
     const pins = [
       { caption: "a", coordinates: [2.35, 48.86] as [number, number] },
       { caption: "b", coordinates: [2.36, 48.86] as [number, number] },
     ];
-    const count = (scale: number) =>
+    const count = (scale: number, keepOverlappingPins = false) =>
       render(
         <WorldMap
           data={DATA}
           size={640}
-          zoom={{ initialScale: scale, pinCaptionMinScale: 4 }}
+          zoom={{
+            initialScale: scale,
+            pinCaptionMinScale: 4,
+            keepOverlappingPins,
+          }}
           pins={pins}
         />,
       ).container.querySelectorAll("[data-map-pin]").length;
-    expect(count(1)).toBe(2);
+    expect(count(1)).toBe(1);
     expect(count(4)).toBe(1);
+    expect(count(1, true)).toBe(2);
   });
 
   it("keep every pin and hide clashing captions with keepOverlappingPins", () => {

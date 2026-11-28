@@ -4,7 +4,7 @@
 
 ### Major Changes
 
-- 3.0.0 introduces the regions map: states, provinces and other first-level regions through the new, optional `react-svg-worldmap-regions` package (`createRegionsDetailProvider()`), loaded one country at a time as you zoom in. Code written for 2.x works unchanged and every new feature is opt-in, with one visible change to the default map, approved by the maintainer for this major as a recorded exception to the constitution's unchanged-default-render rule:
+- 3.0.0 introduces the regions map: states, provinces and other first-level regions through the new, optional `react-svg-worldmap-regions` package (`createRegionsDetailProvider()`), loaded one country at a time as you zoom in. Code written for 2.x works unchanged and every new feature is opt-in, with one visible change to the default map, approved by the maintainer for this major as an exception to the constitution's unchanged-default-render rule, recorded in the constitution (1.2.0, principle V):
 
   **Migration: Antarctica is now drawn by default.** It is land without data, after the country paths, and carries no `data-country-code`, so country selectors, data and tooltips are unaffected. Pass `showAntarctica={false}` for exactly the 2.x map.
 

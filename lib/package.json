@@ -26,6 +26,7 @@
     "build": "node scripts/build.mjs && node scripts/inline-sourcemaps.cjs",
     "build:local": "yarn build && npm pack",
     "build:detailed-data": "node scripts/build-detailed-countries.mjs && node scripts/build-water.mjs",
+    "check:size": "node scripts/check-size.mjs",
     "check:detailed-data": "node scripts/build-detailed-countries.mjs --check && node scripts/build-water.mjs --check",
     "generate:readme": "node scripts/generate-readme.mjs",
     "test": "ESBUILD_LOG_LEVEL=silent vitest run",

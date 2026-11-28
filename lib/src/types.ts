@@ -96,12 +96,16 @@ export interface ZoomOptions {
    * Default `1`: always full size.
    */
   pinMinSize?: number;
-  /** Zoom level from which pin captions are shown. Default `1`: always. */
+  /**
+   * Zoom level from which pin captions are shown. Default `1`: always.
+   * Below it, overlapping markers are dropped like overlapping captions,
+   * unless `keepOverlappingPins` is set.
+   */
   pinCaptionMinScale?: number;
   /**
    * When pins overlap, keep every pin and hide the captions that would
    * overlap (of the lower-priority pins) instead of dropping those pins.
-   * Default `false`.
+   * Applies with and without captions. Default `false`.
    */
   keepOverlappingPins?: boolean;
   /**

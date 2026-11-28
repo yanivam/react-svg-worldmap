@@ -68,6 +68,7 @@ import {
 } from "./geometry/detailedCountries.js";
 import { useRegionDetail } from "./detail/useRegionDetail.js";
 import { useWater } from "./geometry/water.js";
+import { boundsOfPoints } from "./geometry/viewBounds.js";
 import { antarcticaGeometry } from "./antarctica.js";
 import { createLandMask, landAt } from "./geometry/landMask.js";
 import type { LandMask } from "./geometry/landMask.js";
@@ -286,6 +287,41 @@ function getRegionAnchors(
     byProjection.set(option, anchors);
   }
   return anchors;
+}
+
+interface ViewRect {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+function isInRect([x, y]: readonly [number, number], rect: ViewRect): boolean {
+  return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+}
+
+// The previous label area while it still holds the view (the rect without
+// its 15% margin on each side) at the same zoom; else the new one.
+function stickyRect(
+  previous: ViewRect | undefined,
+  next: ViewRect | undefined,
+): ViewRect | undefined {
+  if (!previous || !next) return next;
+  const width = next.right - next.left;
+  const height = next.bottom - next.top;
+  if (
+    Math.abs(width - (previous.right - previous.left)) > width * 1e-6 ||
+    Math.abs(height - (previous.bottom - previous.top)) > height * 1e-6
+  )
+    return next;
+  const marginX = (width / 1.3) * 0.15;
+  const marginY = (height / 1.3) * 0.15;
+  const inside =
+    next.left + marginX >= previous.left &&
+    next.right - marginX <= previous.right &&
+    next.top + marginY >= previous.top &&
+    next.bottom - marginY <= previous.bottom;
+  return inside ? previous : next;
 }
 
 // Antarctica's path per projection and tier (the detailed one, when loaded,
@@ -630,7 +666,7 @@ export default function WorldMap<T extends number | string>(
   }, [centerCodes]);
 
   // Detailed or full-detail countries in view draw only their parts in
-  // view; parts out of view keep the light default outline.
+  // view (with the 15% margin of viewRect); parts outside it are not drawn.
   const detailedByCode = React.useMemo(
     () =>
       new Map(
@@ -701,13 +737,15 @@ export default function WorldMap<T extends number | string>(
     translateY,
     width,
   ]);
-  // The visible area in degrees, for providers that load by view.
+  // The visible area in degrees, for providers that load by view, with the
+  // same 15% margin as the view culling, so regions just past the edge are
+  // ready before they are panned into view.
   const detailView = React.useMemo((): DetailView | undefined => {
     if (!regionsActive || detailProvider.viewKey == null) return undefined;
-    const left = -translateX / mapScale - contentX;
-    const top = -translateY / mapScale - contentY;
-    const spanX = width / mapScale;
-    const spanY = height / mapScale;
+    const spanX = (width / mapScale) * 1.3;
+    const spanY = (height / mapScale) * 1.3;
+    const left = -translateX / mapScale - contentX - (width / mapScale) * 0.15;
+    const top = -translateY / mapScale - contentY - (height / mapScale) * 0.15;
     const points: Array<[number, number]> = [];
     for (let i = 0; i <= 6; i += 1) {
       for (let j = 0; j <= 6; j += 1) {
@@ -725,16 +763,8 @@ export default function WorldMap<T extends number | string>(
           points.push(point);
       }
     }
-    if (points.length === 0) return undefined;
-    const longitudes = points.map(([lon]) => lon);
-    const latitudes = points.map(([, lat]) => lat);
-    return {
-      scale: zoomState.scale,
-      bounds: [
-        [Math.min(...longitudes), Math.min(...latitudes)],
-        [Math.max(...longitudes), Math.max(...latitudes)],
-      ],
-    };
+    const bounds = boundsOfPoints(points);
+    return bounds && { scale: zoomState.scale, bounds };
   }, [
     contentX,
     contentY,
@@ -988,8 +1018,14 @@ export default function WorldMap<T extends number | string>(
     );
     return xs.every((x) => ys.every((y) => !isOnLand(x, y)));
   };
-  // Placed only when the zoom level or the data changes: checking labels
-  // against the land is the costly part.
+  // The area labels are placed for: the view with its margin, kept while
+  // the view (without the margin) stays inside it, so labels are placed
+  // again only after a pan of more than the margin, or a zoom.
+  const labelRectRef = useRef(viewRect);
+  const labelViewRect = stickyRect(labelRectRef.current, viewRect);
+  labelRectRef.current = labelViewRect;
+  // Placed only when the zoom level, the data or the label area changes:
+  // checking labels against the land is the costly part.
   const waterLabels = React.useMemo(
     () =>
       water && mapScale > 0
@@ -1001,12 +1037,7 @@ export default function WorldMap<T extends number | string>(
                   const point = geoProjection(label.coordinates);
                   // Only the names around the view are placed.
                   const inView =
-                    point &&
-                    (!viewRect ||
-                      (point[0] >= viewRect.left &&
-                        point[0] <= viewRect.right &&
-                        point[1] >= viewRect.top &&
-                        point[1] <= viewRect.bottom));
+                    point && (!labelViewRect || isInRect(point, labelViewRect));
                   return inView
                     ? createWaterLabelCandidate(
                         { key: `w${i}`, kind: label.kind, name: label.name },
@@ -1039,7 +1070,9 @@ export default function WorldMap<T extends number | string>(
             countryLabels,
           )
         : [],
-    // GeoProjection, isInWater and the font sizes follow from these.
+    // GeoProjection and isInWater follow from projection, mapScale,
+    // antarcticaPath and the land mask; the font sizes from the zoom and
+    // the three country-label options.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       antarcticaPath,
@@ -1047,9 +1080,12 @@ export default function WorldMap<T extends number | string>(
       lakesInView,
       mapScale,
       projection,
-      viewRect,
+      labelViewRect,
       water,
       zoomState.scale,
+      zoomOptions.countryLabelMinFontSize,
+      zoomOptions.countryLabelMaxFontSize,
+      zoomOptions.countryLabelZoomGrowthRate,
     ],
   );
 
@@ -1062,15 +1098,24 @@ export default function WorldMap<T extends number | string>(
     mapScale,
     zoomOptions,
   );
-  const readyCollections = visibleCountryCodes.flatMap((countryCode) => {
-    const result: DetailProviderResult | undefined = regionResults[countryCode];
-    return result && isReadyDetailResult(result) ? [result.collection] : [];
-  });
-  const regionLabels = showRegionLabels
-    ? placeRegionLabels(
-        readyCollections.flatMap((collection) => {
-          const anchors = getRegionAnchors(collection, projection);
-          return collection.regions.map((region, i) =>
+  // Placed again only when the regions, the label area, the zoom or the
+  // other labels change, and only for regions whose anchor is in the area.
+  const regionLabelFormat = zoomOptions.regionLabelFormat;
+  const regionLabels = React.useMemo(() => {
+    if (!showRegionLabels) return [];
+    const readyCollections = visibleCountryCodes.flatMap((countryCode) => {
+      const result: DetailProviderResult | undefined =
+        regionResults[countryCode];
+      return result && isReadyDetailResult(result) ? [result.collection] : [];
+    });
+    return placeRegionLabels(
+      readyCollections.flatMap((collection) => {
+        const anchors = getRegionAnchors(collection, projection);
+        return collection.regions.flatMap((region, i) => {
+          const anchor = anchors[i]!;
+          if (labelViewRect && !isInRect(anchor.centroid, labelViewRect))
+            return [];
+          return [
             createRegionLabelCandidate(
               {
                 id: region.id,
@@ -1080,15 +1125,26 @@ export default function WorldMap<T extends number | string>(
                   ? { shortName: region.shortName }
                   : {}),
               },
-              anchors[i]!,
+              anchor,
               regionLabelFontSize,
-              zoomOptions.regionLabelFormat,
+              regionLabelFormat,
             ),
-          );
-        }),
-        [...countryLabels, ...waterLabels],
-      )
-    : [];
+          ];
+        });
+      }),
+      [...countryLabels, ...waterLabels],
+    );
+  }, [
+    countryLabels,
+    labelViewRect,
+    projection,
+    regionLabelFontSize,
+    regionLabelFormat,
+    regionResults,
+    showRegionLabels,
+    visibleCountryCodes,
+    waterLabels,
+  ]);
 
   // Pins render with or without zoom; overlapping ones are dropped. They are
   // sized in screen pixels, so wait until the map has a width.

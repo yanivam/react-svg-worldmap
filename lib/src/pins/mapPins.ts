@@ -40,12 +40,6 @@ function intersects(left: ProjectedMapPin, right: ProjectedMapPin): boolean {
 }
 
 /**
- * Projects the pins into map coordinates and drops the ones whose marker and
- * caption would overlap a higher-priority pin (without captions, none are
- * dropped). `mapScale` is the number of screen pixels per map unit, so
- * overlaps are judged at the rendered size.
- */
-/**
  * Pin size, as a share of full size, at a zoom level: `minSize` at zoom 1,
  * growing on a log scale to full size at `maxScale`.
  */
@@ -60,6 +54,13 @@ export function resolvePinSize(
   return Math.min(1, min + (1 - min) * progress);
 }
 
+/**
+ * Projects the pins into map coordinates and drops the ones whose marker
+ * (and caption, when captions show) would overlap a higher-priority pin.
+ * With `keepOverlapping`, no pin is dropped: an overlapping pin keeps its
+ * marker and hides its caption. `mapScale` is the number of screen pixels
+ * per map unit, so overlaps are judged at the rendered size.
+ */
 export function projectMapPins(
   pins: readonly MapPin[],
   projection: GeoProjection,
@@ -100,9 +101,13 @@ export function projectMapPins(
     .filter((pin): pin is ProjectedMapPin => Boolean(pin))
     .sort((left, right) => right.priority - left.priority)
     .reduce<ProjectedMapPin[]>((accepted, pin) => {
-      // Markers without captions may overlap: every pin stays on the map.
+      // Without captions, only the markers are compared.
       if (!captions) {
-        accepted.push(pin);
+        if (
+          keepOverlapping ||
+          !accepted.some((acceptedPin) => intersects(acceptedPin, pin))
+        )
+          accepted.push(pin);
         return accepted;
       }
       const overlaps = accepted.some(
