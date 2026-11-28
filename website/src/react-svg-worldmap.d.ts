@@ -34,6 +34,7 @@ declare module "react-svg-worldmap" {
     showCountryLabels?: boolean;
     showRegionLabels?: boolean;
     regionLabelFormat?: "auto" | "long" | "short";
+    showWater?: boolean;
     countryLabelMinFontSize?: number;
     countryLabelMaxFontSize?: number;
     countryLabelZoomGrowthRate?: number;
@@ -171,6 +172,7 @@ declare module "react-svg-worldmap" {
     labelColor?: string;
     labelHaloColor?: string;
     regionLabelColor?: string;
+    waterLabelColor?: string;
     showDisputedTerritories?: boolean;
     disputedTerritoryColor?: string;
     disputedTerritoryTooltipFunction?: (

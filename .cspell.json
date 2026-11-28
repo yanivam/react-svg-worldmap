@@ -17,6 +17,7 @@
     "lib/src/countries.topo.ts",
     "lib/src/disputed-territories.topo.ts",
     "lib/src/map-assets/countries-detailed.cjs",
+    "lib/src/map-assets/water.cjs",
     ".specify",
     ".github",
     "**/__snapshots__/**"

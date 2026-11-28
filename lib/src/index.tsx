@@ -39,12 +39,16 @@ import { projectMapPins } from "./pins/mapPins.js";
 import {
   createCountryLabelCandidateFromAnchor,
   createRegionLabelCandidate,
+  createWaterLabelCandidate,
   measureCountryLabelAnchor,
   placeCountryLabels,
   placeRegionLabels,
+  placeWaterLabels,
+  WATER_LABEL_LETTER_SPACING,
   REGION_LABEL_LETTER_SPACING,
   resolveCountryLabelMapFontSize,
   resolveRegionLabelMapFontSize,
+  resolveWaterLabelMapFontSize,
 } from "./labels/placement.js";
 import type { CountryLabelAnchor } from "./labels/placement.js";
 import { getLargestGeometryPart, measureFeature } from "./zoom/geometry.js";
@@ -56,6 +60,8 @@ import {
   useDetailedCountryFeatures,
 } from "./geometry/detailedCountries.js";
 import { useRegionDetail } from "./detail/useRegionDetail.js";
+import { useWater } from "./geometry/water.js";
+import type { WaterData } from "./geometry/water.js";
 import { isReadyDetailResult } from "./detail/providerState.js";
 import {
   createProjection,
@@ -254,6 +260,45 @@ function getRegionAnchors(
   return anchors;
 }
 
+// Projected lake paths and label anchors, per data set and projection.
+interface ProjectedLake {
+  name: string;
+  d: string;
+  measurement: GeometryMeasurement;
+}
+const lakeCache = new WeakMap<
+  WaterData,
+  Map<ProjectionOption, ProjectedLake[]>
+>();
+function getLakes(water: WaterData, option: ProjectionOption): ProjectedLake[] {
+  let byProjection = lakeCache.get(water);
+  if (!byProjection) {
+    byProjection = new Map();
+    lakeCache.set(water, byProjection);
+  }
+  let lakes = byProjection.get(option);
+  if (!lakes) {
+    const { pathGenerator } = getProjection(option);
+    lakes = water.lakes.flatMap((lake) => {
+      const d = pathGenerator(lake);
+      return d
+        ? [
+            {
+              name: lake.properties.n,
+              d,
+              measurement: measureFeature(
+                pathGenerator,
+                getLargestGeometryPart(pathGenerator, lake),
+              ),
+            },
+          ]
+        : [];
+    });
+    byProjection.set(option, lakes);
+  }
+  return lakes;
+}
+
 function toValue({ value }: DataItem<string | number>): number {
   return typeof value === "string" ? 0 : value;
 }
@@ -312,6 +357,7 @@ export default function WorldMap<T extends number | string>(
     pinTextColor = themeValues.pinTextColor,
     pinOutlineColor = themeValues.pinOutlineColor,
     regionLabelColor = themeValues.regionLabelColor,
+    waterLabelColor = themeValues.waterLabelColor,
   } = props;
   const { landColor, regionBorder, labelFont } = themeValues;
   const [figureEl, setFigureEl] = useState<HTMLElement | null>(null);
@@ -608,6 +654,50 @@ export default function WorldMap<T extends number | string>(
     [labelFontSize, projection, showCountryLabels],
   );
 
+  // Water: the largest lakes drawn as water, and ocean, sea and lake labels
+  // that overlap no country label.
+  const showWater = zoomEnabled && zoomOptions.showWater;
+  const water = useWater(showWater);
+  const lakes = water ? getLakes(water, projection) : [];
+  const waterLabels =
+    water && mapScale > 0
+      ? placeWaterLabels(
+          [
+            ...water.labels
+              .filter((label) => label.minScale <= zoomState.scale)
+              .map((label, i) => {
+                const point = geoProjection(label.coordinates);
+                return point
+                  ? createWaterLabelCandidate(
+                      { key: `w${i}`, kind: label.kind, name: label.name },
+                      point,
+                      resolveWaterLabelMapFontSize(
+                        label.kind,
+                        zoomState.scale,
+                        mapScale,
+                        zoomOptions,
+                      ),
+                    )
+                  : undefined;
+              }),
+            ...lakes.map((lake, i) =>
+              createWaterLabelCandidate(
+                { key: `l${i}`, kind: "lake", name: lake.name },
+                lake.measurement.centroid,
+                resolveWaterLabelMapFontSize(
+                  "lake",
+                  zoomState.scale,
+                  mapScale,
+                  zoomOptions,
+                ),
+                lake.measurement,
+              ),
+            ),
+          ],
+          countryLabels,
+        )
+      : [];
+
   // Region labels: smaller, in small capitals, kept only where they fit
   // inside their region without overlapping a country label.
   const showRegionLabels =
@@ -641,7 +731,7 @@ export default function WorldMap<T extends number | string>(
             ),
           );
         }),
-        countryLabels,
+        [...countryLabels, ...waterLabels],
       )
     : [];
 
@@ -727,6 +817,19 @@ export default function WorldMap<T extends number | string>(
           />
         )}
         {countryPaths}
+        {/* The largest lakes, as water, above the countries (whose borders
+            include them as land). */}
+        {lakes.length > 0 && (
+          <path
+            className="worldmap__lakes"
+            data-map-sublayer="lakes"
+            d={lakes.map((lake) => lake.d).join("")}
+            fill={backgroundColor}
+            stroke="none"
+            pointerEvents="none"
+            aria-hidden="true"
+          />
+        )}
         {/* Region borders, above the countries and in the same layer, so
             the layer order numbers of earlier releases stay the same. */}
         {regionPaths.length > 0 && (
@@ -807,6 +910,34 @@ export default function WorldMap<T extends number | string>(
                     strokeLinejoin: "round" as const,
                   }
                 : {})}
+            />
+          ))}
+        </g>
+      )}
+      {waterLabels.length > 0 && (
+        <g
+          className="worldmap__water-labels"
+          data-map-layer="water-labels"
+          transform={mapTransform}
+          style={layerStyle}
+          pointerEvents="none"
+          aria-hidden="true">
+          {waterLabels.map((label) => (
+            <TextLabel
+              key={label.key}
+              label={label.label}
+              x={label.x}
+              y={label.y}
+              data-water-kind={label.kind}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontSize={label.fontSize}
+              fontStyle="italic"
+              letterSpacing={`${WATER_LABEL_LETTER_SPACING[label.kind]}em`}
+              {...(labelFont != null
+                ? { fontFamily: labelFont.family, fontWeight: 400 }
+                : {})}
+              fill={waterLabelColor}
             />
           ))}
         </g>

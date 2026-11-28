@@ -19,6 +19,7 @@ export interface ResolvedZoomOptions {
   detailedGeometry: boolean;
   detailedGeometryMinScale: number;
   regionDetailMinScale: number;
+  showWater: boolean;
 }
 
 export function resolveZoomOptions(

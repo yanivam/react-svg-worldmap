@@ -127,7 +127,7 @@ const regions = createRegionsDetailProvider(); // once, outside the component
   data={data}
   theme="atlasLight"
   projection="equalEarth"
-  zoom={{ maxScale: 64, showRegionLabels: true }}
+  zoom={{ maxScale: 64, showRegionLabels: true, showWater: true }}
   detailLevel="regions"
   detailProvider={regions}
 />;

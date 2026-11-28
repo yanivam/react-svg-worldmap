@@ -32,7 +32,13 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Check detailed country data is up to date
+      - name: Cache Natural Earth source data
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: natural-earth-water-v5.1.2
+
+      - name: Check detailed country and water data are up to date
         run: yarn workspace react-svg-worldmap check:detailed-data
 
       - name: Build package

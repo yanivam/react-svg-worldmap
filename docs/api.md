@@ -60,6 +60,7 @@ sidebar_position: 4
 | `pinOutlineColor` | `string` | Outline of the pin markers and halo behind their captions. Default `#fff`. |
 | `labelColor` | `string` | Color of the country labels shown with `zoom`. Default `#222`. |
 | `labelHaloColor` | `string` | Halo drawn behind the country and region labels, for dark or busy maps. Default: none. |
+| `waterLabelColor` | `string` | Colour of the ocean, sea and lake labels (`zoom.showWater`). Default from the theme. |
 | `regionLabelColor` | `string` | Colour of the region labels (`zoom.showRegionLabels`). Default from the theme (`#555` in the default theme). |
 | `detailLevel` | <code>'countries' &#124; 'regions'</code> | `regions` draws the regions (states, provinces) of the countries in view from `detailProvider`, once zoomed in to `zoom.regionDetailMinScale`. Needs `zoom`. Default `countries`. See [Region detail](#region-detail). |
 | `detailProvider` | `DetailProvider` | Supplies region geometry for `detailLevel="regions"`, for example `createRegionsDetailProvider()` from the optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package. |
@@ -124,6 +125,7 @@ type ZoomOptions = {
   showCountryLabels?: boolean; // default true
   showRegionLabels?: boolean; // region names, default false
   regionLabelFormat?: "auto" | "long" | "short"; // default "auto": long where it fits, else short
+  showWater?: boolean; // ocean, sea and lake names, and the 100 largest lakes as water; default false
   countryLabelMinFontSize?: number; // label size at 1x, in px, default 12
   countryLabelMaxFontSize?: number; // default 20
   countryLabelZoomGrowthRate?: number; // default 0.35
@@ -176,6 +178,10 @@ Without `zoom`, `richInteraction` behaves exactly as in earlier releases.
 With `zoom`, the map switches to detailed country borders (Natural Earth 10m) once zoomed in to `detailedGeometryMinScale` (default 2), and back to the default borders below it. The countries, their names and codes, and every callback stay the same; only the outlines get sharper. Disputed areas are assigned as in the default map; for example Crimea is part of Ukraine in both. See the [Map Data Policy](https://github.com/yanivam/react-svg-worldmap/blob/main/docs/map-data-policy.md#detailed-geometry).
 
 The detailed data (about 3.3 MB, 860 kB gzipped, at the full resolution of its source so borders stay sharp up to 32x) is a separate file, `dist/map-assets/countries-detailed.cjs`, loaded with `import()` the first time it is needed, so it is not part of the default bundle and Vite and webpack emit it as its own chunk. The map shows the default borders until it has loaded, and keeps them if it fails to load. Call `preloadDetailedCountryGeometry()` to load it ahead of time, or pass `zoom={{ detailedGeometry: false }}` to never load it. The countries layer has `data-map-geometry="default"` or `"detailed"` while `zoom` is on. Without `zoom` (including with `richInteraction`), the detailed data is never loaded.
+
+### Oceans, seas and lakes
+
+`zoom={{ showWater: true }}` names the oceans and seas (with the larger gulfs, bays and straits) and the 100 largest lakes, and draws those lakes as water (the country borders include them as land). Labels are italic, in `waterLabelColor`, sized by kind (oceans largest), and never overlap a country label; smaller seas appear as you zoom in, and a lake is named only where its name fits inside it. The data (about 350 kB, 95 kB gzipped) is a separate file, `dist/map-assets/water.cjs`, loaded with `import()` the first time it is needed. Names follow the [map data policy](./map-data-policy.md#oceans-seas-and-lakes).
 
 ### Region detail
 

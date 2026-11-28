@@ -9,6 +9,7 @@
   - New `theme="atlasLight"`: pale blue water drawn only inside the globe (Equal Earth), white land, soft grey borders.
   - New `zoom.showRegionLabels` (default `false`), `zoom.regionLabelFormat` (`"auto"`, `"long"` or `"short"`) and `regionLabelColor`: region names where they fit, or their short names (`RegionFeature.shortName`, such as MA for Massachusetts), never overlapping country labels.
   - The atlas themes use a clean sans-serif label font (Roboto where installed; medium weight for countries, regular for regions) and draw region borders as dots, so they never read as country borders.
+  - New `zoom.showWater` (default `false`) and `waterLabelColor`: italic labels for the oceans, seas and the 100 largest lakes, and those lakes drawn as water, from a lazily loaded file (`dist/map-assets/water.cjs`, about 350 kB, 95 kB gzipped).
   - The default theme keeps the dashed region borders and the page font of 2.x.
   - Docs and a new main example (`/examples/regions`) show `atlasLight`, Equal Earth, zoom up to 64x and labelled regions together.
   - The detailed country borders keep the full resolution of their source (Natural Earth 10m), so they stay sharp up to 32x. The lazily loaded file grows from about 2.4 MB (360 kB gzipped) to 3.3 MB (860 kB gzipped); the default bundle does not change.

@@ -140,6 +140,7 @@ The zoom buttons can be styled through `[aria-label="Map zoom controls"] button`
 | `labelColor` / `labelHaloColor` | `#222` / none | `#263238` / `#F4F2F2` | `#3C4043` / `#FFFFFF` |
 | Label font | the page's | `Roboto, "Helvetica Neue", Arial, sans-serif`; countries 500, regions 400 | same as `atlas` |
 | `regionLabelColor` | `#555` | `#546e7a` | `#5F6368` |
+| `waterLabelColor` | `#4A7A9C` | `#2F6582` | `#5B8DB8` |
 | `pinTextColor` | `#1f2937` | `#263238` | `#263238` |
 | Region borders (`detailLevel="regions"`) | dashed, `0.75` wide, at `strokeOpacity` | dotted, opacity `0.6` | dotted, `#455A64` at opacity `0.55` |
 

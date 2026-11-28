@@ -97,6 +97,12 @@ export interface ZoomOptions {
    * Default `4`.
    */
   regionDetailMinScale?: number;
+  /**
+   * Label the oceans, seas and the 100 largest lakes, and draw those lakes
+   * as water. The data (about 350 kB, 95 kB gzipped) loads once, as a
+   * separate file, the first time it is needed. Default `false`.
+   */
+  showWater?: boolean;
 }
 
 /** `"regions"` draws a `detailProvider`'s regions when zoomed in. */
@@ -334,6 +340,8 @@ export interface Props<T extends string | number = number> {
   labelHaloColor?: string;
   /** Colour of the region labels (`zoom.showRegionLabels`). */
   regionLabelColor?: string;
+  /** Colour of the ocean, sea and lake labels (`zoom.showWater`). */
+  waterLabelColor?: string;
   /**
    * Draw the disputed territories (Crimea, Kashmir areas, West Bank, Gaza,
    * Western Sahara, Kosovo, Taiwan) as an overlay above the countries.

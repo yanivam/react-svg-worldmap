@@ -18,6 +18,7 @@ eslintcache
 estados
 Eswatini
 Faso
+featurecla
 formik
 Gilgit
 Guantánamo
@@ -49,6 +50,7 @@ peaceiris
 Peucker
 pids
 población
+presimplify
 principales
 responsify
 Rica

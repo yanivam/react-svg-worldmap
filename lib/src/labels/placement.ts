@@ -221,21 +221,30 @@ export function createRegionLabelCandidate(
   return undefined;
 }
 
+interface LabelBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+function boxesOverlap(a: LabelBox, b: LabelBox): boolean {
+  return (
+    Math.abs(a.x - b.x) * 2 < a.width + b.width &&
+    Math.abs(a.y - b.y) * 2 < a.height + b.height
+  );
+}
+
 /**
- * Keeps the region labels that overlap neither a country label nor a larger
- * region's label.
+ * Keeps the region labels that overlap neither a country (or water) label
+ * nor a larger region's label.
  */
 export function placeRegionLabels(
   candidates: Array<RegionLabelCandidate | undefined>,
-  countryLabels: readonly CountryLabelCandidate[] = [],
+  countryLabels: readonly LabelBox[] = [],
 ): RegionLabelCandidate[] {
   const accepted: RegionLabelCandidate[] = [];
-  const overlaps = (
-    a: { x: number; y: number; width: number; height: number },
-    b: { x: number; y: number; width: number; height: number },
-  ) =>
-    Math.abs(a.x - b.x) * 2 < a.width + b.width &&
-    Math.abs(a.y - b.y) * 2 < a.height + b.height;
+  const overlaps = boxesOverlap;
   candidates
     .filter((candidate): candidate is RegionLabelCandidate =>
       Boolean(candidate),
@@ -245,6 +254,93 @@ export function placeRegionLabels(
       if (
         countryLabels.some((label) => overlaps(label, candidate)) ||
         accepted.some((label) => overlaps(label, candidate))
+      )
+        return;
+      accepted.push(candidate);
+    });
+  return accepted;
+}
+
+/** A water label: an ocean, sea or lake name. */
+export interface WaterLabelCandidate {
+  key: string;
+  kind: "ocean" | "sea" | "lake";
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  fontSize: number;
+  priority: number;
+}
+
+/** Letter spacing of water labels, in em; wider for oceans. */
+export const WATER_LABEL_LETTER_SPACING = {
+  ocean: 0.12,
+  sea: 0.04,
+  lake: 0.02,
+};
+const WATER_LABEL_SIZE_RATIO = { ocean: 1, sea: 0.75, lake: 0.6 };
+const WATER_LABEL_PRIORITY = { ocean: 3, sea: 2, lake: 1 };
+
+/** Water label size in map coordinates, so it renders at the screen size. */
+export function resolveWaterLabelMapFontSize(
+  kind: "ocean" | "sea" | "lake",
+  scale: number,
+  mapScale: number,
+  options: ResolvedZoomOptions,
+): number {
+  const screenSize = Math.max(
+    REGION_LABEL_MIN_SCREEN_SIZE,
+    resolveCountryLabelScreenFontSize(scale, options) *
+      WATER_LABEL_SIZE_RATIO[kind],
+  );
+  return screenSize / Math.max(Number.EPSILON, mapScale);
+}
+
+/**
+ * A water label at a projected point. A lake label needs the lake's
+ * measurement and is dropped when it doesn't fit inside the lake.
+ */
+export function createWaterLabelCandidate(
+  water: { key: string; kind: "ocean" | "sea" | "lake"; name: string },
+  point: [number, number],
+  fontSize: number,
+  lake?: GeometryMeasurement,
+): WaterLabelCandidate | undefined {
+  const width =
+    water.name.length *
+    fontSize *
+    (0.56 + WATER_LABEL_LETTER_SPACING[water.kind]);
+  const height = fontSize * 1.2;
+  if (lake && (lake.width < width * 1.1 || lake.height < height * 1.4))
+    return undefined;
+  return {
+    key: water.key,
+    kind: water.kind,
+    label: water.name,
+    x: point[0],
+    y: point[1],
+    width,
+    height,
+    fontSize,
+    priority: WATER_LABEL_PRIORITY[water.kind] * 1e9 + (lake?.area ?? 0),
+  };
+}
+
+/** Keeps the water labels that overlap neither a land label nor each other. */
+export function placeWaterLabels(
+  candidates: Array<WaterLabelCandidate | undefined>,
+  countryLabels: readonly LabelBox[] = [],
+): WaterLabelCandidate[] {
+  const accepted: WaterLabelCandidate[] = [];
+  candidates
+    .filter((candidate): candidate is WaterLabelCandidate => Boolean(candidate))
+    .sort((left, right) => right.priority - left.priority)
+    .forEach((candidate) => {
+      if (
+        countryLabels.some((label) => boxesOverlap(label, candidate)) ||
+        accepted.some((label) => boxesOverlap(label, candidate))
       )
         return;
       accepted.push(candidate);

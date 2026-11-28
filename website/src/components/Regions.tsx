@@ -18,9 +18,9 @@ export default function Regions(): JSX.Element {
       // Pale blue water inside the globe, white land, soft grey borders.
       theme="atlasLight"
       projection="equalEarth"
-      // Drag, double-click or use the buttons to zoom, up to 64x. Country
-      // and region names appear where they fit.
-      zoom={{ maxScale: 64, showRegionLabels: true }}
+      // Drag, double-click or use the buttons to zoom, up to 64x. Country,
+      // region, ocean, sea and lake names appear where they fit.
+      zoom={{ maxScale: 64, showRegionLabels: true, showWater: true }}
       // Zoomed in far enough, the map draws the states and provinces of the
       // countries in view.
       detailLevel="regions"

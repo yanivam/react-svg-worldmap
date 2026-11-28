@@ -109,6 +109,14 @@ With `zoom`, the map draws more detailed country borders once zoomed in. They ar
 - Countries and territories that the default map does not include (for example Andorra, Monaco, Singapore, Malta, or Gibraltar) are left out of the detailed borders too. The generator fails on any Natural Earth unit that is not explicitly listed, so new source units need a policy decision.
 - Some countries gain outlying islands or overseas territories that the coarser default map omits (for example French overseas departments or the Caribbean Netherlands).
 
+## Oceans, Seas And Lakes
+
+With `zoom.showWater`, the map names oceans, seas and lakes and draws the 100 largest lakes as water.
+
+- Sources: `Natural Earth Geography Marine Polys` and `Natural Earth Lakes` (10m), v5.1.2, public domain, pinned by SHA-256. `lib/scripts/build-water.mjs` generates `lib/src/map-assets/water.cjs`, and CI fails if the committed file is out of date.
+- Names are Natural Earth's English names, which follow UN usage where a name is disputed: "Sea of Japan" (also called "East Sea"), "Persian Gulf" (also called "Arabian Gulf"), "South China Sea". Naming a body of water does not endorse any claim over it or its islands.
+- Lakes are drawn by their Natural Earth outlines, on top of the countries; they do not change which country any land or water belongs to.
+
 ## Regions (Optional Companion Package)
 
 States, provinces, and other first-level regions are not part of this package. The optional [`react-svg-worldmap-regions`](https://github.com/yanivam/react-svg-worldmap-regions) package supplies them through `detailProvider`, and follows this policy:

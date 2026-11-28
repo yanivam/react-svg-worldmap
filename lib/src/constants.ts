@@ -52,6 +52,7 @@ export interface ThemeValues {
    */
   labelFont?: { family: string; countryWeight: number; regionWeight: number };
   regionLabelColor: string;
+  waterLabelColor: string;
   /**
    * Where the water is drawn: the whole map box, or only the globe (the
    * projection's outline; Mercator has no outline, so it fills the box).
@@ -87,6 +88,7 @@ export const mapThemes: Record<MapTheme, ThemeValues> = {
     nonScalingStroke: false,
     regionBorder: { width: 0.75, dasharray: "3 2" },
     regionLabelColor: "#555",
+    waterLabelColor: "#4A7A9C",
     oceanShape: "box",
   },
   atlas: {
@@ -109,6 +111,7 @@ export const mapThemes: Record<MapTheme, ThemeValues> = {
       linecap: "round",
     },
     regionLabelColor: "#546e7a",
+    waterLabelColor: "#2F6582",
     labelFont: mapLabelFont,
     oceanShape: "box",
   },
@@ -133,6 +136,7 @@ export const mapThemes: Record<MapTheme, ThemeValues> = {
       linecap: "round",
     },
     regionLabelColor: "#5F6368",
+    waterLabelColor: "#5B8DB8",
     labelFont: mapLabelFont,
     oceanShape: "globe",
   },
@@ -163,6 +167,7 @@ export const defaultZoomOptions = {
   detailedGeometry: true,
   detailedGeometryMinScale: 2,
   regionDetailMinScale: 4,
+  showWater: false,
 };
 
 export const defaultCountryStyle =
