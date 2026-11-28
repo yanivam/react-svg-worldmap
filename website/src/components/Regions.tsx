@@ -22,9 +22,9 @@ export default function Regions(): JSX.Element {
         // Country, region, ocean, sea and lake names appear where they fit.
         showRegionLabels: true,
         showWater: true,
-        // Pins start at a tenth of their size, so every one fits the world
+        // Pins start at a fifth of their size, so every one fits the world
         // view, and grow as you zoom in; their names show from 8x.
-        pinMinSize: 0.1,
+        pinMinSize: 0.2,
         pinCaptionMinScale: 8,
       }}
       // Zoomed in far enough, the map draws the states and provinces of the
