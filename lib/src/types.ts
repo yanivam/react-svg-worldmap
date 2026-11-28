@@ -369,7 +369,8 @@ export interface Props<T extends string | number = number> {
   waterLabelColor?: string;
   /**
    * Draw Antarctica, as land without data. It is not a country of the map:
-   * it has no tooltip and takes no data. Default `false`.
+   * it has no tooltip and takes no data. Default `true` (new in 3.0.0);
+   * `false` gives the 2.x map.
    */
   showAntarctica?: boolean;
   /**

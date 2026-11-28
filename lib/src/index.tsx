@@ -380,7 +380,7 @@ export default function WorldMap<T extends number | string>(
     pinTextColor = themeValues.pinTextColor,
     pinOutlineColor = themeValues.pinOutlineColor,
     regionLabelColor = themeValues.regionLabelColor,
-    showAntarctica = false,
+    showAntarctica = true,
     waterLabelColor = themeValues.waterLabelColor,
   } = props;
   const { landColor, regionBorder, labelFont } = themeValues;
@@ -892,11 +892,13 @@ export default function WorldMap<T extends number | string>(
             aria-hidden="true"
           />
         )}
+        {countryPaths}
+        {/* After the countries, so their paths come first in the DOM as in
+            2.x. */}
         {antarcticaPath != null && (
           <path
             className="worldmap__antarctica"
-            data-country-code="AQ"
-            data-country-name="Antarctica"
+            data-map-sublayer="antarctica"
             d={antarcticaPath}
             fill={landColor ?? "none"}
             stroke={borderColor}
@@ -907,7 +909,6 @@ export default function WorldMap<T extends number | string>(
             aria-hidden="true"
           />
         )}
-        {countryPaths}
         {/* The largest lakes, as water, above the countries (whose borders
             include them as land). */}
         {lakes.length > 0 && (

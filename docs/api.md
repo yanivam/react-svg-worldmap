@@ -60,7 +60,7 @@ sidebar_position: 4
 | `pinOutlineColor` | `string` | Outline of the pin markers and halo behind their captions. Default `#fff`. |
 | `labelColor` | `string` | Color of the country labels shown with `zoom`. Default `#222`. |
 | `labelHaloColor` | `string` | Halo drawn behind the country and region labels, for dark or busy maps. Default: none. |
-| `showAntarctica` | `boolean` | Draw Antarctica, as land without data (no tooltip, no data). Default `false`. |
+| `showAntarctica` | `boolean` | Draw Antarctica, as land without data (no tooltip, no data). Default `true` since 3.0.0; `false` gives the 2.x map. |
 | `waterLabelColor` | `string` | Colour of the ocean, sea and lake labels (`zoom.showWater`). Default from the theme. |
 | `regionLabelColor` | `string` | Colour of the region labels (`zoom.showRegionLabels`). Default from the theme (`#555` in the default theme). |
 | `detailLevel` | <code>'countries' &#124; 'regions'</code> | `regions` draws the regions (states, provinces) of the countries in view from `detailProvider`, once zoomed in to `zoom.regionDetailMinScale`. Needs `zoom`. Default `countries`. See [Region detail](#region-detail). |

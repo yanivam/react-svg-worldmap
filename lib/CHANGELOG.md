@@ -4,13 +4,15 @@
 
 ### Major Changes
 
-- 3.0.0 introduces the regions map: states, provinces and other first-level regions through the new, optional `react-svg-worldmap-regions` package (`createRegionsDetailProvider()`), loaded one country at a time as you zoom in. There are no breaking changes: code written for 2.x works unchanged, the default render is the same, and every enhancement stays opt-in.
+- 3.0.0 introduces the regions map: states, provinces and other first-level regions through the new, optional `react-svg-worldmap-regions` package (`createRegionsDetailProvider()`), loaded one country at a time as you zoom in. Code written for 2.x works unchanged and every new feature is opt-in, with one visible change to the default map, approved by the maintainer for this major as a recorded exception to the constitution's unchanged-default-render rule:
+
+  **Migration: Antarctica is now drawn by default.** It is land without data, after the country paths, and carries no `data-country-code`, so country selectors, data and tooltips are unaffected. Pass `showAntarctica={false}` for exactly the 2.x map.
 
   - New `theme="atlasLight"`: pale blue water drawn only inside the globe (Equal Earth), white land, soft grey borders.
   - New `zoom.showRegionLabels` (default `false`), `zoom.regionLabelFormat` (`"auto"`, `"long"` or `"short"`) and `regionLabelColor`: region names where they fit, or their short names (`RegionFeature.shortName`, such as MA for Massachusetts), never overlapping country labels.
   - The atlas themes use a clean sans-serif label font (Roboto where installed; medium weight for countries, regular for regions) and draw region borders as dots, so they never read as country borders.
   - New `zoom.showWater` (default `false`) and `waterLabelColor`: italic labels for the oceans, seas and the 100 largest lakes, and those lakes drawn as water, from a lazily loaded file (`dist/map-assets/water.cjs`, about 350 kB, 95 kB gzipped).
-  - New `showAntarctica` prop (default `false`): Antarctica drawn as land without data, 110m by default and 10m when zoomed in. The bundle grows by about 4 kB gzipped; the detailed file by 140 kB.
+  - New `showAntarctica` prop: Antarctica drawn as land without data, 110m by default and 10m when zoomed in. The bundle grows by about 4 kB gzipped; the detailed file by 140 kB.
   - `DetailProvider` can have an optional `viewKey`: the map then passes the view (`DetailView`: zoom and bounds in degrees) to `loadRegions` and asks again when the key changes, keeping the earlier regions until the new ones are ready. Providers without it work as before.
   - The default theme keeps the dashed region borders and the page font of 2.x.
   - Docs and a new main example (`/examples/regions`) show `atlasLight`, Equal Earth, zoom up to 64x and labelled regions together.

@@ -21,6 +21,7 @@ A lightweight React component for rendering a bundled SVG world map for charts, 
 - Opt-in Equal Earth projection alongside the default Mercator projection
 - Opt-in atlas colour themes (`atlas`, and the lighter `atlasLight`)
 - Opt-in zoom and pan, map pins, and country labels
+- Antarctica drawn by default since 3.0.0 (`showAntarctica={false}` for the 2.x map)
 - Optional states and provinces with the companion [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package, loaded one country at a time as you zoom in
 
 ## Documentation & Examples

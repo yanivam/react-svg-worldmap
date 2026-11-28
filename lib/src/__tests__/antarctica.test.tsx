@@ -11,10 +11,17 @@ const antarctica = (container: HTMLElement) =>
   container.querySelector(".worldmap__antarctica");
 
 describe("showAntarctica", () => {
-  it("draws nothing by default, so the 2.x map is unchanged", () => {
+  it("is drawn by default, and not as a country", () => {
     const { container } = render(<WorldMap data={DATA} />);
-    expect(antarctica(container)).toBeNull();
+    expect(antarctica(container)).not.toBeNull();
     expect(container.querySelector('[data-country-code="AQ"]')).toBeNull();
+  });
+
+  it("can be turned off, for the 2.x map", () => {
+    const { container } = render(
+      <WorldMap data={DATA} showAntarctica={false} />,
+    );
+    expect(antarctica(container)).toBeNull();
   });
 
   it("draws Antarctica as land without data", () => {
@@ -37,7 +44,7 @@ describe("showAntarctica", () => {
   });
 
   it("is an outline in the default theme", () => {
-    const { container } = render(<WorldMap data={DATA} showAntarctica />);
+    const { container } = render(<WorldMap data={DATA} />);
     expect(antarctica(container)!.getAttribute("fill")).toBe("none");
   });
 

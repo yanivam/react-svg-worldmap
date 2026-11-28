@@ -18,7 +18,6 @@ export default function Regions(): JSX.Element {
       // Pale blue water inside the globe, white land, soft grey borders.
       theme="atlasLight"
       projection="equalEarth"
-      showAntarctica
       // Drag, double-click or use the buttons to zoom, up to 64x. Country,
       // region, ocean, sea and lake names appear where they fit.
       zoom={{ maxScale: 64, showRegionLabels: true, showWater: true }}

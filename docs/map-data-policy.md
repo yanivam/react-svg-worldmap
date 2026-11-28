@@ -111,7 +111,7 @@ With `zoom`, the map draws more detailed country borders once zoomed in. They ar
 
 ## Antarctica
 
-With `showAntarctica`, the map draws Antarctica as land without data, from the same Natural Earth sources (110m by default, 10m when zoomed in). It is not one of the map's countries: it takes no data and has no tooltip. Territorial claims, which the Antarctic Treaty sets aside, are not shown.
+Since 3.0.0 the map draws Antarctica (turn it off with `showAntarctica={false}`) as land without data, from the same Natural Earth sources (110m by default, 10m when zoomed in). It is not one of the map's countries: it takes no data and has no tooltip. Territorial claims, which the Antarctic Treaty sets aside, are not shown.
 
 ## Oceans, Seas And Lakes
 
