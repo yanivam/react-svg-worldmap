@@ -1019,13 +1019,15 @@ export default function WorldMap<T extends number | string>(
     return xs.every((x) => ys.every((y) => !isOnLand(x, y)));
   };
   // The area labels are placed for: the view with its margin, kept while
-  // the view (without the margin) stays inside it, so labels are placed
-  // again only after a pan of more than the margin, or a zoom.
+  // the view (without the margin) stays inside it. Labels are still placed
+  // again on each pan step, because the lakes in view and the countries in
+  // view change with it; keeping them during a pan is left for a later
+  // release.
   const labelRectRef = useRef(viewRect);
   const labelViewRect = stickyRect(labelRectRef.current, viewRect);
   labelRectRef.current = labelViewRect;
-  // Placed only when the zoom level, the data or the label area changes:
-  // checking labels against the land is the costly part.
+  // Memoized, so hover and tooltip re-renders reuse the placement; checking
+  // labels against the land is the costly part.
   const waterLabels = React.useMemo(
     () =>
       water && mapScale > 0
@@ -1098,8 +1100,8 @@ export default function WorldMap<T extends number | string>(
     mapScale,
     zoomOptions,
   );
-  // Placed again only when the regions, the label area, the zoom or the
-  // other labels change, and only for regions whose anchor is in the area.
+  // Memoized like the water labels, and only for regions whose anchor is in
+  // the label area.
   const regionLabelFormat = zoomOptions.regionLabelFormat;
   const regionLabels = React.useMemo(() => {
     if (!showRegionLabels) return [];
