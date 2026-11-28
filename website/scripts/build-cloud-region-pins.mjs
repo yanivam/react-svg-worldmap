@@ -2,7 +2,10 @@
  * Builds website/src/data/cloudRegionPins.ts: one pin per AWS, Azure and
  * Google Cloud region, in the state or province (react-svg-worldmap-regions)
  * that the region's city is in, in a row below the state's label. Uses the
- * governing tier, the provider's default, as the example does.
+ * governing tier, the provider's default, as the example does. Every pin
+ * stands on land, in its own country and region (the build fails if one
+ * cannot); in a country without regions the row goes near the city, along
+ * a parallel or, where the land is narrow (Israel), a meridian.
  *
  * Cities: AWS from src/data/awsRegionLocations.ts; Azure and Google Cloud
  * from their public region lists (sources below), with city coordinates
@@ -11,7 +14,7 @@
  *
  * Run from website/: node scripts/build-cloud-region-pins.mjs
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { geoArea, geoCentroid, geoContains } from "d3-geo";
@@ -178,6 +181,7 @@ async function place([name, displayName, lon, lat], provider) {
     provider,
     caption: name,
     tooltip: `${providerNames[provider]} · ${displayName} · ${name}`,
+    region: region ?? null,
     regionId: region?.id ?? null,
     countryCode: code ?? null,
     polygon,
@@ -207,23 +211,146 @@ function stretches(polygon, latitude) {
   return result;
 }
 
-// Pins go in a row below the region's label (which sits at the centroid of
-// its largest polygon): AWS, then Azure, then Google Cloud, west to east,
-// spread evenly over the widest inside stretch of a parallel between the
-// centroid and the region's southern edge.
+// The map's own border of a country, at full detail where it has one.
+const assets = path.join(
+  path.dirname(require.resolve("react-svg-worldmap")),
+  "map-assets",
+);
+function countryShape(code) {
+  const file = path.join(assets, "countries-fine", `${code}.cjs`);
+  if (!existsSync(file))
+    return countries.find((c) => c.properties.I === code) ?? null;
+  const topo = require(file);
+  return feature(topo, topo.objects.countries).features[0];
+}
+
+// The polygon of a (multi)polygon that contains a point, else the largest.
+function polygonAt(geometry, point) {
+  const polygons = (
+    geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates
+  ).map((coordinates) => ({ type: "Polygon", coordinates }));
+  return (
+    polygons.find((polygon) => geoContains(polygon, point)) ??
+    polygons.sort((a, b) => geoArea(b) - geoArea(a))[0]
+  );
+}
+
+// The inside stretch of a polygon along a meridian (swap the axes).
+function verticalStretches(polygon, longitude) {
+  return stretches(
+    {
+      coordinates: polygon.coordinates.map((ring) =>
+        ring.map(([x, y]) => [y, x]),
+      ),
+    },
+    longitude,
+  );
+}
+
+// Pins go in a row: AWS, then Azure, then Google Cloud, west to east.
+// Every pin must stand on land, in its own country and in its own region
+// where it has one (`fits`). With a region, the row sits below the region's
+// label (at the centroid of its largest polygon), spread evenly over the
+// widest inside stretch of a parallel. Without one, or when that row does
+// not fit, the row goes near the anchor point: along a nearby parallel
+// where the land is wide enough, else along a meridian (top to bottom).
 const order = { aws: 0, azure: 1, gcp: 2 };
+const maxSpacing = 0.4; // degrees between pins
+const goodSpacing = 0.25;
+
+function evenRow(stretch, latitude, count) {
+  const [west, east] = stretch;
+  return Array.from({ length: count }, (_, i) => [
+    round(west + ((east - west) * (i + 1)) / (count + 1)),
+    round(latitude),
+  ]);
+}
+
+// `count` points spaced along a stretch, centred as near `center` as fits.
+function spaced(stretch, center, count, most = maxSpacing) {
+  const [low, high] = stretch;
+  const spacing = Math.min(most, (high - low) / (count + 1));
+  const half = (spacing * (count - 1)) / 2;
+  const middle = Math.min(
+    Math.max(center, low + spacing + half),
+    high - spacing - half,
+  );
+  return {
+    spacing,
+    values: Array.from(
+      { length: count },
+      (_, i) => middle - half + i * spacing,
+    ),
+  };
+}
+
+function nearest(list, value) {
+  return (
+    list.find(([low, high]) => low <= value && value <= high) ??
+    list.sort(
+      (a, b) =>
+        Math.min(Math.abs(a[0] - value), Math.abs(a[1] - value)) -
+        Math.min(Math.abs(b[0] - value), Math.abs(b[1] - value)),
+    )[0]
+  );
+}
+
+// The best row near the anchor: along a nearby parallel, or along a
+// meridian (top to bottom) where the land is narrow, scored by the room
+// between pins and the distance from the anchor.
+function layoutNear(polygon, anchor, count, fits) {
+  const [lon, lat] = anchor;
+  const offsets = [0];
+  for (let step = 1; step <= 12; step += 1)
+    offsets.push(-0.05 * step, 0.05 * step);
+  let best = null;
+  for (const vertical of [false, true])
+    for (const offset of offsets) {
+      const line = vertical ? lon + offset : lat + offset;
+      const stretch = nearest(
+        vertical ? verticalStretches(polygon, line) : stretches(polygon, line),
+        vertical ? lat : lon,
+      );
+      if (!stretch) continue;
+      // A column is kept short: just enough room for the markers.
+      const { spacing, values } = spaced(
+        stretch,
+        vertical ? lat : lon,
+        count,
+        vertical ? 0.2 : maxSpacing,
+      );
+      const points = values.map((value) =>
+        vertical ? [round(line), round(value)] : [round(value), round(line)],
+      );
+      if (vertical) points.reverse();
+      if (!points.every(fits)) continue;
+      const [x, y] = points[Math.floor(count / 2)];
+      const distance = Math.hypot(x - lon, y - lat);
+      // Rows read better than columns.
+      const score =
+        Math.min(spacing, goodSpacing) - distance - (vertical ? 0.02 : 0);
+      if (best == null || score > best.score) best = { points, score };
+    }
+  return best?.points ?? null;
+}
+
 const byRegion = new Map();
 for (const pin of placed) {
-  const key = pin.regionId ?? `${pin.coordinates}`;
+  const key = pin.regionId ?? pin.countryCode ?? `${pin.coordinates}`;
   if (!byRegion.has(key)) byRegion.set(key, []);
   byRegion.get(key).push(pin);
 }
+const misplaced = [];
 for (const group of byRegion.values()) {
   group.sort((a, b) => order[a.provider] - order[b.provider]);
-  const { polygon } = group[0];
-  let row = null;
+  const { polygon, region, countryCode, coordinates } = group[0];
+  const country = countryCode ? countryShape(countryCode) : null;
+  const fits = (point) =>
+    (country == null || geoContains(country, point)) &&
+    (region == null || geoContains(region.geometry, point));
+  let points = null;
   if (polygon) {
-    const [, centroidLat] = geoCentroid(polygon);
+    const [centroidLon, centroidLat] = geoCentroid(polygon);
     const south = Math.min(...polygon.coordinates[0].map(([, y]) => y));
     // A pin's marker stands above its point, so the row sits well below
     // the label: two thirds of the way to the southern edge, or nearby.
@@ -232,28 +359,45 @@ for (const group of byRegion.values()) {
       const widest = stretches(polygon, latitude).sort(
         (a, b) => b[1] - b[0] - (a[1] - a[0]),
       )[0];
-      if (widest) {
-        row = { latitude, west: widest[0], east: widest[1] };
+      if (!widest) continue;
+      const row = evenRow(widest, latitude, group.length);
+      const spacing = (widest[1] - widest[0]) / (group.length + 1);
+      if (row.every(fits) && (spacing >= goodSpacing || group.length === 1)) {
+        points = row;
         break;
       }
     }
+    points ??= layoutNear(
+      polygon,
+      [centroidLon, centroidLat - (centroidLat - south) * 0.5],
+      group.length,
+      fits,
+    );
+  } else if (country) {
+    points = layoutNear(
+      polygonAt(country.geometry, coordinates),
+      coordinates,
+      group.length,
+      fits,
+    );
+  } else {
+    // A country the map does not draw (Singapore, Bahrain): a short row
+    // at the city.
+    points = group.map((_, i) => [
+      round(coordinates[0] + (i - (group.length - 1) / 2) * 0.4),
+      round(coordinates[1]),
+    ]);
+  }
+  if (points == null) {
+    misplaced.push(...group.map((pin) => pin.caption));
+    continue;
   }
   group.forEach((pin, i) => {
-    if (row) {
-      const share = (i + 1) / (group.length + 1);
-      pin.coordinates = [
-        round(row.west + (row.east - row.west) * share),
-        round(row.latitude),
-      ];
-    } else {
-      // No region (Singapore, Bahrain): a short row at the city.
-      pin.coordinates = [
-        round(pin.coordinates[0] + (i - (group.length - 1) / 2) * 0.4),
-        round(pin.coordinates[1]),
-      ];
-    }
+    pin.coordinates = points[i];
   });
 }
+if (misplaced.length > 0)
+  throw new Error(`No room on land for: ${misplaced.join(", ")}`);
 
 // Earlier pins win when pins overlap; interleave the clouds so each shows
 // up at every zoom level.
@@ -274,8 +418,8 @@ const lines = [
   `export const cloudColors = ${JSON.stringify(colors)} as const;`,
   "",
   "/**",
-  " * One pin per AWS, Azure and Google Cloud region, in the middle of the",
-  " * state or province its city is in.",
+  " * One pin per AWS, Azure and Google Cloud region, on land in the state or",
+  " * province its city is in, or near the city where there is none.",
   " */",
   "export const cloudRegionPins: MapPin[] = [",
   ...ordered.map(
@@ -288,5 +432,5 @@ const lines = [
 writeFileSync(outputPath, lines.join("\n"), "utf8");
 const unplaced = placed.filter((pin) => pin.regionId == null);
 console.log(
-  `Wrote ${placed.length} pins (${unplaced.length} at their city: ${unplaced.map((p) => p.caption).join(", ")})`,
+  `Wrote ${placed.length} pins (${unplaced.length} in no region, placed near their city: ${unplaced.map((p) => p.caption).join(", ")})`,
 );
