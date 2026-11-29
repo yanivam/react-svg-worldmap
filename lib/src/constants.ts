@@ -102,19 +102,12 @@ export const mapThemes: Record<MapTheme, ThemeValues> = {
     pinOutlineColor: "#fff",
     landColor: "#F4F2F2",
     nonScalingStroke: true,
-    // Fine solid lines, lighter than the country borders.
-    // Dotted, so they never read as country borders.
-    // At least 3:1 against the land (WCAG 1.4.11).
-    regionBorder: {
-      width: 1,
-      opacity: 0.9,
-      dasharray: "0.1 2.5",
-      linecap: "round",
-    },
+    // As in 2.x: dashed region borders and the page's font, so code
+    // written for 2.x looks the same. The newer look is atlasLight's.
+    regionBorder: { width: 0.75, dasharray: "3 2" },
     regionLabelColor: "#546e7a",
     // At least 4.5:1 on the water (WCAG 1.4.3).
     waterLabelColor: "#245170",
-    labelFont: mapLabelFont,
     oceanShape: "box",
   },
   atlasLight: {

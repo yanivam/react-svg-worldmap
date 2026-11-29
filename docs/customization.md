@@ -124,7 +124,7 @@ The zoom buttons can be styled through `[aria-label="Map zoom controls"] button`
 
 ## Themes
 
-`theme="atlas"` gives the map a classic atlas look, and `theme="atlasLight"` a lighter one whose water is drawn only inside the globe. Both are opt-in; without `theme` (or with `theme="default"`) the map renders exactly as before.
+`theme="atlas"` gives the map a classic atlas look, unchanged since 2.7. `theme="atlasLight"` (new in 3.0) is a lighter one whose water is drawn only inside the globe, with a map label font and dotted region borders; it is the look of the main example. Both are opt-in; without `theme` (or with `theme="default"`) the map renders exactly as before.
 
 ```tsx
 <WorldMap data={data} theme="atlas" />
@@ -138,11 +138,11 @@ The zoom buttons can be styled through `[aria-label="Map zoom controls"] button`
 | Countries without data | transparent | `#F4F2F2`, fully opaque | `#FFFFFF`, fully opaque |
 | Borders | scale with zoom | always one pixel wide (`vector-effect: non-scaling-stroke`) | always one pixel wide |
 | `labelColor` / `labelHaloColor` | `#222` / none | `#263238` / `#F4F2F2` | `#3C4043` / `#FFFFFF` |
-| Label font | the page's | `Roboto, "Helvetica Neue", Arial, sans-serif`; countries 500, regions 400 | same as `atlas` |
+| Label font | the page's | the page's | `Roboto, "Helvetica Neue", Arial, sans-serif`; countries 500, regions 400 |
 | `regionLabelColor` | `#555` | `#546e7a` | `#5F6368` |
 | `waterLabelColor` | `#4A7A9C` | `#245170` | `#36648A` |
 | `pinTextColor` | `#1f2937` | `#263238` | `#263238` |
-| Region borders (`detailLevel="regions"`) | dashed, `0.75` wide, at `strokeOpacity` | dotted, opacity `0.9` | dotted, `#455A64` at opacity `0.75` |
+| Region borders (`detailLevel="regions"`) | dashed, `0.75` wide, at `strokeOpacity` | dashed, as `default` | dotted, `#455A64` at opacity `0.75` |
 
 - Countries with data keep the `color` prop and its opacity scale. Under `atlas` the land is drawn once beneath the countries (`<path class="worldmap__land" data-map-sublayer="land">` in the countries layer), so they read against land, not water.
 - Any colour prop you pass wins over the theme: `backgroundColor`, `borderColor`, `frameColor`, the pin and label colour props, and `styleFunction`, which replaces the theme's country style entirely.

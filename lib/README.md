@@ -185,7 +185,7 @@ The component targets WCAG 2.2 AA at the component level:
 - Pins with a `tooltip` have a 24 px target, a tab stop and the tooltip as their name; `shape` lets pins differ by more than colour.
 - `dataList` lists every country with data in HTML, for users who cannot hover the map. Colour (fill opacity, by default) is otherwise the only cue to a country's value: pass `dataList`, or a `styleFunction` or `color` with enough contrast, when values matter.
 - Regions (`detailLevel="regions"`), region labels and water labels are visual context only and hidden from assistive technology.
-- The zoom buttons are named and the zoom level is announced. In the `atlas` and `atlasLight` themes, labels meet 4.5:1 and borders 3:1 against the land; the default theme's fill opacities do not reach 3:1.
+- The zoom buttons are named and the zoom level is announced. In `atlasLight`, labels meet 4.5:1 and borders 3:1 against the land; `atlas` keeps its 2.x borders, and the default theme's fill opacities do not reach 3:1.
 - Decorative layers are `aria-hidden`.
 
 ### Responsibilities of the consuming application
