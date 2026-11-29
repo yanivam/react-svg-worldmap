@@ -28,7 +28,7 @@
 - **Open source and free, with no limits.** MIT licensed. No account, no API key, no hosted tiles, no quota.
 - **Equal Earth.** Every country at its true relative size.
 - **Open map data.** [Natural Earth](https://www.naturalearthdata.com/), in the public domain, under a documented [neutrality policy](https://github.com/yanivam/react-svg-worldmap/blob/main/docs/map-data-policy.md).
-- **Tiny and self-contained.** Under 200 kB packed, the world map included, no network requests.
+- **Small and self-contained.** The core is under 90 kB minified and gzipped, with its dependencies and the world map included, and makes no network requests. Finer detail is in separate files your app downloads only when they are used (see [Size](#size)).
 - **Finer detail only when you want it.** Sharper borders, oceans and lakes, and states and provinces load as you zoom in, or ahead of time.
 
 ## Quick start
@@ -64,6 +64,22 @@ const regions = createRegionsDetailProvider(); // once, outside the component
 
 <WorldMap data={data} preset="v3" detailProvider={regions} />;
 ```
+
+## Size
+
+What your users download, minified and gzipped. Only the core loads up front; each other file loads the first time it is needed.
+
+| Part | Loads | Min + gzip | Raw |
+| --- | --- | --- | --- |
+| Core: the component, the world map, `d3-geo`, `topojson-client` | always | 89 kB | 224 kB minified |
+| Detailed borders (`countries-detailed.cjs`) | with `zoom`, from 2x | 229 kB | 1.1 MB |
+| Full-resolution borders (`countries-fine/XX.cjs`, one per country) | from 16x, countries in view | 4 kB typical, 157 kB largest (Canada) | 5.0 MB for all 176 |
+| Oceans, seas and lakes (`water.cjs`) | with `zoom.showWater` | 95 kB | 360 kB |
+| Regions add-on: entry | with `react-svg-worldmap-regions` | 10 kB | 62 kB |
+| Regions add-on: one country (`XX.cjs`) | from 4x, countries in view | 3 kB typical, 28 kB largest (US 19 kB) |  |
+| Regions add-on: detail chunks | from 8x, the part in view | 9 kB typical, 112 kB largest |  |
+
+The npm packages are larger, because they ship every detail file: `react-svg-worldmap` is 1.9 MB packed (7.1 MB unpacked), and `react-svg-worldmap-regions` is 5.8 MB packed (16.6 MB unpacked). A map without `zoom` loads only the core.
 
 ## Learn more
 

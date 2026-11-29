@@ -14,7 +14,7 @@ Focus on simple and free.
 - **Open source and free, with no limits.** MIT licensed. No registration, no API key, no map service, no quota: it is just a React component.
 - **Equal Earth.** The equal-area Equal Earth projection shows every country at its true relative size. The familiar Mercator stays the default.
 - **Open map data.** Countries, regions, oceans and lakes come from Natural Earth, in the public domain, under a documented [map data policy](https://github.com/yanivam/react-svg-worldmap/blob/main/docs/map-data-policy.md).
-- **Tiny and self-contained for simple cases.** The package is under 200 kB packed, with the world map inside it. A map of countries makes no network requests.
+- **Small and self-contained for simple cases.** The core is under 90 kB minified and gzipped, with its dependencies and the world map included, and a map of countries makes no network requests. Finer detail is in separate files that load only when used; see [Size](https://github.com/yanivam/react-svg-worldmap#size).
 - **Finer detail only when you want it.** Sharper borders, oceans and lakes, and states, provinces and other regions (with the optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package) load dynamically as you zoom in, or ahead of time with `preloadDetailedCountryGeometry()` and `preloadRegions()`.
 - **Easy to learn, easy to use, easy to customize.** `preset="v3"` sets up the 3.x look in one prop.
 

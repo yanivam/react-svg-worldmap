@@ -6,8 +6,7 @@ const darkCodeTheme = prismThemes.vsDark;
 /** @type {import('@docusaurus/types').DocusaurusConfig} */
 module.exports = {
   title: "React Worldmap",
-  tagline:
-    "A pure react component to draw a map of world countries. Simple. Free.",
+  tagline: "A free React world map in SVG: no API key, no tiles, no limits.",
   url: "https://yanivam.github.io",
   baseUrl: "/react-svg-worldmap/",
   favicon: "img/icon.svg",

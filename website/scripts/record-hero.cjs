@@ -81,8 +81,8 @@ const lines = [
   ],
   [
     ["Under ", WHITE],
-    ["200 kB", PURPLE],
-    [". No map service.", WHITE],
+    ["90 kB", PURPLE],
+    [" gzipped. Self-contained.", WHITE],
   ],
   [
     ["States and provinces", PURPLE],
