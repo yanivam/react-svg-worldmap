@@ -7,6 +7,7 @@ const v3Zoom: ZoomOptions = {
   showRegionLabels: true,
   showWater: true,
   pinMinSize: 0.5,
+  pinCaptionMinScale: 4,
   keepOverlappingPins: true,
 };
 
