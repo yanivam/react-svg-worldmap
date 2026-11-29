@@ -12,35 +12,13 @@ export default function Regions(): JSX.Element {
     <WorldMap
       title="Cloud regions"
       data={[]}
-      size="responsive"
-      // Pale blue water inside the globe, white land, soft grey borders.
-      theme="atlasLight"
-      projection="equalEarth"
-      zoom={{
-        // Drag, double-click or use the buttons to zoom, up to 64x.
-        maxScale: 64,
-        // Country, region, ocean, sea and lake names appear where they fit;
-        // countries and regions too small for their name show a short one
-        // (USA, MA).
-        countryLabelFormat: "auto",
-        showRegionLabels: true,
-        showWater: true,
-        // Pins start at half their size, so every one fits the world view,
-        // and grow as you zoom in; their names show from 8x. Each pin with
-        // a tooltip has a 24 px target at any size.
-        pinMinSize: 0.5,
-        pinCaptionMinScale: 8,
-        // Pins never hide each other; a name that would overlap is hidden.
-        keepOverlappingPins: true,
-      }}
-      // Zoomed in far enough, the map draws the states and provinces of the
-      // countries in view.
-      detailLevel="regions"
+      // The 3.x look: Equal Earth, the atlasLight theme, and zoom up to 64x
+      // with the names of countries, states, oceans, seas and lakes.
+      preset="v3"
+      // States and provinces, drawn once zoomed in.
       detailProvider={regions}
-      // A pin per AWS (orange square), Azure (blue diamond) and Google Cloud
-      // (red pin) region, in a row below the name of its state or province.
-      // Hover or Tab to one for its cloud, display name and programmatic
-      // name.
+      // A pin per AWS, Azure and Google Cloud region. Hover or Tab to one
+      // for its name.
       pins={cloudRegionPins}
     />
   );

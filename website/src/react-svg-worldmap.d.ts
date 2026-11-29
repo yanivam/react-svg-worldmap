@@ -11,6 +11,7 @@ declare module "react-svg-worldmap" {
   export const projectionOptions: readonly ProjectionOption[];
   export type MapTheme = "default" | "atlas" | "atlasLight";
   export const mapThemeOptions: readonly MapTheme[];
+  export type MapPreset = "v3";
 
   export interface DataItem<T extends string | number = number> {
     country: ISOCode;
@@ -161,6 +162,7 @@ declare module "react-svg-worldmap" {
 
   export interface Props<T extends string | number = number> {
     data: DataItem<T>[];
+    preset?: MapPreset;
     title?: string;
     valuePrefix?: string;
     valueSuffix?: string;

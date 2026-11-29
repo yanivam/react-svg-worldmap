@@ -100,7 +100,7 @@ const width = availableWidth; // measured container width
 
 ## Zoom, pins and labels
 
-For full zoom and pan, pass `zoom` instead: buttons, drag, double-click, keyboard, and ctrl / ⌘ + wheel or trackpad pinch, with `maxScale` and other [options](./api.md#zoom-and-pan). It also shows country names that fit inside their countries. `pins` draws captioned markers at longitude / latitude, with or without `zoom`.
+For full zoom and pan, pass `zoom` (or `preset="v3"`, which turns it on up to 64x with labels) instead: buttons, drag, double-click, keyboard, and ctrl / ⌘ + wheel or trackpad pinch, with `maxScale` and other [options](./api.md#zoom-and-pan). It also shows country names that fit inside their countries. `pins` draws captioned markers at longitude / latitude, with or without `zoom`.
 
 ```tsx
 <WorldMap
@@ -124,7 +124,7 @@ The zoom buttons can be styled through `[aria-label="Map zoom controls"] button`
 
 ## Themes
 
-`theme="atlas"` gives the map a classic atlas look, unchanged since 2.7. `theme="atlasLight"` (new in 3.0) is a lighter one whose water is drawn only inside the globe, with a map label font and dotted region borders; it is the look of the main example. Both are opt-in; without `theme` (or with `theme="default"`) the map renders exactly as before.
+`theme="atlas"` gives the map a classic atlas look, unchanged since 2.7. `theme="atlasLight"` (new in 3.0) is a lighter one whose water is drawn only inside the globe, with a map label font and dotted region borders; it is the look of the main example, and `preset="v3"` sets it. Both are opt-in; without `theme` (or with `theme="default"`) the map renders exactly as before.
 
 ```tsx
 <WorldMap data={data} theme="atlas" />
@@ -148,7 +148,7 @@ The zoom buttons can be styled through `[aria-label="Map zoom controls"] button`
 - Any colour prop you pass wins over the theme: `backgroundColor`, `borderColor`, `frameColor`, the pin and label colour props, and `styleFunction`, which replaces the theme's country style entirely.
 - Works with both projections, `zoom`, detailed borders, region detail, pins and the disputed-territory overlay.
 
-See the [Atlas theme example](/examples/atlas-theme).
+See the [Projections and themes example](/examples/projections-and-themes).
 
 ## Projections
 
@@ -163,4 +163,4 @@ See the [Atlas theme example](/examples/atlas-theme).
 - Tooltips, callbacks, `richInteraction`, `zoom`, `pins`, and `showDisputedTerritories` work in both projections.
 - `textLabelFunction` positions are SVG pixels; labels placed for Mercator may need new coordinates in Equal Earth.
 
-See the [Equal Earth example](/examples/equal-earth).
+See the [Projections and themes example](/examples/projections-and-themes).
