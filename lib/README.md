@@ -3,7 +3,7 @@
 A lightweight React component for rendering a bundled SVG world map for charts, dashboards, and thematic data visualizations.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/yanivam/react-svg-worldmap/main/docs/media/hero.gif" alt="World map demo: Equal Earth projection, tooltips and zoom" width="800" />
+  <img src="https://raw.githubusercontent.com/yanivam/react-svg-worldmap/main/docs/media/hero.gif" alt="World map demo: the cloud regions example zooms from the world into the United States, down to the states and their names, shows a pin tooltip, and zooms back out" width="800" />
 </p>
 
 ## Overview
