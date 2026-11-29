@@ -36,6 +36,13 @@ if (process.argv[2] === "--resample") {
       path.join(OUT, `s${String(n++).padStart(5, "0")}.png`),
     );
   }
+  // Hold the last frame 4 s longer before the GIF loops to the start.
+  const last = path.join(OUT, `s${String(n - 1).padStart(5, "0")}.png`);
+  for (let k = 0; k < 4 * +FPS; k++)
+    fs.copyFileSync(
+      last,
+      path.join(OUT, `s${String(n++).padStart(5, "0")}.png`),
+    );
   console.log("frames", n);
   return;
 }
