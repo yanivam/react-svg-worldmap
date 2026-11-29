@@ -10,14 +10,14 @@ sidebar_position: 4
 - `ProjectionOption`: the union of available projections, `"mercator" | "equalEarth"`.
 - `countryShortNames`: the short country names used by `zoom.countryLabelFormat`, keyed by country code: the ISO 3166-1 alpha-3 code the UN uses (USA, ISR), and Natural Earth's for areas without one (Kosovo KOS, Northern Cyprus CYN, Somaliland SOL).
 - `projectionOptions`: the list of available projections.
-- `MapTheme`: the union of available themes, `"default" | "atlas"`.
+- `MapTheme`: the union of available themes, `"default" | "atlas" | "atlasLight"`.
 - `mapThemeOptions`: the list of available themes.
 - `ISOCode`: the ISO code available to name countries.
 - `DataItem`: the type for each country's value to be passed in the `data` prop.
 - `Data`: it's just `DataItem[]`, for more convenience.
 - `CountryContext`: the context in rendering each country, to be used in customization callbacks.
 - `Props`: the props type for the `WorldMap` component.
-- `mapRenderingLayers`: the SVG layers in paint order (`ocean`, `countries`, `disputed-territories`, `labels`, `country-labels`, `pins`), each rendered as `<g data-map-layer>`. `mapRenderingLayerOrder` maps a layer to its order and `MapRenderingLayerId` is the layer type. See [Styling and testing hooks](./customization.md#styling-and-testing-hooks).
+- `mapRenderingLayers`: the SVG layers in paint order (`ocean`, `countries`, `disputed-territories`, `labels`, `region-labels`, `water-labels`, `country-labels`, `pins`), each rendered as `<g data-map-layer>`. `mapRenderingLayerOrder` maps a layer to its order and `MapRenderingLayerId` is the layer type. See [Styling and testing hooks](./customization.md#styling-and-testing-hooks).
 - `regions`: the list of regions (`{ name, code }`) available in the library
 - `disputedTerritories`: Tier 1 dispute metadata keyed by dispute ID (`crimea`, `palestinian-territories`, `taiwan`, `kashmir`, `western-sahara`, `kosovo`).
 - `disputeIds`: the list of dispute IDs.
@@ -26,9 +26,9 @@ sidebar_position: 4
 - `disputedTerritoryAreas`: the territory shapes drawn by `showDisputedTerritories` (`{ id, name, disputeId, administration }`), e.g. `crimea`, `aksai-chin`, `west-bank`.
 - `DisputedTerritoryContext`, `DisputedTerritoryArea`, `DisputeClassification`, `DisputeDisplayGuidance`, `DisputeTier`, `DisputeStatus`, `DisputeReviewStatus`, `DisputeBorderStyle`, `DisputeLabelStrategy`, `DisputeId`: types for the dispute metadata.
 - `ZoomOptions`, `ZoomState`: the options of the `zoom` prop and the state passed to `onZoomChange`. See [Zoom and pan](#zoom-and-pan).
-- `MapPin`: one entry of the `pins` prop.
+- `MapPin`: one entry of the `pins` prop. `MapPinShape`: its `shape`, `"pin" | "square" | "diamond"`.
 - `preloadDetailedCountryGeometry()`: starts loading the detailed country borders drawn when zoomed in, for example when the pointer enters the map, so the first zoom shows them at once. See [Detailed borders](#detailed-borders).
-- `DetailProvider`, `DetailProviderResult`, `DetailLevel`, `DetailStatus`, `RegionCollection`, `RegionFeature`, `RegionCoverageStatus`: types for region detail. See [Region detail](#region-detail).
+- `DetailProvider`, `DetailProviderResult`, `DetailView`, `DetailLevel`, `DetailStatus`, `RegionCollection`, `RegionFeature`, `RegionCoverageStatus`: types for region detail. See [Region detail](#region-detail).
 - `createReadyDetailResult`, `createUnavailableDetailResult`, `createFailedDetailResult`, `createIdleDetailResult`, `isReadyDetailResult`: helpers to build and check `DetailProviderResult` values.
 - `CountryLabelCandidate`: a placed country label (code, name, position and size in map coordinates).
 - `WorldMap`: available both as named and default export. The actual component to be rendered.
@@ -55,11 +55,11 @@ sidebar_position: 4
 | `richInteraction` | `boolean` | When turned on, double-click zooms the map 1x → 2x → 4x → reset, and `+` / `-` zoom in and reset from the keyboard. For full zoom and pan, use `zoom`. |
 | `zoom` | <code>boolean &#124; ZoomOptions</code> | Opt-in zoom and pan with buttons, drag, double-click, keyboard and ctrl / ⌘ + wheel; also shows country labels. Off by default. See [Zoom and pan](#zoom-and-pan) and the [Zoom example](/examples/zoom). |
 | `onZoomChange` | `(state: ZoomState) => void` | Called with the new zoom state each time the zoom or pan changes (not on mount). |
-| `pins` | `MapPin[]` | Markers with captions at longitude / latitude. Shown with or without `zoom`; overlapping pins are dropped by `priority`. |
+| `pins` | `MapPin[]` | Markers with captions at longitude / latitude, with an optional `color`, `shape` and `tooltip`. Shown with or without `zoom`. Overlapping pins are dropped by `priority`, unless `zoom.keepOverlappingPins` keeps them all (hiding only clashing captions). A pin with a `tooltip` has a 24 px target and a tab stop, and its tooltip opens on hover and focus. |
 | `pinColor` | `string` | Fill color of the pin markers. Default `#b91c1c`. |
 | `pinTextColor` | `string` | Color of the pin captions. Default `#1f2937`. |
 | `pinOutlineColor` | `string` | Outline of the pin markers and halo behind their captions. Default `#fff`. |
-| `labelColor` | `string` | Color of the country labels shown with `zoom`. Default `#222`. |
+| `labelColor` | `string` | Color of the country labels shown with `zoom`. Default from the theme (`#222` in the default theme). |
 | `labelHaloColor` | `string` | Halo drawn behind the country and region labels, for dark or busy maps. Default: none. |
 | `dataList` | `boolean \| "visible"` | Also list each country with data, as its tooltip text, in an HTML list after the map, for screen readers and keyboard users. `true` hides it visually, `"visible"` shows it. Default `false`. |
 | `showAntarctica` | `boolean` | Draw Antarctica, as land without data (no tooltip, no data). Default `true` since 3.0.0; `false` gives the 2.x map. |
@@ -131,7 +131,7 @@ type ZoomOptions = {
   regionLabelFormat?: "auto" | "long" | "short"; // default "auto": long where it fits, else short
   showWater?: boolean; // ocean, sea and lake names, and the 100 largest lakes as water; default false
   pinMinSize?: number; // pin size at zoom 1 as a share of full size, growing to full size at maxScale; default 1
-  pinCaptionMinScale?: number; // zoom level from which pin captions show (below it, overlapping pins are all kept); default 1
+  pinCaptionMinScale?: number; // zoom level from which pin captions show (below it, overlapping markers are dropped unless keepOverlappingPins); default 1
   keepOverlappingPins?: boolean; // keep overlapping pins and hide their clashing captions instead of dropping pins; default false
   countryLabelMinFontSize?: number; // label size at 1x, in px, default 12
   countryLabelMaxFontSize?: number; // default 20
@@ -196,7 +196,7 @@ The detailed data comes in two levels, like map tiles. From zoom 2, the whole wo
 
 ### Region detail
 
-`detailLevel="regions"` draws the regions of the countries in view once zoomed in to `regionDetailMinScale` (default 4). The regions come from a `detailProvider`: the map asks it for each country in view that it `supports`, once per country for the same provider.
+`detailLevel="regions"` draws the regions of the countries in view once zoomed in to `regionDetailMinScale` (default 4). The regions come from a `detailProvider`: the map asks it for each country in view that it `supports`: once per country for the same provider, or, for a provider with `viewKey` (below), again whenever the key for the view changes.
 
 The optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package is a ready-made provider: states and provinces that have their own government (109 countries; every first-level division of 175 countries with `createRegionsDetailProvider({ tier: "all" })`), one lazily loaded file per country, so nothing downloads until the map is zoomed in on a country.
 
@@ -222,7 +222,7 @@ type DetailProvider = {
 
 type DetailView = {
   scale: number; // zoom level
-  bounds: [[number, number], [number, number]]; // [[west, south], [east, north]]
+  bounds: [[number, number], [number, number]]; // [[west, south], [east, north]]; west > east across the antimeridian
 };
 
 type RegionFeature = {

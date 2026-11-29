@@ -6,7 +6,7 @@ sidebar_position: 5
 
 All examples share one small data set (`website/src/data/CountryData.ts`): population in millions and GDP per capita in US dollars, approximate 2024 figures.
 
-Every example follows the site's light or dark mode. A small hook (`website/src/components/mapTheme.ts`) picks `backgroundColor`, `borderColor`, `strokeOpacity` and the tooltip colors for the current mode, and each example spreads them on `WorldMap` with `{...theme}`.
+Every example except the first follows the site's light or dark mode. A small hook (`website/src/components/mapTheme.ts`) picks `backgroundColor`, `borderColor`, `strokeOpacity` and the tooltip colors for the current mode, and each example spreads them on `WorldMap` with `{...theme}`. The regions example keeps the `atlasLight` theme in both modes.
 
 ## [examples/regions](/examples/regions)
 

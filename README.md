@@ -47,11 +47,11 @@ npm install react-svg-worldmap
 
 ```tsx
 import * as React from "react";
-import WorldMap from "react-svg-worldmap";
+import WorldMap, { type Data } from "react-svg-worldmap";
 import "./App.css";
 
 function App() {
-  const data = [
+  const data: Data = [
     { country: "cn", value: 1389618778 },
     { country: "in", value: 1311559204 },
     { country: "us", value: 331883986 },

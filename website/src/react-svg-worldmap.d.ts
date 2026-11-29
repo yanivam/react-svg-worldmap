@@ -48,6 +48,8 @@ declare module "react-svg-worldmap" {
     regionDetailMinScale?: number;
   }
 
+  export type MapPinShape = "pin" | "square" | "diamond";
+
   export interface MapPin {
     id?: string;
     coordinates: readonly [number, number];
@@ -55,7 +57,7 @@ declare module "react-svg-worldmap" {
     countryCode?: ISOCode;
     kind?: string;
     color?: string;
-    shape?: "pin" | "square" | "diamond";
+    shape?: MapPinShape;
     tooltip?: string;
     priority?: number;
   }
@@ -91,6 +93,7 @@ declare module "react-svg-worldmap" {
 
   export interface DetailView {
     scale: number;
+    /** [[west, south], [east, north]]; west > east across the antimeridian. */
     bounds: [[number, number], [number, number]];
   }
 

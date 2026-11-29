@@ -21,10 +21,10 @@ Here is a simple example:
 ```tsx
 import * as React from "react";
 import "./App.css";
-import WorldMap from "react-svg-worldmap";
+import WorldMap, { type Data } from "react-svg-worldmap";
 
 function App() {
-  const data = [
+  const data: Data = [
     { country: "cn", value: 1389618778 }, // china
     { country: "in", value: 1311559204 }, // india
     { country: "us", value: 331883986 }, // united states
@@ -42,7 +42,7 @@ function App() {
       <WorldMap
         color="red"
         title="Top 10 Populous Countries"
-        value-suffix="people"
+        valueSuffix="people"
         size="lg"
         data={data}
       />
@@ -58,12 +58,12 @@ The only mandatory prop is `data`, which contains an array of country/value obje
 ```jsx
 import * as React from "react";
 import { Component } from "react";
-import WorldMap from "react-svg-worldmap";
+import WorldMap, { type Data } from "react-svg-worldmap";
 
 export default class App extends Component {
   render() {
     // ...
-    const data = [
+    const data: Data = [
       { country: "cn", value: 1389618778 }, // china
       { country: "in", value: 1311559204 }, // india
     ];

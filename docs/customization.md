@@ -19,7 +19,7 @@ const stylingFunction = ({
   countryValue,
   minValue,
   maxValue,
-  country,
+  countryCode,
   color,
 }: CountryContext) => {
   const calculatedValue =
@@ -29,7 +29,7 @@ const stylingFunction = ({
       ? 0.1 + (1.5 * (calculatedValue - minValue)) / (maxValue - minValue)
       : 0;
   return {
-    fill: country === "US" ? "blue" : color,
+    fill: countryCode === "US" ? "blue" : color,
     fillOpacity: opacityLevel,
     stroke: "green",
     strokeWidth: 1,
@@ -44,7 +44,7 @@ const stylingFunction = ({
 The map's SVG carries stable attributes you can target from CSS or tests, so you don't depend on element order:
 
 - Each country `<path>` has `data-country-code` (ISO code, e.g. `US`) and `data-country-name` (e.g. `United States`).
-- The map is drawn in layers. Each layer is a `<g>` directly under the `<svg>` with `data-map-layer` and `data-map-layer-order` (paint order, back to front): `ocean`, `countries`, `disputed-territories` (only with `showDisputedTerritories`), `labels` (from `textLabelFunction`), `country-labels` (only with `zoom`), and `pins` (only with `pins`). The list is exported as `mapRenderingLayers`. Layers that move with the map share the `countries` layer's `transform`.
+- The map is drawn in layers. Each layer is a `<g>` directly under the `<svg>` with `data-map-layer` and `data-map-layer-order` (paint order, back to front): `ocean`, `countries`, `disputed-territories` (only with `showDisputedTerritories`), `labels` (from `textLabelFunction`), `region-labels` (only with `zoom.showRegionLabels` and regions shown), `water-labels` (only with `zoom.showWater`), `country-labels` (only with `zoom`), and `pins` (only with `pins`). The list is exported as `mapRenderingLayers`. Layers that move with the map share the `countries` layer's `transform`.
 - Each pin is a `<g data-map-pin>` (its `kind`, default `pin`) with `data-country-code` when the pin has a `countryCode`. Each country label is a `<text data-country-code>` in the `country-labels` layer.
 - With `zoom`, the `<svg>` has `data-zoom-scale` (the current zoom level) and sits in a `<div class="worldmap__zoom-viewport">` together with the zoom buttons.
 - The `ocean` layer holds one `<rect data-map-ocean>` filled with `backgroundColor`. It has the same colour as the figure behind it, so the map looks the same as before.

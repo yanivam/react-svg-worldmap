@@ -1392,6 +1392,7 @@ export default function WorldMap<T extends number | string>(
         <g
           className="worldmap__region-labels"
           data-map-layer="region-labels"
+          data-map-layer-order={mapRenderingLayerOrder["region-labels"]}
           transform={mapTransform}
           style={layerStyle}
           pointerEvents="none"
@@ -1432,6 +1433,7 @@ export default function WorldMap<T extends number | string>(
         <g
           className="worldmap__water-labels"
           data-map-layer="water-labels"
+          data-map-layer-order={mapRenderingLayerOrder["water-labels"]}
           transform={mapTransform}
           style={layerStyle}
           pointerEvents="none"

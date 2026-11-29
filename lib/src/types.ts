@@ -30,6 +30,8 @@ export const mapRenderingLayers = [
   "countries",
   "disputed-territories",
   "labels",
+  "region-labels",
+  "water-labels",
   "country-labels",
   "pins",
 ] as const;
