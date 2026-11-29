@@ -3,7 +3,7 @@
 A free, open-source React component that draws a world map as SVG: no map service, no API key, no usage limits.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/yanivam/react-svg-worldmap/main/docs/media/hero.gif" alt="World map demo: captions explain the map while the cloud regions example zooms from the world into the United States, down to the states and their names, shows a pin tooltip, and zooms back out" width="800" />
+  <img src="https://raw.githubusercontent.com/yanivam/react-svg-worldmap/main/docs/media/hero.gif" alt="World map demo: typed captions on black explain the map while the cloud regions example zooms from the world into the United States, down to the states and their names, shows a pin tooltip, and zooms back out" width="800" />
 </p>
 
 ## Why react-svg-worldmap

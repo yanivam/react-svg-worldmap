@@ -1,4 +1,4 @@
-// cspell:words gifsicle palettegen lavfi paletteuse
+// cspell:words gifsicle palettegen lavfi paletteuse Consolas Menlo
 /**
  * Records the README's hero animation (docs/media/hero.gif): the regions
  * example with captions typed above it.
@@ -61,14 +61,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.addStyleTag({
     content: `
     nav.navbar, footer, .theme-layout-navbar, [class^="intro"], [class^="legend"], [class^="code"], .worldmap__figure-caption { display: none !important; }
-    html, body { overflow: hidden !important; background: #fff !important; }
+    html, body, main, .worldmap__wrapper, .worldmap__figure-container { overflow: hidden !important; background: #000 !important; }
+    [aria-label="Map zoom controls"] button { background: #111 !important; color: #ddd6fe !important; border-color: #3b3054 !important; }
     main { margin: 0 !important; padding: 0 !important; width: ${W}px !important; max-width: none !important; }
     .worldmap__wrapper, .worldmap__figure-container { margin: 0 !important; padding: 0 !important; }
     #cap { height: ${CAP}px; box-sizing: border-box; padding: 0 22px; display: flex; align-items: center;
-      font: 500 21px/1.3 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1f2937; background: #fff; white-space: nowrap; }
-    #cap b { color: #0b6e99; font-weight: 600; }
+      font: 400 19px/1.3 "SF Mono", Menlo, Consolas, monospace; letter-spacing: -0.2px; color: #ddd6fe; background: #000; white-space: nowrap; }
+    #cap b { color: #c4b5fd; font-weight: 700; }
     *:focus, *:focus-visible { outline: none !important; }
-    #caret { display: inline-block; width: 2px; height: 24px; background: #1f2937; margin-left: 2px; vertical-align: -4px; }
+    #caret { display: inline-block; width: 2px; height: 24px; background: #c4b5fd; margin-left: 2px; vertical-align: -4px; }
   `,
   });
   await page.evaluate(() => {
@@ -84,7 +85,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       document.getElementById("caret").style.opacity = on ? 1 : 0;
     }, 500);
     // Typewriter: plain text, with the part before ':' in bold.
-    window.typeCap = (text, ms = 30) =>
+    window.typeCap = (text, ms = 65) =>
       new Promise((resolve) => {
         const el = document.getElementById("txt");
         let i = 0;

@@ -148,7 +148,7 @@ The zoom buttons can be styled through `[aria-label="Map zoom controls"] button`
 - Any colour prop you pass wins over the theme: `backgroundColor`, `borderColor`, `frameColor`, the pin and label colour props, and `styleFunction`, which replaces the theme's country style entirely.
 - Works with both projections, `zoom`, detailed borders, region detail, pins and the disputed-territory overlay.
 
-See the [Atlas theme example](/examples/atlas-theme).
+See the [Projections and themes example](/examples/projections-and-themes).
 
 ## Projections
 
@@ -163,4 +163,4 @@ See the [Atlas theme example](/examples/atlas-theme).
 - Tooltips, callbacks, `richInteraction`, `zoom`, `pins`, and `showDisputedTerritories` work in both projections.
 - `textLabelFunction` positions are SVG pixels; labels placed for Mercator may need new coordinates in Equal Earth.
 
-See the [Equal Earth example](/examples/equal-earth).
+See the [Projections and themes example](/examples/projections-and-themes).
