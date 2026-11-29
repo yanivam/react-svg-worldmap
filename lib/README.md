@@ -1,84 +1,137 @@
 # react-svg-worldmap [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![npm version](https://img.shields.io/npm/v/react-svg-worldmap.svg?style=flat)](https://www.npmjs.com/package/react-svg-worldmap) [![CI](https://github.com/yanivam/react-svg-worldmap/actions/workflows/ci.yml/badge.svg)](https://github.com/yanivam/react-svg-worldmap/actions/workflows/ci.yml)
 
-A lightweight React component for rendering a bundled SVG world map for charts, dashboards, and thematic data visualizations.
+A free, open-source React component that draws a world map as SVG: no map service, no API key, no usage limits.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/yanivam/react-svg-worldmap/main/docs/media/hero.gif" alt="World map demo: the cloud regions example zooms from the world into the United States, down to the states and their names, shows a pin tooltip, and zooms back out" width="800" />
+  <img src="https://raw.githubusercontent.com/yanivam/react-svg-worldmap/main/docs/media/hero.gif" alt="World map demo: captions explain the map while the cloud regions example zooms from the world into the United States, down to the states and their names, shows a pin tooltip, and zooms back out" width="800" />
 </p>
 
-## Overview
+## Why react-svg-worldmap
 
-`react-svg-worldmap` is designed for teams that want a simple client-side world map without a hosted map service, API dependency, or heavyweight geographic stack. The package ships a bundled map and exposes a small React API for coloring countries, attaching interactions, and rendering values.
+- **Open source and free, with no limits.** MIT licensed. No account, no API key, no hosted tiles, no quota.
+- **Equal Earth.** `preset="v3"` draws the equal-area [Equal Earth](https://en.wikipedia.org/wiki/Equal_Earth_projection) projection, so countries keep their true relative size. Mercator stays the default without it.
+- **Open map data.** Countries, regions, oceans and lakes come from [Natural Earth](https://www.naturalearthdata.com/) (public domain), under a documented [neutrality policy](#data-sources-and-neutrality-policy).
+- **Tiny and self-contained for simple cases.** The package is under 200 kB packed, with the world map inside it. A map of countries makes no network requests.
+- **Finer detail only when you want it.** Sharper borders, oceans and lakes, and states, provinces and other regions (with the optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package) load dynamically, one file at a time as you zoom in, or ahead of time with `preloadDetailedCountryGeometry()` and `preloadRegions()`.
+- **Small API.** One component and its props. Ships ESM, CJS and TypeScript types, targets WCAG 2.2 AA, and keeps 2.x code working unchanged.
 
-## Why teams use it
-
-- Bundled map data with no runtime network requests
-- Small API surface focused on thematic data visualization
-- Works with standard React applications without a map platform dependency
-- Ships ESM, CJS, and TypeScript declaration files
-- CI enforces automated tests and `>90%` coverage
-- Optional dispute metadata and disputed-territory overlay for high-visibility geopolitical cases
-- Opt-in Equal Earth projection alongside the default Mercator projection
-- Opt-in atlas colour themes (`atlas`, and the lighter `atlasLight`)
-- Opt-in zoom and pan, map pins, and country labels
-- Antarctica drawn by default since 3.0.0 (`showAntarctica={false}` for the 2.x map)
-- Optional states and provinces with the companion [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package, loaded one country at a time as you zoom in
-
-## Documentation & Examples
-
-Live examples and package documentation are available at [yanivam.github.io/react-svg-worldmap](https://yanivam.github.io/react-svg-worldmap).
+Live examples and documentation: [yanivam.github.io/react-svg-worldmap](https://yanivam.github.io/react-svg-worldmap).
 
 ## Install
 
-### Minimum requirements
-
-- React `>=16.8`
-- `react-dom >=16.8` for browser-rendered applications
-
-### Install from npm
+Requires React `>=16.8` (and `react-dom >=16.8` in the browser).
 
 ```bash
 npm install react-svg-worldmap
 ```
 
+For states and provinces, also install the optional regions package:
+
+```bash
+npm install react-svg-worldmap-regions
+```
+
 ## Usage
 
+The map in the animation above: Equal Earth, zoom up to 64x with the names of countries, states, oceans, seas and lakes, and a pin per cloud region. The [full example](https://yanivam.github.io/react-svg-worldmap/examples/regions) has every AWS, Azure and Google Cloud region.
+
 ```tsx
-import * as React from "react";
-import WorldMap, { type Data } from "react-svg-worldmap";
-import "./App.css";
+import WorldMap, { type MapPin } from "react-svg-worldmap";
+import { createRegionsDetailProvider } from "react-svg-worldmap-regions";
 
-function App() {
-  const data: Data = [
-    { country: "cn", value: 1389618778 },
-    { country: "in", value: 1311559204 },
-    { country: "us", value: 331883986 },
-    { country: "id", value: 264935824 },
-    { country: "pk", value: 210797836 },
-    { country: "br", value: 210301591 },
-    { country: "ng", value: 208679114 },
-    { country: "bd", value: 161062905 },
-    { country: "ru", value: 141944641 },
-    { country: "mx", value: 127318112 },
-  ];
+// Create the provider once. Each country's states and provinces download
+// the first time you zoom in on it, and never before.
+const regions = createRegionsDetailProvider();
 
+const cloudRegionPins: MapPin[] = [
+  {
+    caption: "us-east-1",
+    tooltip: "AWS · US East (N. Virginia)",
+    coordinates: [-81.64, 36.88],
+    color: "#C46A00",
+    shape: "square",
+  },
+  {
+    caption: "europe-west1",
+    tooltip: "Google Cloud · Belgium",
+    coordinates: [4.29, 50.12],
+    color: "#EA4335",
+  },
+];
+
+export default function Regions() {
   return (
-    <div className="App">
-      <WorldMap
-        color="red"
-        title="Top 10 Populous Countries"
-        valueSuffix="people"
-        size="lg"
-        data={data}
-      />
-    </div>
+    <WorldMap
+      title="Cloud regions"
+      data={[]}
+      // The 3.x look: Equal Earth, the atlasLight theme, and zoom up to 64x
+      // with the names of countries, states, oceans, seas and lakes.
+      preset="v3"
+      // States and provinces, drawn once zoomed in.
+      detailProvider={regions}
+      // A pin per cloud region. Hover or Tab to one for its name.
+      pins={cloudRegionPins}
+    />
   );
 }
 ```
 
+Without the regions package, leave out `detailProvider`: the map works the same, with countries only.
+
+### A simple data map
+
+`data` is the only required prop: values by [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code. Countries with a value are shaded by it; the rest stay blank.
+
+```tsx
+import WorldMap, { type Data } from "react-svg-worldmap";
+
+const data: Data = [
+  { country: "cn", value: 1389618778 },
+  { country: "in", value: 1311559204 },
+  { country: "us", value: 331883986 },
+  { country: "id", value: 264935824 },
+  { country: "br", value: 210301591 },
+];
+
+<WorldMap
+  data={data}
+  preset="v3"
+  color="red"
+  title="Most populous countries"
+  valueSuffix="people"
+/>;
+```
+
+Leave out `preset` for the 2.x look: Mercator, no zoom, a fixed size.
+
+## The v3 Preset
+
+`preset="v3"` sets these props in one:
+
+```tsx
+<WorldMap
+  data={data}
+  theme="atlasLight"
+  projection="equalEarth"
+  size="responsive"
+  detailLevel="regions"
+  zoom={{
+    maxScale: 64,
+    countryLabelFormat: "auto",
+    showRegionLabels: true,
+    showWater: true,
+    pinMinSize: 0.5,
+    pinCaptionMinScale: 4,
+    keepOverlappingPins: true,
+  }}
+/>
+```
+
+Props you pass win over the preset. A `zoom` object is merged over the preset's zoom options (`zoom={{ maxScale: 16 }}` keeps the rest), and `zoom={false}` turns zoom off. Regions need a `detailProvider`; without one, `detailLevel` does nothing. Without `preset`, the map is exactly as before.
+
 ## Projections
 
-Mercator is the default. Pass `projection="equalEarth"` for the equal-area [Equal Earth](https://en.wikipedia.org/wiki/Equal_Earth_projection) projection, where countries keep their true relative size. Equal Earth uses a 2:1 SVG frame and draws a globe outline in `borderColor`. Existing maps are unchanged unless you opt in.
+Mercator is the default. Pass `projection="equalEarth"` (or `preset="v3"`) for the equal-area [Equal Earth](https://en.wikipedia.org/wiki/Equal_Earth_projection) projection, where countries keep their true relative size. Equal Earth uses a 2:1 SVG frame and draws a globe outline in `borderColor`.
 
 ```tsx
 <WorldMap data={data} projection="equalEarth" />
@@ -86,7 +139,7 @@ Mercator is the default. Pass `projection="equalEarth"` for the equal-area [Equa
 
 ## Themes
 
-Pass `theme="atlas"` for a classic atlas look: blue water, slate borders, and light land for countries without data, with borders that stay one pixel wide. Colour props you set (`backgroundColor`, `borderColor`, `styleFunction`, ...) override the theme. Without `theme`, the map is unchanged.
+`theme="atlasLight"` (set by `preset="v3"`) draws pale blue water inside the globe, white land, soft grey borders and dotted region borders. `theme="atlas"` is the classic atlas look of 2.7: blue water, slate borders, and light land for countries without data, with borders that stay one pixel wide. Colour props you set (`backgroundColor`, `borderColor`, `styleFunction`, ...) override the theme. Without `theme`, the map is unchanged.
 
 ```tsx
 <WorldMap data={data} theme="atlas" />
@@ -94,7 +147,7 @@ Pass `theme="atlas"` for a classic atlas look: blue water, slate borders, and li
 
 ## Zoom, Pins And Labels
 
-Pass `zoom` for zoom and pan with buttons, drag, double-click, keyboard, and ctrl / ⌘ + wheel (a plain wheel still scrolls the page). Zooming also shows country names that fit inside their countries. `pins` draws captioned markers at `[longitude, latitude]`, with or without zoom.
+Pass `zoom` (or `preset="v3"`) for zoom and pan with buttons, drag, double-click, keyboard, and ctrl / ⌘ + wheel (a plain wheel still scrolls the page). Zooming also shows country names that fit inside their countries. `pins` draws captioned markers at `[longitude, latitude]`, with or without zoom.
 
 ```tsx
 <WorldMap
@@ -105,32 +158,23 @@ Pass `zoom` for zoom and pan with buttons, drag, double-click, keyboard, and ctr
 />
 ```
 
-When zoomed in to 2x or more, the map draws sharper (Natural Earth 10m) country borders, loaded on demand as a separate file that is not part of the default bundle. With `detailLevel="regions"` and a `detailProvider`, it also draws the regions of the countries in view.
+When zoomed in to 2x or more, the map draws sharper (Natural Earth 10m) country borders, loaded on demand as a separate file that is not part of the default bundle; `preloadDetailedCountryGeometry()` loads it ahead of time. `zoom.showWater` labels the oceans, seas and largest lakes from another file loaded on first use.
 
 Colors are props: `pinColor`, `pinTextColor`, `pinOutlineColor`, `labelColor`, and `labelHaloColor`. Both projections are supported. Without `zoom`, `richInteraction` and the default render are unchanged. See the [API docs](https://yanivam.github.io/react-svg-worldmap/api#zoom-and-pan).
 
 ## States And Provinces
 
-The optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package adds the regions (states, provinces) that have their own government, in 109 countries, or every first-level division of 175 countries with `tier: "all"`. Each country is its own file that downloads only when the map is zoomed in on it; without the package, nothing changes.
-
-```bash
-npm install react-svg-worldmap-regions
-```
+The optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package adds the regions (states, provinces) that have their own government, in 109 countries, or every first-level division of 175 countries with `tier: "all"`. Each country is its own file that downloads only when the map is zoomed in on it (dynamic), or ahead of time with `preloadRegions(["US", "CA"])` (static); without the package, nothing changes.
 
 ```tsx
 import { createRegionsDetailProvider } from "react-svg-worldmap-regions";
 
 const regions = createRegionsDetailProvider(); // once, outside the component
 
-<WorldMap
-  data={data}
-  theme="atlasLight"
-  projection="equalEarth"
-  zoom={{ maxScale: 64, showRegionLabels: true, showWater: true }}
-  detailLevel="regions"
-  detailProvider={regions}
-/>;
+<WorldMap data={data} preset="v3" detailProvider={regions} />;
 ```
+
+Any object with `supports` and `loadRegions` can be a `detailProvider`, so you can also serve your own region GeoJSON. See the [API docs](https://yanivam.github.io/react-svg-worldmap/api).
 
 ## Data Sources And Neutrality Policy
 
