@@ -10,6 +10,7 @@ module.exports = {
     "A pure react component to draw a map of world countries. Simple. Free.",
   url: "https://yanivam.github.io",
   baseUrl: "/react-svg-worldmap/",
+  favicon: "img/icon.svg",
   onBrokenLinks: "throw",
   markdown: {
     hooks: {
@@ -17,8 +18,19 @@ module.exports = {
     },
   },
   themeConfig: {
+    // The sun / moon button in the navbar switches between light and dark
+    // mode; the first visit follows the system setting.
+    colorMode: {
+      defaultMode: "light",
+      disableSwitch: false,
+      respectPrefersColorScheme: true,
+    },
     navbar: {
-      title: "React Worldmap",
+      title: "react-svg-worldmap",
+      logo: {
+        alt: "react-svg-worldmap logo",
+        src: "img/icon.svg",
+      },
       items: [
         {
           type: "doc",

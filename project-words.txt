@@ -88,3 +88,5 @@ worktree
 worldmap
 yanivam
 Yinchuan
+labelledby
+Segoe

@@ -5,6 +5,8 @@ slug: /
 
 # Introduction
 
+![react-svg-worldmap](./media/logo.svg)
+
 ## Why is it different?
 
 Focus on simple and free.
