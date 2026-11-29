@@ -347,9 +347,9 @@ export interface Props<T extends string | number = number> {
    * `projection="equalEarth"`, `size="responsive"`, `detailLevel="regions"`
    * and `zoom={{ maxScale: 64, countryLabelFormat: "auto",
    * showRegionLabels: true, showWater: true, pinMinSize: 0.5,
-   * pinCaptionMinScale: 4, keepOverlappingPins: true }}`. Props you pass override it; a `zoom`
-   * object is merged over the preset's zoom options, and `zoom={false}`
-   * turns zoom off. Regions also need a `detailProvider`. Default: none,
+   * pinCaptionMinScale: 4, keepOverlappingPins: true }}`. Props you pass
+   * override it; a `zoom` object is merged over the preset's zoom options,
+   * and `zoom={false}` turns zoom off. Regions also need a `detailProvider`. Default: none,
    * the map as without a preset.
    */
   preset?: MapPreset;

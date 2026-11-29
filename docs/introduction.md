@@ -9,15 +9,24 @@ slug: /
 
 Focus on simple and free.
 
-- Draw countries on a world map.
-- Free - Really free with no limits.
-- No registration - It is just a pure react component.
-- No internet dependency - All the data is local, no calls to a back-end server.
-- Easy to learn, easy to use, easy to customize.
-- Two projections: the familiar Mercator (default) and the equal-area Equal Earth.
-- Optional states and provinces with the [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package, loaded one country at a time as you zoom in.
+- **Open source and free, with no limits.** MIT licensed. No registration, no API key, no map service, no quota: it is just a React component.
+- **Equal Earth.** The equal-area Equal Earth projection shows every country at its true relative size. The familiar Mercator stays the default.
+- **Open map data.** Countries, regions, oceans and lakes come from Natural Earth, in the public domain, under a documented [map data policy](https://github.com/yanivam/react-svg-worldmap/blob/main/docs/map-data-policy.md).
+- **Tiny and self-contained for simple cases.** The package is under 200 kB packed, with the world map inside it. A map of countries makes no network requests.
+- **Finer detail only when you want it.** Sharper borders, oceans and lakes, and states, provinces and other regions (with the optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package) load dynamically as you zoom in, or ahead of time with `preloadDetailedCountryGeometry()` and `preloadRegions()`.
+- **Easy to learn, easy to use, easy to customize.** `preset="v3"` sets up the 3.x look in one prop.
 
-See it all together in the [states and provinces example](/examples/regions).
+See it all together in the [states and provinces example](/examples/regions):
+
+```tsx
+<WorldMap
+  title="Cloud regions"
+  data={[]}
+  preset="v3"
+  detailProvider={regions}
+  pins={cloudRegionPins}
+/>
+```
 
 ## Yet another package for world map...but why?
 

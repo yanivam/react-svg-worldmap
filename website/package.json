@@ -22,7 +22,7 @@
     "raw-loader": "^4.0.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-svg-worldmap": "^3.0.0",
+    "react-svg-worldmap": "^3.0.1",
     "react-svg-worldmap-regions": "^1.0.0"
   },
   "devDependencies": {

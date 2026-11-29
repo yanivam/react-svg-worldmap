@@ -1,5 +1,13 @@
 # react-svg-worldmap
 
+## 3.0.1
+
+### Patch Changes
+
+- New `preset` prop (#210): `preset="v3"` sets up the 3.x look in one prop: `theme="atlasLight"`, `projection="equalEarth"`, `size="responsive"`, `detailLevel="regions"` and `zoom` up to 64x with country, region and water labels and small, non-overlapping pins (`countryLabelFormat: "auto"`, `showRegionLabels`, `showWater`, `pinMinSize: 0.5`, `pinCaptionMinScale: 4`, `keepOverlappingPins`). Props you pass override the preset; a `zoom` object is merged over its zoom options, and `zoom={false}` turns zoom off. Regions still need a `detailProvider`. Without `preset`, the map renders exactly as before. New export: the `MapPreset` type.
+
+  The main example now uses `preset="v3"`, and the README, npm README, docs and hero animation lead with it and with why to use the map: open source and free with no limits, Equal Earth, open map data, under 200 kB and self-contained, with finer detail loaded only when wanted.
+
 ## 3.0.0
 
 ### Major Changes

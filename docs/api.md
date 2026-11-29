@@ -12,6 +12,7 @@ sidebar_position: 4
 - `projectionOptions`: the list of available projections.
 - `MapTheme`: the union of available themes, `"default" | "atlas" | "atlasLight"`.
 - `mapThemeOptions`: the list of available themes.
+- `MapPreset`: the union of available presets, `"v3"`.
 - `ISOCode`: the ISO code available to name countries.
 - `DataItem`: the type for each country's value to be passed in the `data` prop.
 - `Data`: it's just `DataItem[]`, for more convenience.
@@ -40,6 +41,7 @@ sidebar_position: 4
 | Prop | Type | Description |
 | --- | --- | --- |
 | `data` | `Data` | Mandatory. Array of JSON records, each with country/value. |
+| `preset` | `'v3'` | Sets several props in one. `v3` is the 3.x look: `theme="atlasLight"`, `projection="equalEarth"`, `size="responsive"`, `detailLevel="regions"` and `zoom={{ maxScale: 64, countryLabelFormat: "auto", showRegionLabels: true, showWater: true, pinMinSize: 0.5, pinCaptionMinScale: 4, keepOverlappingPins: true }}`. Props you pass override it; a `zoom` object is merged over the preset's zoom options, and `zoom={false}` turns zoom off. Regions also need a `detailProvider`. Default: none. See the [main example](/examples/regions). |
 | `size` | <code>SizeOption &#124; 'responsive' &#124; number</code> | The size of your map. `responsive` mode fills the width of its container. See [Sizing](/customization#sizing) for details, and see [Sizing example](/examples/sizing) |
 | `title` | `string` | Any string for the title of your map. |
 | `color` | `string` | Color for highlighted countries. A standard color string. E.g. "red" or "#ff0000". |

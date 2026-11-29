@@ -53,6 +53,32 @@ function App() {
 
 The only mandatory prop is `data`, which contains an array of country/value objects, with values for countries that you have values for. (Countries without a value will be blank.) The country code is a 2 character string representing the country ([ISO alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)) and `value` is a number or string.
 
+## The 3.x look in one prop
+
+Add `preset="v3"` for the Equal Earth projection, the `atlasLight` theme, a responsive size, and zoom up to 64x with the names of countries, oceans, seas and lakes:
+
+```tsx
+<WorldMap data={data} preset="v3" color="red" valueSuffix="people" />
+```
+
+For states and provinces too, install the optional regions package and pass its provider:
+
+```bash npm2yarn
+npm install react-svg-worldmap-regions
+```
+
+```tsx
+import { createRegionsDetailProvider } from "react-svg-worldmap-regions";
+
+// Once, outside the component. Each country's regions download the first
+// time you zoom in on it.
+const regions = createRegionsDetailProvider();
+
+<WorldMap data={data} preset="v3" detailProvider={regions} />;
+```
+
+Props you pass override the preset, and a `zoom` object is merged over its zoom options. See [`preset`](./api.md#props).
+
 ## Class components
 
 ```jsx
