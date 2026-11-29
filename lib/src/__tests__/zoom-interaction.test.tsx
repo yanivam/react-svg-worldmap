@@ -47,7 +47,7 @@ describe("WorldMap zoom interaction", () => {
         onZoomChange={onZoomChange}
       />,
     );
-    const svg = screen.getByRole("img", { name: "World map" });
+    const svg = screen.getByRole("group", { name: "World map" });
     const getBoundingClientRect = vi
       .spyOn(svg, "getBoundingClientRect")
       .mockReturnValue({
@@ -76,7 +76,7 @@ describe("WorldMap zoom interaction", () => {
         onZoomChange={onZoomChange}
       />,
     );
-    const svg = screen.getByRole("img", { name: "World map" });
+    const svg = screen.getByRole("group", { name: "World map" });
     const getBoundingClientRect = vi
       .spyOn(svg, "getBoundingClientRect")
       .mockReturnValue({

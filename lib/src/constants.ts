@@ -33,10 +33,48 @@ export interface ThemeValues {
   landColor?: string;
   /** Keep borders one pixel wide even without zoom. */
   nonScalingStroke: boolean;
+  /**
+   * Region borders (`detailLevel="regions"`). `color` unset means
+   * `borderColor`, `opacity` unset means the map's `strokeOpacity`, and
+   * `dasharray` unset means solid lines.
+   */
+  regionBorder: {
+    width: number;
+    color?: string;
+    opacity?: number;
+    dasharray?: string;
+    /** `round` with a near-zero dash draws dots. */
+    linecap?: "butt" | "round";
+  };
+  /**
+   * Font of the country and region labels. Unset keeps the page's font, as
+   * in 2.x.
+   */
+  labelFont?: { family: string; countryWeight: number; regionWeight: number };
+  regionLabelColor: string;
+  waterLabelColor: string;
+  /**
+   * Where the water is drawn: the whole map box, or only the globe (the
+   * projection's outline; Mercator has no outline, so it fills the box).
+   */
+  oceanShape: "box" | "globe";
 }
 
-export const mapThemeOptions: readonly MapTheme[] = ["default", "atlas"];
+export const mapThemeOptions: readonly MapTheme[] = [
+  "default",
+  "atlas",
+  "atlasLight",
+];
 export const defaultMapTheme: MapTheme = "default";
+
+// Clean sans-serif map labels in the spirit of online maps: medium weight
+// for countries, regular for regions. No web font is loaded; the first
+// installed family wins.
+const mapLabelFont = {
+  family: 'Roboto, "Helvetica Neue", Arial, sans-serif',
+  countryWeight: 500,
+  regionWeight: 400,
+};
 
 export const mapThemes: Record<MapTheme, ThemeValues> = {
   default: {
@@ -48,6 +86,10 @@ export const mapThemes: Record<MapTheme, ThemeValues> = {
     pinTextColor: defaultPinTextColor,
     pinOutlineColor: defaultPinOutlineColor,
     nonScalingStroke: false,
+    regionBorder: { width: 0.75, dasharray: "3 2" },
+    regionLabelColor: "#555",
+    waterLabelColor: "#4A7A9C",
+    oceanShape: "box",
   },
   atlas: {
     backgroundColor: "#A0D7EB",
@@ -60,6 +102,40 @@ export const mapThemes: Record<MapTheme, ThemeValues> = {
     pinOutlineColor: "#fff",
     landColor: "#F4F2F2",
     nonScalingStroke: true,
+    // As in 2.x: dashed region borders and the page's font, so code
+    // written for 2.x looks the same. The newer look is atlasLight's.
+    regionBorder: { width: 0.75, dasharray: "3 2" },
+    regionLabelColor: "#546e7a",
+    // At least 4.5:1 on the water (WCAG 1.4.3).
+    waterLabelColor: "#245170",
+    oceanShape: "box",
+  },
+  atlasLight: {
+    backgroundColor: "#DCEFF9",
+    // At least 3:1 against the land and the water (WCAG 1.4.11): the
+    // coastline is this border, since land and water are both pale.
+    borderColor: "#6F8691",
+    frameColor: "#CFD8DC",
+    labelColor: "#3C4043",
+    labelHaloColor: "#FFFFFF",
+    pinColor: defaultPinColor,
+    pinTextColor: "#263238",
+    pinOutlineColor: "#fff",
+    landColor: "#FFFFFF",
+    nonScalingStroke: true,
+    // Dotted and darker than the country borders' grey, so they show on
+    // filled countries too and never read as country borders.
+    regionBorder: {
+      width: 1,
+      color: "#455A64",
+      opacity: 0.75,
+      dasharray: "0.1 2.5",
+      linecap: "round",
+    },
+    regionLabelColor: "#5F6368",
+    waterLabelColor: "#36648A",
+    labelFont: mapLabelFont,
+    oceanShape: "globe",
   },
 };
 
@@ -79,6 +155,9 @@ export const defaultZoomOptions = {
   zoomFactor: 2,
   showControls: true,
   showCountryLabels: true,
+  showRegionLabels: false,
+  countryLabelFormat: "long" as "auto" | "long" | "short",
+  regionLabelFormat: "auto" as "auto" | "long" | "short",
   countryLabelMinFontSize: 12,
   countryLabelMaxFontSize: 20,
   countryLabelZoomGrowthRate: 0.35,
@@ -86,6 +165,10 @@ export const defaultZoomOptions = {
   detailedGeometry: true,
   detailedGeometryMinScale: 2,
   regionDetailMinScale: 4,
+  showWater: false,
+  pinMinSize: 1,
+  pinCaptionMinScale: 1,
+  keepOverlappingPins: false,
 };
 
 export const defaultCountryStyle =

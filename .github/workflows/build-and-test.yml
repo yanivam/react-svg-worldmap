@@ -32,13 +32,25 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Check detailed country data is up to date
+      - name: Cache Natural Earth source data
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: natural-earth-water-v5.1.2
+
+      - name: Check detailed country and water data are up to date
         run: yarn workspace react-svg-worldmap check:detailed-data
 
       - name: Build package
         run: yarn build:package
 
+      - name: Check package size (without lazily loaded data)
+        run: yarn workspace react-svg-worldmap check:size
+
       - name: Run unit tests
+        # The tests against the optional regions package must run here.
+        env:
+          REQUIRE_REGIONS: "1"
         run: |
           if [ "${{ inputs.run_coverage }}" = "true" ]; then
             yarn test:coverage

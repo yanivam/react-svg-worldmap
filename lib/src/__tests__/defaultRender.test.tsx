@@ -35,11 +35,33 @@ function withoutStylingHooks(root: Element): Element {
 // while still catching geometry changes. Update this snapshot only for an
 // intentional visual change (a major release).
 describe("WorldMap — default render", () => {
-  it("matches the default render snapshot", () => {
-    const { container } = render(<WorldMap data={[...DATA]} />);
+  // Opting out of Antarctica (shown by default from 3.0.0) gives the 2.x map.
+  it("matches the 2.x default render with showAntarctica={false}", () => {
+    const { container } = render(
+      <WorldMap data={[...DATA]} showAntarctica={false} />,
+    );
     expect(
       withoutStylingHooks(withHashedPaths(container.firstElementChild!)),
     ).toMatchSnapshot();
+  });
+
+  // 3.0.0 default: the 2.x map plus Antarctica, after the countries.
+  it("matches the 3.0 default render snapshot", () => {
+    const { container } = render(<WorldMap data={[...DATA]} />);
+    const map = withoutStylingHooks(
+      withHashedPaths(container.firstElementChild!),
+    );
+    expect(map).toMatchSnapshot();
+    const antarctica = map.querySelector(".worldmap__antarctica")!;
+    antarctica.remove();
+    const optedOut = render(
+      <WorldMap data={[...DATA]} showAntarctica={false} />,
+    );
+    expect(map.outerHTML).toBe(
+      withoutStylingHooks(
+        withHashedPaths(optedOut.container.firstElementChild!),
+      ).outerHTML,
+    );
   });
 
   it("paints the ocean in the figure's background colour", () => {

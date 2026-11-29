@@ -83,7 +83,7 @@ describe("country hit target geometry", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
 
-    expect(container.querySelector('svg[role="img"]')).toHaveAttribute(
+    expect(container.querySelector("svg[aria-label]")).toHaveAttribute(
       "data-zoom-scale",
       "2",
     );

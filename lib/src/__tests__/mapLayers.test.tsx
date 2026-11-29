@@ -15,7 +15,7 @@ vi.mock("react-path-tooltip", () => ({
 const DATA = [{ country: "us" as const, value: 100 }];
 
 function getMapSvg(container: HTMLElement): SVGSVGElement {
-  return container.querySelector('svg[role="img"]')!;
+  return container.querySelector("svg[aria-label]")!;
 }
 
 function getDirectMapLayerIds(svg: SVGSVGElement): string[] {
@@ -37,8 +37,12 @@ describe("WorldMap — layers and data attributes", () => {
     );
     const svg = getMapSvg(container);
 
-    expect(getDirectMapLayerIds(svg)).toEqual([...mapRenderingLayers]);
-    for (const layer of mapRenderingLayers) {
+    // Region and water labels need regions and water data, not shown here.
+    const shown = mapRenderingLayers.filter(
+      (layer) => layer !== "region-labels" && layer !== "water-labels",
+    );
+    expect(getDirectMapLayerIds(svg)).toEqual(shown);
+    for (const layer of shown) {
       expect(
         svg
           .querySelector(`[data-map-layer="${layer}"]`)

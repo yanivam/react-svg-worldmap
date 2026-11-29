@@ -3,10 +3,11 @@ import { describe, it, expect, vi } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 
 import WorldMap, {
+  createReadyDetailResult,
   mapThemeOptions,
   preloadDetailedCountryGeometry,
 } from "../index.js";
-import type { MapTheme, ProjectionOption } from "../index.js";
+import type { DetailProvider, MapTheme, ProjectionOption } from "../index.js";
 import { mapThemes } from "../constants.js";
 
 // The tooltip needs browser layout APIs.
@@ -32,7 +33,7 @@ function country(container: HTMLElement, code: string) {
 
 describe("theme", () => {
   it("lists the themes", () => {
-    expect(mapThemeOptions).toEqual(["default", "atlas"]);
+    expect(mapThemeOptions).toEqual(["default", "atlas", "atlasLight"]);
   });
 
   it("renders the same with theme='default' as without a theme", () => {
@@ -98,9 +99,26 @@ describe("atlas theme", () => {
       land.compareDocumentPosition(country(container, "FR")) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+    // Under the countries with data; countries without data (France) are
+    // painted in the land colour themselves.
     expect(land.getAttribute("d")).toContain(
+      country(container, "US").getAttribute("d"),
+    );
+    expect(land.getAttribute("d")).not.toContain(
       country(container, "FR").getAttribute("d"),
     );
+    expect(country(container, "FR").style.fill.toLowerCase()).toBe(
+      atlas.landColor!.toLowerCase(),
+    );
+  });
+
+  it("draws the land under every country with a custom styleFunction", () => {
+    const { container } = render(
+      <WorldMap data={DATA} theme="atlas" styleFunction={customStyle} />,
+    );
+    expect(
+      container.querySelector(".worldmap__land")!.getAttribute("d"),
+    ).toContain(country(container, "FR").getAttribute("d"));
   });
 
   it("lets explicit colour props override the theme", () => {
@@ -215,4 +233,159 @@ describe("atlas theme", () => {
       expect(country(container, "FR").style.fill.toLowerCase()).toBe("#f4f2f2");
     },
   );
+});
+
+describe("region borders", () => {
+  // One region in northern Canada, which zoom 4 shows (top-left corner).
+  const provider: DetailProvider = {
+    supports: () => true,
+    loadRegions: (countryCode) =>
+      Promise.resolve(
+        createReadyDetailResult({
+          countryCode,
+          regions: [
+            {
+              id: `${countryCode}-1`,
+              countryCode,
+              name: "Region",
+              geometry: {
+                type: "Polygon",
+                coordinates: [
+                  [
+                    [-125, 70],
+                    [-125, 80],
+                    [-115, 80],
+                    [-115, 70],
+                    [-125, 70],
+                  ],
+                ],
+              },
+            },
+          ],
+        }),
+      ),
+  };
+
+  function firstRegion(theme: MapTheme) {
+    const { container } = render(
+      <WorldMap
+        data={DATA}
+        theme={theme}
+        size={640}
+        zoom={{ initialScale: 4 }}
+        detailLevel="regions"
+        detailProvider={provider}
+      />,
+    );
+    return waitFor(() => {
+      const path = container.querySelector(
+        '[data-map-sublayer="regions"] path',
+      );
+      if (!path) throw new Error("No region drawn yet");
+      return path;
+    });
+  }
+
+  it("are dashed in the default theme, as in 2.x", async () => {
+    const path = await firstRegion("default");
+    expect(path.getAttribute("stroke")).toBe("black");
+    expect(path.getAttribute("stroke-opacity")).toBe("0.2");
+    expect(path.getAttribute("stroke-width")).toBe("0.75");
+    expect(path.getAttribute("stroke-dasharray")).toBe("3 2");
+  });
+
+  it("are dashed in the atlas theme, as in 2.7", async () => {
+    const path = await firstRegion("atlas");
+    expect(path.getAttribute("stroke")).toBe("#607d86");
+    expect(path.getAttribute("stroke-width")).toBe("0.75");
+    expect(path.getAttribute("stroke-dasharray")).toBe("3 2");
+    expect(path.hasAttribute("stroke-linecap")).toBe(false);
+  });
+
+  it.each(["atlasLight"] as MapTheme[])(
+    "are dotted in the %s theme",
+    async (theme) => {
+      const path = await firstRegion(theme);
+      const { regionBorder } = mapThemes[theme];
+      expect(path.getAttribute("stroke")).toBe(
+        regionBorder.color ?? mapThemes[theme].borderColor,
+      );
+      expect(path.getAttribute("stroke-dasharray")).toBe("0.1 2.5");
+      expect(path.getAttribute("stroke-linecap")).toBe("round");
+      expect(path.getAttribute("stroke-width")).toBe("1");
+    },
+  );
+
+  it.each(["default", "atlas"] as MapTheme[])(
+    "keep the page font in the %s theme, as in 2.x",
+    (theme) => {
+      const plain = render(
+        <WorldMap
+          data={DATA}
+          size={640}
+          theme={theme}
+          zoom={{ initialScale: 2 }}
+        />,
+      );
+      const plainLabel = plain.container.querySelector(
+        ".worldmap__country-labels text",
+      )!;
+      expect(plainLabel.hasAttribute("font-family")).toBe(false);
+    },
+  );
+
+  it("use the map font in atlasLight", () => {
+    const light = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        theme="atlasLight"
+        zoom={{ initialScale: 2 }}
+      />,
+    );
+    const label = light.container.querySelector(
+      ".worldmap__country-labels text",
+    )!;
+    expect(label.getAttribute("font-family")).toContain("Roboto");
+    expect(label.getAttribute("font-weight")).toBe("500");
+  });
+});
+
+describe("atlasLight theme", () => {
+  const light = mapThemes.atlasLight;
+
+  it("draws the water only inside the globe with Equal Earth", () => {
+    const { container } = render(
+      <WorldMap data={DATA} theme="atlasLight" projection="equalEarth" />,
+    );
+    const ocean = container.querySelector("[data-map-ocean]")!;
+    expect(ocean.getAttribute("fill")).toBe("none");
+    const globe = container.querySelector(".worldmap__outline")!;
+    expect(globe.getAttribute("fill")).toBe(light.backgroundColor);
+    const figure = container.querySelector("figure")!;
+    expect(figure.style.backgroundColor).toBe("");
+    expect(
+      container.querySelector(".worldmap__land")!.getAttribute("fill"),
+    ).toBe(light.landColor);
+  });
+
+  it("fills the whole box with Mercator, which has no globe outline", () => {
+    const { container } = render(<WorldMap data={DATA} theme="atlasLight" />);
+    expect(
+      container.querySelector("[data-map-ocean]")!.getAttribute("fill"),
+    ).toBe(light.backgroundColor);
+    expect(container.querySelector(".worldmap__outline")).toBeNull();
+  });
+
+  it("leaves the atlas theme's water as it was", () => {
+    const { container } = render(
+      <WorldMap data={DATA} theme="atlas" projection="equalEarth" />,
+    );
+    expect(
+      container.querySelector("[data-map-ocean]")!.getAttribute("fill"),
+    ).toBe(atlas.backgroundColor);
+    expect(
+      container.querySelector(".worldmap__outline")!.getAttribute("fill"),
+    ).toBe("none");
+  });
 });

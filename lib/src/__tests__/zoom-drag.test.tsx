@@ -19,7 +19,7 @@ describe("WorldMap zoom drag", () => {
     const { container } = render(
       <WorldMap data={DATA} size={400} zoom={{ initialScale: 2 }} />,
     );
-    const svg = screen.getByRole("img", { name: "World map" });
+    const svg = screen.getByRole("group", { name: "World map" });
     const group = getCountriesLayer(container);
     const initial = group.getAttribute("transform");
 
@@ -33,7 +33,7 @@ describe("WorldMap zoom drag", () => {
 
   it("does not allow dragging past the map frame at minimum zoom", () => {
     const { container } = render(<WorldMap data={DATA} size={400} zoom />);
-    const svg = screen.getByRole("img", { name: "World map" });
+    const svg = screen.getByRole("group", { name: "World map" });
     const group = getCountriesLayer(container);
     const initial = group.getAttribute("transform");
 
@@ -46,7 +46,7 @@ describe("WorldMap zoom drag", () => {
 
   it("stops panning after mouse up", () => {
     const { container } = render(<WorldMap data={DATA} size={400} zoom />);
-    const svg = screen.getByRole("img", { name: "World map" });
+    const svg = screen.getByRole("group", { name: "World map" });
     const group = getCountriesLayer(container);
 
     fireEvent.mouseDown(svg, { clientX: 10, clientY: 10 });
@@ -94,7 +94,7 @@ describe("WorldMap zoom drag", () => {
     const { container } = render(
       <WorldMap data={DATA} size={400} zoom={{ initialScale: 2 }} />,
     );
-    const svg = screen.getByRole("img", { name: "World map" });
+    const svg = screen.getByRole("group", { name: "World map" });
     const group = getCountriesLayer(container);
 
     fireEvent.mouseDown(svg, { clientX: 100, clientY: 100 });
@@ -111,7 +111,7 @@ describe("WorldMap zoom drag", () => {
     const { unmount } = render(
       <WorldMap data={DATA} size={400} zoom={{ initialScale: 2 }} />,
     );
-    const svg = screen.getByRole("img", { name: "World map" });
+    const svg = screen.getByRole("group", { name: "World map" });
     fireEvent.mouseDown(svg, { clientX: 100, clientY: 100 });
     unmount();
     const removed = remove.mock.calls.map(([type]) => type);

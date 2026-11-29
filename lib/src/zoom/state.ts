@@ -10,6 +10,9 @@ export interface ResolvedZoomOptions {
   zoomFactor: number;
   showControls: boolean;
   showCountryLabels: boolean;
+  showRegionLabels: boolean;
+  countryLabelFormat: "auto" | "long" | "short";
+  regionLabelFormat: "auto" | "long" | "short";
   countryLabelMinFontSize: number;
   countryLabelMaxFontSize: number;
   countryLabelZoomGrowthRate: number;
@@ -17,6 +20,10 @@ export interface ResolvedZoomOptions {
   detailedGeometry: boolean;
   detailedGeometryMinScale: number;
   regionDetailMinScale: number;
+  showWater: boolean;
+  pinMinSize: number;
+  pinCaptionMinScale: number;
+  keepOverlappingPins: boolean;
 }
 
 export function resolveZoomOptions(

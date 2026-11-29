@@ -56,11 +56,13 @@ function countryPath(container: HTMLElement, code: string) {
     .getAttribute("d");
 }
 
-describe.each(tiers)("%s country geometry", (_, features) => {
+describe.each(tiers)("%s country geometry", (tier, features) => {
   it("has the same countries, in the same order, as the default tier", () => {
-    expect(features.map((f) => f.properties.I)).toEqual(
-      regions.map((r) => r.code),
-    );
+    // The detailed tier adds Antarctica last, for showAntarctica.
+    expect(features.map((f) => f.properties.I)).toEqual([
+      ...regions.map((r) => r.code),
+      ...(tier === "detailed" ? ["AQ"] : []),
+    ]);
   });
 
   it.each(Object.entries(crimea))(
@@ -108,6 +110,61 @@ describe("detailed country geometry on zoom", () => {
     );
     expect(countryPath(container, "UA")).toBe(defaultPath);
   });
+
+  it("keeps the light borders for countries out of view", async () => {
+    await preloadDetailedCountryGeometry();
+    const plain = render(<WorldMap data={DATA} size={640} />);
+    // Zoom 4 from the top-left corner shows North America, not Australia.
+    const { container } = render(
+      <WorldMap data={DATA} size={640} zoom={{ initialScale: 4 }} />,
+    );
+    await waitFor(() =>
+      expect(countriesLayer(container)).toHaveAttribute(
+        "data-map-geometry",
+        "detailed",
+      ),
+    );
+    expect(countryPath(container, "AU")).toBe(
+      countryPath(plain.container, "AU"),
+    );
+    expect(countryPath(container, "CA")).not.toBe(
+      countryPath(plain.container, "CA"),
+    );
+  });
+
+  it(
+    "loads countries in view at full detail from zoom 16",
+    { timeout: 20000 },
+    async () => {
+      await preloadDetailedCountryGeometry();
+      const at = (scale: number) =>
+        render(
+          <WorldMap data={DATA} size={640} zoom={{ initialScale: scale }} />,
+        ).container;
+      const four = at(4);
+      await waitFor(() =>
+        expect(countriesLayer(four)).toHaveAttribute(
+          "data-map-geometry",
+          "detailed",
+        ),
+      );
+      // Double-click four times on Canada (zoom 2, 4, 8, 16).
+      const { container: sixteen } = render(
+        <WorldMap data={DATA} size={640} zoom={{ maxScale: 16 }} />,
+      );
+      const svg = sixteen.querySelector("svg[aria-label]")!;
+      for (let i = 0; i < 4; i += 1)
+        fireEvent.doubleClick(svg, { clientX: 143, clientY: 193 });
+      expect(svg.getAttribute("data-zoom-scale")).toBe("16");
+      await waitFor(
+        () =>
+          expect(countryPath(sixteen, "CA").length).toBeGreaterThan(
+            countryPath(four, "CA")!.length * 1.5,
+          ),
+        { timeout: 15000 },
+      );
+    },
+  );
 
   it("keeps the default borders with detailedGeometry: false", async () => {
     await preloadDetailedCountryGeometry();

@@ -1,7 +1,7 @@
 import { geoMercator } from "d3-geo";
 import { describe, expect, it } from "vitest";
 
-import { projectMapPins } from "../pins/mapPins.js";
+import { projectMapPins, resolvePinSize } from "../pins/mapPins.js";
 
 describe("map pins", () => {
   it("projects valid longitude and latitude coordinates", () => {
@@ -49,5 +49,44 @@ describe("map pins", () => {
 
     expect(pins).toHaveLength(1);
     expect(pins[0]!.pin.caption).toBe("High priority");
+  });
+
+  const stacked = [
+    { caption: "Low", coordinates: [0, 0] as [number, number], priority: 1 },
+    {
+      caption: "High",
+      coordinates: [0.01, 0.01] as [number, number],
+      priority: 10,
+    },
+  ];
+
+  it("drops overlapping markers without captions", () => {
+    const pins = projectMapPins(stacked, geoMercator(), 1, {
+      captions: false,
+    });
+    expect(pins.map((pin) => pin.pin.caption)).toEqual(["High"]);
+  });
+
+  it("keeps overlapping markers with keepOverlapping", () => {
+    const withoutCaptions = projectMapPins(stacked, geoMercator(), 1, {
+      captions: false,
+      keepOverlapping: true,
+    });
+    expect(withoutCaptions).toHaveLength(2);
+    const withCaptions = projectMapPins(stacked, geoMercator(), 1, {
+      keepOverlapping: true,
+    });
+    expect(withCaptions.map((pin) => pin.showCaption)).toEqual([true, false]);
+  });
+});
+
+describe("resolvePinSize", () => {
+  it("grows from the minimum at zoom 1 to full size at maxScale", () => {
+    expect(resolvePinSize(1, 64, 0.5)).toBe(0.5);
+    expect(resolvePinSize(8, 64, 0.5)).toBeCloseTo(0.75);
+    expect(resolvePinSize(64, 64, 0.5)).toBe(1);
+    expect(resolvePinSize(128, 64, 0.5)).toBe(1);
+    expect(resolvePinSize(4, 64, 1)).toBe(1);
+    expect(resolvePinSize(4, 1, 0.5)).toBe(1);
   });
 });

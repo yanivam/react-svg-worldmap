@@ -9,7 +9,7 @@ declare module "react-svg-worldmap" {
   export type SizeOption = "sm" | "md" | "lg" | "xl" | "xxl";
   export type ProjectionOption = "mercator" | "equalEarth";
   export const projectionOptions: readonly ProjectionOption[];
-  export type MapTheme = "default" | "atlas";
+  export type MapTheme = "default" | "atlas" | "atlasLight";
   export const mapThemeOptions: readonly MapTheme[];
 
   export interface DataItem<T extends string | number = number> {
@@ -32,11 +32,23 @@ declare module "react-svg-worldmap" {
     zoomFactor?: number;
     showControls?: boolean;
     showCountryLabels?: boolean;
+    showRegionLabels?: boolean;
+    countryLabelFormat?: "auto" | "long" | "short";
+    regionLabelFormat?: "auto" | "long" | "short";
+    showWater?: boolean;
     countryLabelMinFontSize?: number;
     countryLabelMaxFontSize?: number;
     countryLabelZoomGrowthRate?: number;
     showPins?: boolean;
+    pinMinSize?: number;
+    pinCaptionMinScale?: number;
+    keepOverlappingPins?: boolean;
+    detailedGeometry?: boolean;
+    detailedGeometryMinScale?: number;
+    regionDetailMinScale?: number;
   }
+
+  export type MapPinShape = "pin" | "square" | "diamond";
 
   export interface MapPin {
     id?: string;
@@ -44,7 +56,54 @@ declare module "react-svg-worldmap" {
     caption: string;
     countryCode?: ISOCode;
     kind?: string;
+    color?: string;
+    shape?: MapPinShape;
+    tooltip?: string;
     priority?: number;
+  }
+
+  export type DetailLevel = "countries" | "regions";
+  export type DetailStatus =
+    "idle" | "loading" | "ready" | "unavailable" | "failed";
+
+  export interface RegionFeature {
+    id: string;
+    countryCode: ISOCode;
+    name: string;
+    shortName?: string;
+    geometry: GeoJSON.Polygon | GeoJSON.MultiPolygon;
+  }
+
+  export interface RegionCollection {
+    countryCode: ISOCode;
+    countryName?: string;
+    coverageStatus?: "complete" | "partial" | "experimental";
+    regions: readonly RegionFeature[];
+    sourceSummary?: string;
+    sourceUrl?: string;
+  }
+
+  export interface DetailProviderResult {
+    status: DetailStatus;
+    layer: "regions";
+    countryCode?: ISOCode;
+    collection?: RegionCollection;
+    warning?: string;
+  }
+
+  export interface DetailView {
+    scale: number;
+    /** [[west, south], [east, north]]; west > east across the antimeridian. */
+    bounds: [[number, number], [number, number]];
+  }
+
+  export interface DetailProvider {
+    supports: (countryCode: ISOCode) => boolean;
+    loadRegions: (
+      countryCode: ISOCode,
+      view?: DetailView,
+    ) => Promise<DetailProviderResult>;
+    viewKey?: (countryCode: ISOCode, view: DetailView) => string;
   }
 
   export type DisputeTier = "tier-1";
@@ -122,12 +181,19 @@ declare module "react-svg-worldmap" {
     richInteraction?: boolean;
     zoom?: boolean | ZoomOptions;
     onZoomChange?: (state: ZoomState) => void;
+    detailLevel?: DetailLevel;
+    detailProvider?: DetailProvider;
+    onDetailStatusChange?: (status: DetailProviderResult) => void;
     pins?: readonly MapPin[];
     pinColor?: string;
     pinTextColor?: string;
     pinOutlineColor?: string;
     labelColor?: string;
     labelHaloColor?: string;
+    regionLabelColor?: string;
+    waterLabelColor?: string;
+    showAntarctica?: boolean;
+    dataList?: boolean | "visible";
     showDisputedTerritories?: boolean;
     disputedTerritoryColor?: string;
     disputedTerritoryTooltipFunction?: (
@@ -158,4 +224,18 @@ declare module "react-svg-worldmap" {
     props: Props<T>,
   ): React.JSX.Element;
   export default WorldMap;
+}
+
+/** Type shim for the optional regions package (see above). */
+declare module "react-svg-worldmap-regions" {
+  import type { DetailProvider } from "react-svg-worldmap";
+
+  export interface RegionsDetailProviderOptions {
+    countries?: readonly string[];
+    exclude?: readonly string[];
+    tier?: "governing" | "all";
+  }
+  export function createRegionsDetailProvider(
+    options?: RegionsDetailProviderOptions,
+  ): DetailProvider;
 }

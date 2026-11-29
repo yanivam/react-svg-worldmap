@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`WorldMap — default render > matches the default render snapshot 1`] = `
+exports[`WorldMap — default render > matches the 2.x default render with showAntarctica={false} 1`] = `
 <div
   class="worldmap__wrapper"
   style="width: 100%; min-height: 0;"
@@ -1594,6 +1594,1617 @@ exports[`WorldMap — default render > matches the default render snapshot 1`] =
             South Sudan
           </title>
         </path>
+      </g>
+      <g />
+    </svg>
+  </figure>
+</div>
+`;
+
+exports[`WorldMap — default render > matches the 3.0 default render snapshot 1`] = `
+<div
+  class="worldmap__wrapper"
+  style="width: 100%; min-height: 0;"
+>
+  <figure
+    class="worldmap__figure-container"
+    style="background-color: white;"
+  >
+    <svg
+      aria-label="World map"
+      height="0px"
+      role="img"
+      width="0px"
+    >
+      <g
+        style="transition: all 0.2s;"
+        transform="translate(0, 0) scale(0) translate(0, 240)"
+      >
+        <path
+          d="sha1:74465af5b9d9"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Fiji
+          </title>
+        </path>
+        <path
+          d="sha1:21bca6093606"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Tanzania
+          </title>
+        </path>
+        <path
+          d="sha1:f25f6b159a36"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Western Sahara
+          </title>
+        </path>
+        <path
+          d="sha1:407957fb5e54"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Canada
+          </title>
+        </path>
+        <path
+          d="sha1:9665065f14ba"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0.8; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            United States 100
+          </title>
+        </path>
+        <path
+          d="sha1:e2b0562b677d"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Kazakhstan
+          </title>
+        </path>
+        <path
+          d="sha1:52970eab2f8f"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Uzbekistan
+          </title>
+        </path>
+        <path
+          d="sha1:d8b8f78ff682"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Papua New Guinea
+          </title>
+        </path>
+        <path
+          d="sha1:0460ca10e041"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Indonesia
+          </title>
+        </path>
+        <path
+          d="sha1:face872208a9"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Argentina
+          </title>
+        </path>
+        <path
+          d="sha1:e70d9914e9b4"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Chile
+          </title>
+        </path>
+        <path
+          d="sha1:6197781eb68e"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Democratic Republic of the Congo
+          </title>
+        </path>
+        <path
+          d="sha1:1ca1348e02d7"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Somalia
+          </title>
+        </path>
+        <path
+          d="sha1:fee018d21764"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Kenya
+          </title>
+        </path>
+        <path
+          d="sha1:f7d6ba34ee6c"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Sudan
+          </title>
+        </path>
+        <path
+          d="sha1:4919d9e38326"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Chad
+          </title>
+        </path>
+        <path
+          d="sha1:d8713c3072b0"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Haiti
+          </title>
+        </path>
+        <path
+          d="sha1:050a7bf13e39"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Dominican Republic
+          </title>
+        </path>
+        <path
+          d="sha1:bb6f85293ff6"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Russia
+          </title>
+        </path>
+        <path
+          d="sha1:77a6c36f4cd7"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Bahamas
+          </title>
+        </path>
+        <path
+          d="sha1:4af8f0a47337"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Falkland Islands
+          </title>
+        </path>
+        <path
+          d="sha1:fbd812af359b"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Norway
+          </title>
+        </path>
+        <path
+          d="sha1:592dbfbbef66"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Greenland
+          </title>
+        </path>
+        <path
+          d="sha1:772eb6d5a036"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Timor-Leste
+          </title>
+        </path>
+        <path
+          d="sha1:949e123a9b69"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            South Africa
+          </title>
+        </path>
+        <path
+          d="sha1:1c1ac7c8eb18"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Lesotho
+          </title>
+        </path>
+        <path
+          d="sha1:277b7a8b8cf7"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Mexico
+          </title>
+        </path>
+        <path
+          d="sha1:c6b645731d66"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Uruguay
+          </title>
+        </path>
+        <path
+          d="sha1:2c6960a7844d"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Brazil
+          </title>
+        </path>
+        <path
+          d="sha1:cb96279c07f9"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Bolivia
+          </title>
+        </path>
+        <path
+          d="sha1:5c9787fc8d7b"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Peru
+          </title>
+        </path>
+        <path
+          d="sha1:3ea80650471f"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Colombia
+          </title>
+        </path>
+        <path
+          d="sha1:a9df481f87c8"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Panama
+          </title>
+        </path>
+        <path
+          d="sha1:8cbe72500c80"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Costa Rica
+          </title>
+        </path>
+        <path
+          d="sha1:bf596a6b628e"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Nicaragua
+          </title>
+        </path>
+        <path
+          d="sha1:4a1fe927d92b"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Honduras
+          </title>
+        </path>
+        <path
+          d="sha1:e0af6f60146c"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            El Salvador
+          </title>
+        </path>
+        <path
+          d="sha1:20c105b9ff52"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Guatemala
+          </title>
+        </path>
+        <path
+          d="sha1:d2c3bfd24d79"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Belize
+          </title>
+        </path>
+        <path
+          d="sha1:a75292a52536"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Venezuela
+          </title>
+        </path>
+        <path
+          d="sha1:af66a619a44d"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Guyana
+          </title>
+        </path>
+        <path
+          d="sha1:555cbd28a27b"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Suriname
+          </title>
+        </path>
+        <path
+          d="sha1:4f4191b6321d"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            France
+          </title>
+        </path>
+        <path
+          d="sha1:5eee73d66812"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Ecuador
+          </title>
+        </path>
+        <path
+          d="sha1:59807b11ac45"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Puerto Rico
+          </title>
+        </path>
+        <path
+          d="sha1:eb76bc12797c"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Jamaica
+          </title>
+        </path>
+        <path
+          d="sha1:21c1eb31265d"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Cuba
+          </title>
+        </path>
+        <path
+          d="sha1:eadf2db310f9"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Zimbabwe
+          </title>
+        </path>
+        <path
+          d="sha1:fca828809894"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Botswana
+          </title>
+        </path>
+        <path
+          d="sha1:a8156fb88a75"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Namibia
+          </title>
+        </path>
+        <path
+          d="sha1:a772bb313d7f"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Senegal
+          </title>
+        </path>
+        <path
+          d="sha1:7372c7caae9a"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Mali
+          </title>
+        </path>
+        <path
+          d="sha1:2febb70e214e"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Mauritania
+          </title>
+        </path>
+        <path
+          d="sha1:febda35b9657"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Benin
+          </title>
+        </path>
+        <path
+          d="sha1:f384292c2f77"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Niger
+          </title>
+        </path>
+        <path
+          d="sha1:dc2b17f849d4"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Nigeria
+          </title>
+        </path>
+        <path
+          d="sha1:3658d9e3929a"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Cameroon
+          </title>
+        </path>
+        <path
+          d="sha1:c0ab1a0a1b41"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Togo
+          </title>
+        </path>
+        <path
+          d="sha1:d4be92cf361a"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Ghana
+          </title>
+        </path>
+        <path
+          d="sha1:fd87ce38e635"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Côted'Ivoire
+          </title>
+        </path>
+        <path
+          d="sha1:1d11441fb9bd"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Guinea
+          </title>
+        </path>
+        <path
+          d="sha1:f0ad1f72cc02"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Guinea-Bissau
+          </title>
+        </path>
+        <path
+          d="sha1:6141ac34b417"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Liberia
+          </title>
+        </path>
+        <path
+          d="sha1:2b1934d6ff08"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Sierra Leone
+          </title>
+        </path>
+        <path
+          d="sha1:260e2af29fe0"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Burkina Faso
+          </title>
+        </path>
+        <path
+          d="sha1:3bb8baa13d8a"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Central African Republic
+          </title>
+        </path>
+        <path
+          d="sha1:6f5254de344a"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Republic of the Congo
+          </title>
+        </path>
+        <path
+          d="sha1:5bdbe27e21af"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Gabon
+          </title>
+        </path>
+        <path
+          d="sha1:6f3da9da0f2e"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Equatorial Guinea
+          </title>
+        </path>
+        <path
+          d="sha1:6fcc13cd8d53"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Zambia
+          </title>
+        </path>
+        <path
+          d="sha1:628ef685d07a"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Malawi
+          </title>
+        </path>
+        <path
+          d="sha1:876e7f0fe63f"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Mozambique
+          </title>
+        </path>
+        <path
+          d="sha1:910c3f3f5322"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Eswatini
+          </title>
+        </path>
+        <path
+          d="sha1:a4827cc203f0"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Angola
+          </title>
+        </path>
+        <path
+          d="sha1:e72550dd99de"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Burundi
+          </title>
+        </path>
+        <path
+          d="sha1:497862378e6a"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Israel
+          </title>
+        </path>
+        <path
+          d="sha1:21b55a6e8c90"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Lebanon
+          </title>
+        </path>
+        <path
+          d="sha1:de0b40428fee"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Madagascar
+          </title>
+        </path>
+        <path
+          d="sha1:1d1bc77c9f15"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Palestine
+          </title>
+        </path>
+        <path
+          d="sha1:6d7fde64b87f"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            The Gambia
+          </title>
+        </path>
+        <path
+          d="sha1:926f85bdc8e6"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Tunisia
+          </title>
+        </path>
+        <path
+          d="sha1:163dbc55f805"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Algeria
+          </title>
+        </path>
+        <path
+          d="sha1:c1d9a1a5886c"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Jordan
+          </title>
+        </path>
+        <path
+          d="sha1:2f6db4c6de9e"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            United Arab Emirates
+          </title>
+        </path>
+        <path
+          d="sha1:82488ef4bd7d"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Qatar
+          </title>
+        </path>
+        <path
+          d="sha1:bf03bce8a52f"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Kuwait
+          </title>
+        </path>
+        <path
+          d="sha1:9ee5231c8fcc"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Iraq
+          </title>
+        </path>
+        <path
+          d="sha1:a0f358d41d28"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Oman
+          </title>
+        </path>
+        <path
+          d="sha1:a025806e67e6"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Vanuatu
+          </title>
+        </path>
+        <path
+          d="sha1:a82f60f36a44"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Cambodia
+          </title>
+        </path>
+        <path
+          d="sha1:41f7c839c670"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Thailand
+          </title>
+        </path>
+        <path
+          d="sha1:67f9727a902f"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Lao PDR
+          </title>
+        </path>
+        <path
+          d="sha1:fbb680d4259c"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Myanmar
+          </title>
+        </path>
+        <path
+          d="sha1:522090ddb72b"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Vietnam
+          </title>
+        </path>
+        <path
+          d="sha1:695769ab5077"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Dem. Rep. Korea
+          </title>
+        </path>
+        <path
+          d="sha1:56c0d8de87ce"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Republic of Korea
+          </title>
+        </path>
+        <path
+          d="sha1:30010f2bb3b3"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Mongolia
+          </title>
+        </path>
+        <path
+          d="sha1:4eb6c1ac56d1"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            India
+          </title>
+        </path>
+        <path
+          d="sha1:324fe883bbba"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Bangladesh
+          </title>
+        </path>
+        <path
+          d="sha1:c782ad42d407"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Bhutan
+          </title>
+        </path>
+        <path
+          d="sha1:1677ec76b546"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Nepal
+          </title>
+        </path>
+        <path
+          d="sha1:6e64a484567a"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Pakistan
+          </title>
+        </path>
+        <path
+          d="sha1:1e9fadf13958"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Afghanistan
+          </title>
+        </path>
+        <path
+          d="sha1:2e876dce19c4"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Tajikistan
+          </title>
+        </path>
+        <path
+          d="sha1:c40823a3bbd3"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Kyrgyzstan
+          </title>
+        </path>
+        <path
+          d="sha1:595e91e0376f"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Turkmenistan
+          </title>
+        </path>
+        <path
+          d="sha1:6e0bb16f0b12"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Iran
+          </title>
+        </path>
+        <path
+          d="sha1:89c8d77abe56"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Syria
+          </title>
+        </path>
+        <path
+          d="sha1:c5d33ddeb193"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Armenia
+          </title>
+        </path>
+        <path
+          d="sha1:adb66e0437e3"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Sweden
+          </title>
+        </path>
+        <path
+          d="sha1:3ac4123b4c9b"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Belarus
+          </title>
+        </path>
+        <path
+          d="sha1:7dfef3ea0842"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0.2; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Ukraine 50
+          </title>
+        </path>
+        <path
+          d="sha1:b2c8ff378fa8"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Poland
+          </title>
+        </path>
+        <path
+          d="sha1:345b5d979057"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Austria
+          </title>
+        </path>
+        <path
+          d="sha1:fd447da2c5d8"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Hungary
+          </title>
+        </path>
+        <path
+          d="sha1:9febb24acf15"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Moldova
+          </title>
+        </path>
+        <path
+          d="sha1:1bc19da61ecd"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Romania
+          </title>
+        </path>
+        <path
+          d="sha1:f94216297cf4"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Lithuania
+          </title>
+        </path>
+        <path
+          d="sha1:a888918618b6"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Latvia
+          </title>
+        </path>
+        <path
+          d="sha1:4928f0cbe94d"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Estonia
+          </title>
+        </path>
+        <path
+          d="sha1:6e575bc25830"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Germany
+          </title>
+        </path>
+        <path
+          d="sha1:db315c16e6c6"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Bulgaria
+          </title>
+        </path>
+        <path
+          d="sha1:ee0af7e9bc47"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Greece
+          </title>
+        </path>
+        <path
+          d="sha1:306de7fcd550"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Turkey
+          </title>
+        </path>
+        <path
+          d="sha1:a49e1db0de18"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Albania
+          </title>
+        </path>
+        <path
+          d="sha1:a5658c5666f9"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Croatia
+          </title>
+        </path>
+        <path
+          d="sha1:dddaa24b6a60"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Switzerland
+          </title>
+        </path>
+        <path
+          d="sha1:b8c8fa08706b"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Luxembourg
+          </title>
+        </path>
+        <path
+          d="sha1:e6f0d795d29d"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Belgium
+          </title>
+        </path>
+        <path
+          d="sha1:f94e22c245c7"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Netherlands
+          </title>
+        </path>
+        <path
+          d="sha1:093a22580444"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Portugal
+          </title>
+        </path>
+        <path
+          d="sha1:cb8378aadc8b"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Spain
+          </title>
+        </path>
+        <path
+          d="sha1:fbc1e0c5e0fe"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Ireland
+          </title>
+        </path>
+        <path
+          d="sha1:749edef3b317"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            New Caledonia
+          </title>
+        </path>
+        <path
+          d="sha1:45df2d8e663a"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Solomon Islands
+          </title>
+        </path>
+        <path
+          d="sha1:252abdc6129c"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            New Zealand
+          </title>
+        </path>
+        <path
+          d="sha1:c19dcc2acc49"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Australia
+          </title>
+        </path>
+        <path
+          d="sha1:d3e05124f5d2"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Sri Lanka
+          </title>
+        </path>
+        <path
+          d="sha1:4c0c8d9e248b"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            China
+          </title>
+        </path>
+        <path
+          d="sha1:ef39bf92e13c"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Taiwan
+          </title>
+        </path>
+        <path
+          d="sha1:13a4eab86dc7"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Italy
+          </title>
+        </path>
+        <path
+          d="sha1:69f5894b9df8"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Denmark
+          </title>
+        </path>
+        <path
+          d="sha1:f2255bf569ee"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            United Kingdom
+          </title>
+        </path>
+        <path
+          d="sha1:44bc895de06e"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Iceland
+          </title>
+        </path>
+        <path
+          d="sha1:146499b8ff3e"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Azerbaijan
+          </title>
+        </path>
+        <path
+          d="sha1:b695a52fd33c"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Georgia
+          </title>
+        </path>
+        <path
+          d="sha1:3d6eeac221d0"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Philippines
+          </title>
+        </path>
+        <path
+          d="sha1:d28ae9baa95e"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Malaysia
+          </title>
+        </path>
+        <path
+          d="sha1:a34fbf1e2492"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Brunei Darussalam
+          </title>
+        </path>
+        <path
+          d="sha1:84cf1440ef6c"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Slovenia
+          </title>
+        </path>
+        <path
+          d="sha1:957e943c5759"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Finland
+          </title>
+        </path>
+        <path
+          d="sha1:d6d88aa19387"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Slovakia
+          </title>
+        </path>
+        <path
+          d="sha1:b9862d06d8c7"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Czech Republic
+          </title>
+        </path>
+        <path
+          d="sha1:2639a05588cf"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Eritrea
+          </title>
+        </path>
+        <path
+          d="sha1:692d63525df6"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Japan
+          </title>
+        </path>
+        <path
+          d="sha1:77eae67ce459"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Paraguay
+          </title>
+        </path>
+        <path
+          d="sha1:90aaf1a9e916"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Yemen
+          </title>
+        </path>
+        <path
+          d="sha1:4cde727e5d75"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Saudi Arabia
+          </title>
+        </path>
+        <path
+          d="sha1:4fedcbc1dd21"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Northern Cyprus
+          </title>
+        </path>
+        <path
+          d="sha1:a2b19bddcaf4"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Cyprus
+          </title>
+        </path>
+        <path
+          d="sha1:3a7be896721c"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Morocco
+          </title>
+        </path>
+        <path
+          d="sha1:d334fa99f3b1"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Egypt
+          </title>
+        </path>
+        <path
+          d="sha1:0201cb9f635d"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Libya
+          </title>
+        </path>
+        <path
+          d="sha1:7be892d7cb36"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Ethiopia
+          </title>
+        </path>
+        <path
+          d="sha1:311c5a579bde"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Djibouti
+          </title>
+        </path>
+        <path
+          d="sha1:3950bc3ea5ed"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Somaliland
+          </title>
+        </path>
+        <path
+          d="sha1:20bf53c2e62e"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Uganda
+          </title>
+        </path>
+        <path
+          d="sha1:6135d5058886"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Rwanda
+          </title>
+        </path>
+        <path
+          d="sha1:bb2124bb0cb9"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Bosnia and Herzegovina
+          </title>
+        </path>
+        <path
+          d="sha1:4481c691b02d"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Macedonia
+          </title>
+        </path>
+        <path
+          d="sha1:4e6d7ab2130f"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Serbia
+          </title>
+        </path>
+        <path
+          d="sha1:4a80f27864cf"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Montenegro
+          </title>
+        </path>
+        <path
+          d="sha1:33c0a66a876c"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Kosovo
+          </title>
+        </path>
+        <path
+          d="sha1:b9123958d45b"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            Trinidad and Tobago
+          </title>
+        </path>
+        <path
+          d="sha1:f061c6cbb676"
+          stroke-opacity="0.2"
+          style="fill: #dddddd; fill-opacity: 0; stroke: black; stroke-width: 1; stroke-opacity: 0.2; cursor: pointer;"
+        >
+          <title>
+            South Sudan
+          </title>
+        </path>
+        <path
+          aria-hidden="true"
+          class="worldmap__antarctica"
+          d="sha1:e34160ff60fa"
+          fill="none"
+          pointer-events="none"
+          stroke="black"
+          stroke-opacity="0.2"
+          stroke-width="1"
+        />
       </g>
       <g />
     </svg>

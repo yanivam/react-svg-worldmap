@@ -21,7 +21,7 @@ const PINS: MapPin[] = [
 ];
 
 function getSvg(container: HTMLElement): SVGSVGElement {
-  return container.querySelector<SVGSVGElement>('svg[role="img"]')!;
+  return container.querySelector<SVGSVGElement>("svg[aria-label]")!;
 }
 
 function layerTransform(container: HTMLElement, layer: string) {
@@ -443,6 +443,124 @@ describe("pins", () => {
     expect(caption.getAttribute("stroke")).toBe("black");
   });
 
+  it("use a pin's own color over pinColor", () => {
+    const { container } = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        pins={[
+          { ...PINS[0]!, color: "#FF9900" },
+          { caption: "Tokyo", coordinates: [139.69, 35.68] },
+        ]}
+        pinColor="gold"
+      />,
+    );
+    const fills = [...container.querySelectorAll("[data-map-pin] path")].map(
+      (path) => path.getAttribute("fill"),
+    );
+    expect(fills).toEqual(expect.arrayContaining(["#FF9900", "gold"]));
+  });
+
+  it("start small and without captions with pinMinSize and pinCaptionMinScale", () => {
+    const options = { maxScale: 16, pinMinSize: 0.5, pinCaptionMinScale: 4 };
+    const marker = (scale: number) => {
+      const { container } = render(
+        <WorldMap
+          data={DATA}
+          size={640}
+          zoom={{ ...options, initialScale: scale }}
+          pins={PINS}
+        />,
+      );
+      const pin = container.querySelector("[data-map-pin]")!;
+      return {
+        width: Number(pin.querySelector("path")!.getAttribute("stroke-width")),
+        caption: pin.querySelector("text"),
+      };
+    };
+    const mapScale = (scale: number) => (640 / 960) * scale;
+    const world = marker(1);
+    expect(world.caption).toBeNull();
+    expect(world.width * mapScale(1)).toBeCloseTo(1.5 * 0.5);
+    const close = marker(4);
+    expect(close.caption).not.toBeNull();
+    expect(close.width * mapScale(4)).toBeCloseTo(1.5 * 0.75);
+    const max = marker(16);
+    expect(max.width * mapScale(16)).toBeCloseTo(1.5);
+  });
+
+  it("take the pointer only when they have a tooltip", () => {
+    const { container } = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        pins={[
+          { ...PINS[0]!, tooltip: "AWS · Europe (Paris) · eu-west-3" },
+          { caption: "Tokyo", coordinates: [139.69, 35.68] },
+        ]}
+      />,
+    );
+    // The pin with a tooltip gets a 24 px target that takes the pointer and
+    // focus, named by its tooltip; the other ignores the pointer.
+    const pins = [...container.querySelectorAll("[data-map-pin]")];
+    const target = pins[0]!.querySelector("circle")!;
+    expect(target).toHaveAttribute("pointer-events", "all");
+    expect(target).toHaveAttribute("tabindex", "0");
+    expect(target).toHaveAttribute(
+      "aria-label",
+      "AWS · Europe (Paris) · eu-west-3",
+    );
+    expect(Number(target.getAttribute("r"))).toBeGreaterThanOrEqual(
+      12 / 1.0001 / (640 / 960),
+    );
+    expect(pins[1]!.querySelector("circle")).toBeNull();
+  });
+
+  it("drops overlapping markers while captions are hidden, unless keepOverlappingPins", () => {
+    const pins = [
+      { caption: "a", coordinates: [2.35, 48.86] as [number, number] },
+      { caption: "b", coordinates: [2.36, 48.86] as [number, number] },
+    ];
+    const count = (scale: number, keepOverlappingPins = false) =>
+      render(
+        <WorldMap
+          data={DATA}
+          size={640}
+          zoom={{
+            initialScale: scale,
+            pinCaptionMinScale: 4,
+            keepOverlappingPins,
+          }}
+          pins={pins}
+        />,
+      ).container.querySelectorAll("[data-map-pin]").length;
+    expect(count(1)).toBe(1);
+    expect(count(4)).toBe(1);
+    expect(count(1, true)).toBe(2);
+  });
+
+  it("keep every pin and hide clashing captions with keepOverlappingPins", () => {
+    const pins = [
+      { caption: "first", coordinates: [2.35, 48.86] as [number, number] },
+      { caption: "second", coordinates: [2.4, 48.86] as [number, number] },
+    ];
+    const pinsShown = (keep: boolean) => {
+      const { container } = render(
+        <WorldMap
+          data={DATA}
+          size={640}
+          zoom={{ keepOverlappingPins: keep }}
+          pins={pins}
+        />,
+      );
+      return [...container.querySelectorAll("[data-map-pin]")].map(
+        (pin) => pin.querySelector("text")?.textContent ?? null,
+      );
+    };
+    expect(pinsShown(false)).toEqual(["first"]);
+    expect(pinsShown(true)).toEqual(["first", null]);
+  });
+
   it("keep their on-screen size as the map zooms", () => {
     const { container } = render(
       <WorldMap data={DATA} size={640} zoom pins={PINS} />,
@@ -567,14 +685,14 @@ describe("zoom layout", () => {
       unmount();
       expect(listeners.size).toBe(0);
 
-      // Without zoom the old transition is kept.
+      // Without zoom, the transition stops for reduced motion too.
       query.matches = true;
       const legacy = render(
         <WorldMap data={DATA} size={400} richInteraction />,
       );
       expect(
         legacy.container.querySelector('[data-map-layer="countries"]'),
-      ).toHaveStyle({ transition: "all 0.2s" });
+      ).toHaveStyle({ transition: "none" });
     } finally {
       vi.unstubAllGlobals();
     }
@@ -588,5 +706,93 @@ describe("zoom layout", () => {
     const remove = vi.spyOn(svg, "removeEventListener");
     act(() => unmount());
     expect(remove).toHaveBeenCalledWith("wheel", expect.any(Function));
+  });
+});
+
+const noop = () => undefined;
+
+describe("accessibility", () => {
+  it("lists the countries with data only with dataList", () => {
+    expect(
+      render(<WorldMap data={DATA} />).container.querySelector(
+        ".worldmap__data-list",
+      ),
+    ).toBeNull();
+    const list = render(
+      <WorldMap data={DATA} dataList title="Population" />,
+    ).container.querySelector(".worldmap__data-list")!;
+    expect(list).toHaveAttribute("aria-label", "Population");
+    expect(list.querySelectorAll("li").length).toBe(DATA.length);
+    expect(list).toHaveStyle({ position: "absolute" });
+    const visible = render(
+      <WorldMap data={DATA} dataList="visible" />,
+    ).container.querySelector(".worldmap__data-list")!;
+    expect(visible.getAttribute("style")).toBeNull();
+  });
+
+  it("is an image without controls, and a group with them", () => {
+    expect(
+      render(<WorldMap data={DATA} />).container.querySelector("svg"),
+    ).toHaveAttribute("role", "img");
+    expect(
+      render(
+        <WorldMap data={DATA} onClickFunction={noop} />,
+      ).container.querySelector("svg"),
+    ).toHaveAttribute("role", "group");
+  });
+
+  it("takes countries out of view out of the Tab order", () => {
+    const { container } = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        zoom={{ initialScale: 4 }}
+        onClickFunction={noop}
+      />,
+    );
+    const tabbable = (code: string) =>
+      container
+        .querySelector(`path[data-country-code="${code}"]`)!
+        .getAttribute("tabindex");
+    // Zoom 4 shows the top-left corner: Canada, not Australia.
+    expect(tabbable("CA")).toBe("0");
+    expect(tabbable("AU")).toBe("-1");
+  });
+
+  it("hides a focused country's tooltip on the first Escape only", () => {
+    const { container } = render(
+      <WorldMap data={DATA} onClickFunction={noop} />,
+    );
+    const country = container.querySelector<SVGPathElement>(
+      'path[data-country-code="US"]',
+    )!;
+    const leave = vi.fn();
+    country.addEventListener("mouseleave", leave);
+    fireEvent.focus(country);
+    const first = fireEvent.keyDown(country, { key: "Escape" });
+    expect(leave).toHaveBeenCalledTimes(1);
+    expect(first).toBe(true);
+    fireEvent.keyDown(country, { key: "Escape" });
+    expect(leave).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws the pin shapes", () => {
+    const { container } = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        pins={[
+          { caption: "a", coordinates: [0, 0], shape: "square" },
+          { caption: "b", coordinates: [60, 0], shape: "diamond" },
+          { caption: "c", coordinates: [120, 0] },
+        ]}
+      />,
+    );
+    const paths = [...container.querySelectorAll("[data-map-pin] path")].map(
+      (path) => path.getAttribute("d")!,
+    );
+    expect(paths[0]).toContain("H");
+    expect(paths[1]).not.toMatch(/[AH]/);
+    expect(paths[2]).toContain("A");
   });
 });

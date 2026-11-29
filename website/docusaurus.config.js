@@ -30,6 +30,7 @@ module.exports = {
           type: "dropdown",
           label: "Examples",
           items: [
+            { to: "/examples/regions", label: "States and provinces" },
             { to: "/examples/equal-earth", label: "Equal Earth" },
             { to: "/examples/atlas-theme", label: "Atlas theme" },
             { to: "/examples/sizing", label: "Sizing" },
@@ -60,6 +61,22 @@ module.exports = {
       darkTheme: darkCodeTheme,
     },
   },
+  plugins: [
+    // The map and the regions package can be local builds, replaced in
+    // place without a new version number. Webpack's cache trusts the version
+    // of a package in node_modules, so it would keep serving the old build;
+    // check these two packages' files instead.
+    () => ({
+      name: "local-map-packages",
+      configureWebpack: () => ({
+        snapshot: {
+          managedPaths: [
+            /^(?<managed>.+?[\\/]node_modules[\\/])(?!react-svg-worldmap)/,
+          ],
+        },
+      }),
+    }),
+  ],
   presets: [
     [
       "@docusaurus/preset-classic",

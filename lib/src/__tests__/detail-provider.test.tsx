@@ -18,6 +18,7 @@ import WorldMap, {
 import type {
   DetailProvider,
   DetailProviderResult,
+  DetailView,
   RegionCollection,
 } from "../index.js";
 
@@ -27,7 +28,8 @@ vi.mock("react-path-tooltip", () => ({
 
 const DATA = [{ country: "us" as const, value: 1 }];
 
-// Two boxes in western Canada, in [longitude, latitude] (clockwise).
+// Two boxes in northern Canada, in view at zoom 4 (top-left corner), in
+// [longitude, latitude] (clockwise).
 const box = (west: number, south: number, east: number, north: number) => ({
   type: "Polygon" as const,
   coordinates: [
@@ -49,13 +51,13 @@ const canada: RegionCollection = {
       id: "ca-a",
       countryCode: "CA",
       name: "Region A",
-      geometry: box(-125, 50, -115, 60),
+      geometry: box(-125, 70, -115, 80),
     },
     {
       id: "ca-b",
       countryCode: "CA",
       name: "Region B",
-      geometry: box(-115, 50, -105, 60),
+      geometry: box(-115, 70, -105, 80),
     },
   ],
 };
@@ -127,6 +129,100 @@ describe('detailLevel="regions"', () => {
     expect(first).toHaveAttribute("data-country-code", "CA");
     expect(first).toHaveAttribute("stroke-dasharray", "3 2");
     expect(first!.getAttribute("d")).toMatch(/^M/);
+  });
+
+  it("labels regions only with zoom.showRegionLabels", async () => {
+    // Wide regions, so their names fit.
+    const { provider } = makeProvider(() =>
+      Promise.resolve(
+        createReadyDetailResult({
+          ...canada,
+          regions: [
+            { ...canada.regions[0]!, geometry: box(-140, 70, -115, 80) },
+            { ...canada.regions[1]!, geometry: box(-115, 70, -90, 80) },
+          ],
+        }),
+      ),
+    );
+    const labels = (container: HTMLElement) =>
+      [...container.querySelectorAll(".worldmap__region-labels text")].map(
+        (text) => text.textContent,
+      );
+    const off = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        zoom={{ initialScale: 4 }}
+        detailLevel="regions"
+        detailProvider={provider}
+      />,
+    );
+    await waitFor(() => expect(regionPaths(off.container)).toHaveLength(2));
+    expect(off.container.querySelector(".worldmap__region-labels")).toBeNull();
+
+    const on = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        zoom={{ initialScale: 4, showRegionLabels: true }}
+        detailLevel="regions"
+        detailProvider={provider}
+        regionLabelColor="#123456"
+      />,
+    );
+    await waitFor(() => expect(labels(on.container).length).toBeGreaterThan(0));
+    expect(labels(on.container)).toEqual(expect.arrayContaining(["Region A"]));
+    const text = on.container.querySelector(".worldmap__region-labels text")!;
+    expect(text.getAttribute("fill")).toBe("#123456");
+    expect(text.getAttribute("letter-spacing")).toBe("0.04em");
+    expect(text.getAttribute("data-country-code")).toBe("CA");
+  });
+
+  it("asks a provider with viewKey again when the key for the view changes", async () => {
+    const views: DetailView[] = [];
+    let release: (() => void) | undefined = undefined;
+    const provider: DetailProvider = {
+      supports: (code) => code.toUpperCase() === "CA",
+      viewKey: (_code, view) => (view.scale >= 8 ? "fine" : "coarse"),
+      loadRegions: vi.fn(async (_code, view?: DetailView) => {
+        views.push(view!);
+        if (view!.scale >= 8) {
+          await new Promise<void>((resolve) => {
+            release = resolve;
+          });
+        }
+        return createReadyDetailResult(canada);
+      }),
+    };
+    const { container } = render(
+      <WorldMap
+        data={DATA}
+        size={640}
+        zoom={{ initialScale: 4 }}
+        detailLevel="regions"
+        detailProvider={provider}
+      />,
+    );
+    await waitFor(() => expect(regionPaths(container)).toHaveLength(2));
+    expect(views).toHaveLength(1);
+    const [[west, south], [east, north]] = views[0]!.bounds;
+    expect(views[0]!.scale).toBe(4);
+    expect(west).toBeLessThan(-150);
+    expect(east).toBeGreaterThan(west);
+    expect(north).toBeGreaterThan(south);
+
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    await waitFor(() => expect(views).toHaveLength(2));
+    expect(views[1]!.scale).toBe(8);
+    // The coarse regions stay while the fine ones load.
+    expect(regionPaths(container)).toHaveLength(2);
+    act(() => release?.());
+    await waitFor(() => expect(regionPaths(container)).toHaveLength(2));
+
+    // The same key does not ask again.
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    await act(() => Promise.resolve());
+    expect(views).toHaveLength(2);
   });
 
   it("does not loop when the parent stores each status", async () => {

@@ -37,7 +37,7 @@ describe("WorldMap zoom controls", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reset zoom" })).toHaveAttribute(
       "title",
-      "Reset zoom",
+      "Reset zoom (Escape); arrow keys pan",
     );
   });
 
@@ -109,7 +109,7 @@ describe("WorldMap zoom controls", () => {
 
   it("keeps the latest requested scale during repeated zoom clicks", () => {
     const { container } = render(<WorldMap data={DATA} size={400} zoom />);
-    const svg = container.querySelector('svg[role="img"]')!;
+    const svg = container.querySelector("svg[aria-label]")!;
 
     fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
     fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));

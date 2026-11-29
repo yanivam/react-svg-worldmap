@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useState, useRef } from "react";
 import type GeoJSON from "geojson";
-import { geoPath } from "d3-geo";
+import { geoContains, geoPath } from "d3-geo";
 import { feature as topoFeature } from "topojson-client";
 import topoData from "./countries.topo.js";
 import type {
@@ -12,6 +12,8 @@ import type {
   ISOCode,
   ProjectionOption,
   DetailProviderResult,
+  DetailView,
+  MapPin,
   RegionCollection,
 } from "./types.js";
 import { mapRenderingLayerOrder } from "./types.js";
@@ -32,24 +34,46 @@ import Frame from "./components/Frame.js";
 import Region from "./components/Region.js";
 import TextLabel from "./components/TextLabel.js";
 import PinMarker from "./components/PinMarker.js";
+import { setTooltipShown } from "./components/tooltipTrigger.js";
 import ZoomControls from "./components/ZoomControls.js";
 import ZoomStatus from "./components/ZoomStatus.js";
 import { useZoom } from "./zoom/useZoom.js";
-import { projectMapPins } from "./pins/mapPins.js";
+import { projectMapPins, resolvePinSize } from "./pins/mapPins.js";
 import {
   createCountryLabelCandidateFromAnchor,
+  createRegionLabelCandidate,
+  createWaterLabelCandidate,
   measureCountryLabelAnchor,
   placeCountryLabels,
+  placeRegionLabels,
+  placeWaterLabels,
+  WATER_LABEL_LETTER_SPACING,
+  REGION_LABEL_LETTER_SPACING,
   resolveCountryLabelMapFontSize,
+  resolveRegionLabelMapFontSize,
+  resolveWaterLabelMapFontSize,
 } from "./labels/placement.js";
 import type { CountryLabelAnchor } from "./labels/placement.js";
+import { getLargestGeometryPart, measureFeature } from "./zoom/geometry.js";
+import type { GeometryMeasurement } from "./zoom/geometry.js";
 import { disputedTerritories, getDisputeByCountryCode } from "./disputes.js";
 import { disputedTerritoryFeatures } from "./disputedTerritoryAreas.js";
 import {
   getDetailedCountryPaths,
+  compactPath,
+  getCountryPathInView,
+  getFineCountryPath,
+  loadFineCountry,
   useDetailedCountryFeatures,
+  useFineCountries,
 } from "./geometry/detailedCountries.js";
 import { useRegionDetail } from "./detail/useRegionDetail.js";
+import { useWater } from "./geometry/water.js";
+import { boundsOfPoints } from "./geometry/viewBounds.js";
+import { antarcticaGeometry } from "./antarctica.js";
+import { createLandMask, landAt } from "./geometry/landMask.js";
+import type { LandMask } from "./geometry/landMask.js";
+import type { WaterData } from "./geometry/water.js";
 import { isReadyDetailResult } from "./detail/providerState.js";
 import {
   createProjection,
@@ -79,11 +103,13 @@ export type {
   ZoomOptions,
   ZoomState,
   MapPin,
+  MapPinShape,
   CountryLabelCandidate,
   DetailLevel,
   DetailStatus,
   DetailProvider,
   DetailProviderResult,
+  DetailView,
   RegionCoverageStatus,
   RegionFeature,
   RegionCollection,
@@ -101,6 +127,7 @@ export { disputedTerritoryAreas } from "./disputedTerritoryAreas.js";
 export type { DisputedTerritoryArea } from "./disputedTerritoryAreas.js";
 export { projectionOptions } from "./projections.js";
 export { mapThemeOptions } from "./constants.js";
+export { countryShortNames } from "./countryShortNames.js";
 export {
   createIdleDetailResult,
   createUnavailableDetailResult,
@@ -119,9 +146,23 @@ const geoCollection = topoFeature(
   topoData.objects.countries,
 ) as unknown as GeoJSON.FeatureCollection;
 /* eslint-enable @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access */
-const geoFeatures = geoCollection.features as Array<
-  GeoJSON.Feature & { properties: { N: string; I: string } }
->;
+type CountryGeoFeature = GeoJSON.Feature & {
+  properties: { N: string; I: string };
+};
+const geoFeatures = geoCollection.features as CountryGeoFeature[];
+
+/** Runs `task` when the browser is idle; returns a cancel function. */
+function whenIdle(task: () => void): () => void {
+  if (typeof window.requestIdleCallback === "function") {
+    const handle = window.requestIdleCallback(task, { timeout: 2000 });
+    return () => window.cancelIdleCallback(handle);
+  }
+  const handle = window.setTimeout(task, 200);
+  return () => window.clearTimeout(handle);
+}
+
+// Zoom level from which countries in view load at full detail.
+const FINE_MIN_SCALE = 16;
 
 // One projection and path generator per projection option, built on first
 // use. The projections never change between renders.
@@ -178,6 +219,7 @@ interface ProjectedRegion {
   countryCode: string;
   name: string;
   d: string;
+  bounds: [[number, number], [number, number]];
 }
 
 // Projected region paths, per collection and projection.
@@ -198,7 +240,7 @@ function getRegionPaths(
   if (!paths) {
     const { pathGenerator } = getProjection(option);
     paths = collection.regions.flatMap((region) => {
-      const d = pathGenerator(region.geometry);
+      const d = compactPath(pathGenerator(region.geometry));
       return d
         ? [
             {
@@ -206,6 +248,7 @@ function getRegionPaths(
               countryCode: region.countryCode.toUpperCase(),
               name: region.name,
               d,
+              bounds: pathGenerator.bounds(region.geometry),
             },
           ]
         : [];
@@ -213,6 +256,172 @@ function getRegionPaths(
     byProjection.set(option, paths);
   }
   return paths;
+}
+
+// Where each region's label would go (its largest part), per collection and
+// projection, measured only when region labels are shown.
+const regionAnchorCache = new WeakMap<
+  RegionCollection,
+  Map<ProjectionOption, GeometryMeasurement[]>
+>();
+function getRegionAnchors(
+  collection: RegionCollection,
+  option: ProjectionOption,
+): GeometryMeasurement[] {
+  let byProjection = regionAnchorCache.get(collection);
+  if (!byProjection) {
+    byProjection = new Map();
+    regionAnchorCache.set(collection, byProjection);
+  }
+  let anchors = byProjection.get(option);
+  if (!anchors) {
+    const { pathGenerator } = getProjection(option);
+    anchors = collection.regions.map((region) =>
+      measureFeature(
+        pathGenerator,
+        getLargestGeometryPart(pathGenerator, {
+          type: "Feature",
+          properties: {},
+          geometry: region.geometry,
+        }),
+      ),
+    );
+    byProjection.set(option, anchors);
+  }
+  return anchors;
+}
+
+interface ViewRect {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+function isInRect([x, y]: readonly [number, number], rect: ViewRect): boolean {
+  return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+}
+
+// The previous label area while it still holds the view (the rect without
+// its 15% margin on each side) at the same zoom; else the new one.
+function stickyRect(
+  previous: ViewRect | undefined,
+  next: ViewRect | undefined,
+): ViewRect | undefined {
+  if (!previous || !next) return next;
+  const width = next.right - next.left;
+  const height = next.bottom - next.top;
+  if (
+    Math.abs(width - (previous.right - previous.left)) > width * 1e-6 ||
+    Math.abs(height - (previous.bottom - previous.top)) > height * 1e-6
+  )
+    return next;
+  const marginX = (width / 1.3) * 0.15;
+  const marginY = (height / 1.3) * 0.15;
+  const inside =
+    next.left + marginX >= previous.left &&
+    next.right - marginX <= previous.right &&
+    next.top + marginY >= previous.top &&
+    next.bottom - marginY <= previous.bottom;
+  return inside ? previous : next;
+}
+
+// Hidden from view, not from assistive technology.
+const visuallyHidden: React.CSSProperties = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  whiteSpace: "nowrap",
+};
+
+// Antarctica's path per projection and tier (the detailed one, when loaded,
+// is the last detailed feature).
+const antarcticaPaths = new Map<string, string>();
+function getAntarcticaPath(
+  option: ProjectionOption,
+  detailed: readonly GeoJSON.Feature[] | undefined,
+): string {
+  const detailedAntarctica = detailed?.find(
+    (feature) => (feature.properties as { I?: string } | null)?.I === "AQ",
+  );
+  const key = `${option}:${detailedAntarctica ? "detailed" : "default"}`;
+  let path = antarcticaPaths.get(key);
+  if (path == null) {
+    const { pathGenerator } = getProjection(option);
+    path = pathGenerator(detailedAntarctica ?? antarcticaGeometry) ?? "";
+    antarcticaPaths.set(key, path);
+  }
+  return path;
+}
+
+// The land mask for placing water labels, per projection and with or
+// without Antarctica; built once, on first use.
+const landMasks = new Map<string, LandMask | undefined>();
+function getLandMask(option: ProjectionOption, antarctica: boolean) {
+  const key = `${option}:${String(antarctica)}`;
+  if (!landMasks.has(key)) {
+    const { pathGenerator } = getProjection(option);
+    const paths = geoFeatures.map((feature) => pathGenerator(feature) ?? "");
+    if (antarctica) paths.push(pathGenerator(antarcticaGeometry) ?? "");
+    const bounds = pathGenerator.bounds({ type: "Sphere" });
+    landMasks.set(key, createLandMask(paths, bounds));
+  }
+  return landMasks.get(key);
+}
+
+// Antarctica's projected bounds, per projection, to tell when it is in view.
+const antarcticaBounds = new Map<
+  ProjectionOption,
+  [[number, number], [number, number]]
+>();
+function getAntarcticaBounds(option: ProjectionOption) {
+  let bounds = antarcticaBounds.get(option);
+  if (!bounds) {
+    bounds = getProjection(option).pathGenerator.bounds(antarcticaGeometry);
+    antarcticaBounds.set(option, bounds);
+  }
+  return bounds;
+}
+
+// Projected lake paths and label anchors, per data set and projection.
+interface ProjectedLake {
+  name: string;
+  d: string;
+  measurement: GeometryMeasurement;
+}
+const lakeCache = new WeakMap<
+  WaterData,
+  Map<ProjectionOption, ProjectedLake[]>
+>();
+function getLakes(water: WaterData, option: ProjectionOption): ProjectedLake[] {
+  let byProjection = lakeCache.get(water);
+  if (!byProjection) {
+    byProjection = new Map();
+    lakeCache.set(water, byProjection);
+  }
+  let lakes = byProjection.get(option);
+  if (!lakes) {
+    const { pathGenerator } = getProjection(option);
+    lakes = water.lakes.flatMap((lake) => {
+      const d = compactPath(pathGenerator(lake));
+      return d
+        ? [
+            {
+              name: lake.properties.n,
+              d,
+              measurement: measureFeature(
+                pathGenerator,
+                getLargestGeometryPart(pathGenerator, lake),
+              ),
+            },
+          ]
+        : [];
+    });
+    byProjection.set(option, lakes);
+  }
+  return lakes;
 }
 
 function toValue({ value }: DataItem<string | number>): number {
@@ -272,8 +481,12 @@ export default function WorldMap<T extends number | string>(
     pinColor = themeValues.pinColor,
     pinTextColor = themeValues.pinTextColor,
     pinOutlineColor = themeValues.pinOutlineColor,
+    regionLabelColor = themeValues.regionLabelColor,
+    showAntarctica = true,
+    dataList = false,
+    waterLabelColor = themeValues.waterLabelColor,
   } = props;
-  const { landColor } = themeValues;
+  const { landColor, regionBorder, labelFont } = themeValues;
   const [figureEl, setFigureEl] = useState<HTMLElement | null>(null);
   const containerRef = useRef<SVGSVGElement>(null);
   const containerWidth = useContainerWidth(figureEl);
@@ -295,6 +508,8 @@ export default function WorldMap<T extends number | string>(
     ? projectionProp
     : defaultProjection;
   const layout = projectionLayouts[projection];
+  // Water only inside the globe, for projections that draw its outline.
+  const oceanInGlobe = themeValues.oceanShape === "globe" && layout.outline;
   const height = width * layout.heightRatio;
   const {
     options: zoomOptions,
@@ -371,6 +586,138 @@ export default function WorldMap<T extends number | string>(
     [detailedFeatures, pathGenerator, projection],
   );
 
+  // What is in view, when zoomed in: the visible part of the map (with a
+  // margin, so panning doesn't show gaps) and the countries it overlaps.
+  // Countries out of view keep their light default borders; those in view
+  // get the detailed ones, and from FINE_MIN_SCALE the full-detail ones.
+  const zoomedIn = zoomEnabled && zoomState.scale > 1 && mapScale > 0;
+  const [viewTranslateX, viewTranslateY] = zoomState.translate;
+  const viewRect = React.useMemo(() => {
+    if (!zoomedIn) return undefined;
+    const marginX = (width / mapScale) * 0.15;
+    const marginY = (height / mapScale) * 0.15;
+    return {
+      left: -viewTranslateX / mapScale - contentX - marginX,
+      right: (width - viewTranslateX) / mapScale - contentX + marginX,
+      top: -viewTranslateY / mapScale - contentY - marginY,
+      bottom: (height - viewTranslateY) / mapScale - contentY + marginY,
+    };
+  }, [
+    contentX,
+    contentY,
+    height,
+    mapScale,
+    viewTranslateX,
+    viewTranslateY,
+    width,
+    zoomedIn,
+  ]);
+  const inViewCodes = React.useMemo((): ReadonlySet<string> | undefined => {
+    if (!viewRect) return undefined;
+    const bounds = getCountryBounds(projection);
+    return new Set(
+      geoFeatures
+        .filter((_, i) => {
+          const [[x0, y0], [x1, y1]] = bounds[i]!;
+          return (
+            x1 >= viewRect.left &&
+            x0 <= viewRect.right &&
+            y1 >= viewRect.top &&
+            y0 <= viewRect.bottom
+          );
+        })
+        .map((geoFeature) => geoFeature.properties.I),
+    );
+  }, [projection, viewRect]);
+  const fineActive =
+    detailedFeatures != null && zoomState.scale >= FINE_MIN_SCALE;
+  const fineCountries = useFineCountries(
+    fineActive,
+    fineActive && inViewCodes
+      ? [
+          ...inViewCodes,
+          ...(showAntarctica &&
+          viewRect &&
+          getAntarcticaBounds(projection)[0][1] <= viewRect.bottom
+            ? ["AQ"]
+            : []),
+        ]
+      : [],
+  );
+  // One zoom step before full detail, fetch it for the countries in the
+  // middle of the view while the browser is idle, so the next step does not
+  // wait for the network.
+  const prefetchFine =
+    detailedFeatures != null &&
+    !fineActive &&
+    zoomState.scale * (zoomOptions.zoomFactor || 2) >= FINE_MIN_SCALE;
+  const centerCodes = React.useMemo(() => {
+    if (!prefetchFine || !viewRect) return "";
+    const midX = (viewRect.left + viewRect.right) / 2;
+    const midY = (viewRect.top + viewRect.bottom) / 2;
+    const halfW = (viewRect.right - viewRect.left) / 4;
+    const halfH = (viewRect.bottom - viewRect.top) / 4;
+    const bounds = getCountryBounds(projection);
+    return geoFeatures
+      .filter((_, i) => {
+        const [[x0, y0], [x1, y1]] = bounds[i]!;
+        return (
+          x1 >= midX - halfW &&
+          x0 <= midX + halfW &&
+          y1 >= midY - halfH &&
+          y0 <= midY + halfH
+        );
+      })
+      .map((feature) => feature.properties.I)
+      .join(",");
+  }, [prefetchFine, projection, viewRect]);
+  React.useEffect(() => {
+    if (!centerCodes) return undefined;
+    return whenIdle(() => {
+      for (const code of centerCodes.split(",")) void loadFineCountry(code);
+    });
+  }, [centerCodes]);
+
+  // Detailed or full-detail countries in view draw only their parts in
+  // view (with the 15% margin of viewRect); parts outside it are not drawn.
+  const detailedByCode = React.useMemo(
+    () =>
+      new Map(
+        (detailedFeatures ?? []).map((feature) => [
+          feature.properties.I,
+          feature,
+        ]),
+      ),
+    [detailedFeatures],
+  );
+  const countryPathOf = (geoFeature: CountryGeoFeature, i: number): string => {
+    const code = geoFeature.properties.I;
+    if (inViewCodes && !inViewCodes.has(code))
+      return pathGenerator(geoFeature)!;
+    const detailed =
+      (fineActive ? fineCountries.get(code) : undefined) ??
+      detailedByCode.get(code);
+    if (!detailed) return detailedPaths?.[i] ?? pathGenerator(geoFeature)!;
+    return (
+      getCountryPathInView(projection, pathGenerator, detailed, viewRect) ??
+      pathGenerator(geoFeature)!
+    );
+  };
+
+  // Antarctica: detailed only when in view.
+  const antarcticaInView =
+    !viewRect || getAntarcticaBounds(projection)[0][1] <= viewRect.bottom;
+  const fineAntarctica =
+    fineActive && antarcticaInView ? fineCountries.get("AQ") : undefined;
+  const antarcticaPath = showAntarctica
+    ? fineAntarctica
+      ? getFineCountryPath(projection, pathGenerator, fineAntarctica)
+      : getAntarcticaPath(
+          projection,
+          antarcticaInView ? detailedFeatures : undefined,
+        )
+    : undefined;
+
   // Region detail: the regions of the countries in view, once zoomed in.
   const regionsActive =
     detailLevel === "regions" &&
@@ -403,25 +750,80 @@ export default function WorldMap<T extends number | string>(
     translateY,
     width,
   ]);
+  // The visible area in degrees, for providers that load by view, with the
+  // same 15% margin as the view culling, so regions just past the edge are
+  // ready before they are panned into view.
+  const detailView = React.useMemo((): DetailView | undefined => {
+    if (!regionsActive || detailProvider.viewKey == null) return undefined;
+    const spanX = (width / mapScale) * 1.3;
+    const spanY = (height / mapScale) * 1.3;
+    const left = -translateX / mapScale - contentX - (width / mapScale) * 0.15;
+    const top = -translateY / mapScale - contentY - (height / mapScale) * 0.15;
+    const points: Array<[number, number]> = [];
+    for (let i = 0; i <= 6; i += 1) {
+      for (let j = 0; j <= 6; j += 1) {
+        const x = left + (spanX * i) / 6;
+        const y = top + (spanY * j) / 6;
+        const point = geoProjection.invert!([x, y]);
+        // Points off the globe (Equal Earth's corners) don't round-trip.
+        const back = point && geoProjection(point);
+        if (
+          point &&
+          back &&
+          Math.abs(back[0] - x) < 1e-3 &&
+          Math.abs(back[1] - y) < 1e-3
+        )
+          points.push(point);
+      }
+    }
+    const bounds = boundsOfPoints(points);
+    return bounds && { scale: zoomState.scale, bounds };
+  }, [
+    contentX,
+    contentY,
+    detailProvider,
+    geoProjection,
+    height,
+    mapScale,
+    regionsActive,
+    translateX,
+    translateY,
+    width,
+    zoomState.scale,
+  ]);
   const regionResults = useRegionDetail({
     active: regionsActive,
     provider: detailProvider,
     countryCodes: visibleCountryCodes,
+    view: detailView,
     onStatusChange: onDetailStatusChange,
   });
+  // Only the regions in view are drawn.
   const regionPaths = visibleCountryCodes.flatMap((countryCode) => {
     const result: DetailProviderResult | undefined = regionResults[countryCode];
     return result && isReadyDetailResult(result)
-      ? getRegionPaths(result.collection, projection)
+      ? getRegionPaths(result.collection, projection).filter(
+          ({ bounds: [[x0, y0], [x1, y1]] }) =>
+            !viewRect ||
+            (x1 >= viewRect.left &&
+              x0 <= viewRect.right &&
+              y1 >= viewRect.top &&
+              y0 <= viewRect.bottom),
+        )
       : [];
   });
 
   const countryPathData: string[] = [];
+  const dataListItems: string[] = [];
   const regionElements = geoFeatures.map((geoFeature, i) => {
     const triggerRef = triggerRefs.current[i]!;
-    const d = detailedPaths?.[i] ?? pathGenerator(geoFeature)!;
-    countryPathData.push(d);
+    const d = countryPathOf(geoFeature, i);
     const { N: countryName, I: isoCode } = geoFeature.properties;
+    // With the theme's own country style, countries without data are
+    // painted in the land colour already; the land beneath them is only
+    // needed under countries with data.
+    if (styleFunctionProp != null || countryValueMap[isoCode] !== undefined)
+      countryPathData.push(d);
     const context: CountryContext<T> = {
       countryCode: isoCode as ISOCode,
       countryValue: countryValueMap[isoCode],
@@ -445,6 +847,8 @@ export default function WorldMap<T extends number | string>(
         ? undefined
         : tooltipTextFunction(context);
     const svgTitle = tooltipContent ?? countryName;
+    if (dataList !== false && tooltipContent != null)
+      dataListItems.push(tooltipContent);
     const handleRegionClick =
       onClickFunction == null
         ? undefined
@@ -467,6 +871,8 @@ export default function WorldMap<T extends number | string>(
         vectorEffect={vectorEffect}
         svgTitle={svgTitle}
         isInteractive={isInteractive}
+        // Zoomed in, countries out of view leave the Tab order (WCAG 2.4.11).
+        focusable={!inViewCodes || inViewCodes.has(isoCode)}
         {...(regionClassName != null ? { regionClassName } : {})}
       />
     );
@@ -559,24 +965,275 @@ export default function WorldMap<T extends number | string>(
       showCountryLabels
         ? placeCountryLabels(
             getLabelAnchors(projection).map((anchor) =>
-              createCountryLabelCandidateFromAnchor(anchor, labelFontSize),
+              createCountryLabelCandidateFromAnchor(
+                anchor,
+                labelFontSize,
+                zoomOptions.countryLabelFormat,
+              ),
             ),
           )
         : [],
-    [labelFontSize, projection, showCountryLabels],
+    [
+      labelFontSize,
+      projection,
+      showCountryLabels,
+      zoomOptions.countryLabelFormat,
+    ],
   );
+
+  // Water: the largest lakes drawn as water, and ocean, sea and lake labels
+  // that overlap no country label.
+  const showWater = zoomEnabled && zoomOptions.showWater;
+  const water = useWater(showWater);
+  const lakesInView = React.useMemo(() => {
+    const lakes = water ? getLakes(water, projection) : [];
+    return viewRect
+      ? lakes.filter(
+          ({
+            measurement: {
+              bounds: [[x0, y0], [x1, y1]],
+            },
+          }) =>
+            x1 >= viewRect.left &&
+            x0 <= viewRect.right &&
+            y1 >= viewRect.top &&
+            y0 <= viewRect.bottom,
+        )
+      : lakes;
+  }, [projection, viewRect, water]);
+  // Whether a label box lies over water only: points across it, on each
+  // line, must be on no country (nor Antarctica when drawn).
+  const countryBoundsList = water ? getCountryBounds(projection) : [];
+  const landMask = water
+    ? getLandMask(projection, antarcticaPath != null)
+    : undefined;
+  const isOnLand = (x: number, y: number): boolean => {
+    if (landMask) {
+      const kind = landAt(landMask, x, y);
+      if (kind !== "coast") return kind === "land";
+    }
+    const lonLat = geoProjection.invert!([x, y]);
+    if (lonLat == null) return false;
+    if (antarcticaPath != null && geoContains(antarcticaGeometry, lonLat))
+      return true;
+    return geoFeatures.some((country, i) => {
+      const [[x0, y0], [x1, y1]] = countryBoundsList[i]!;
+      return (
+        x >= x0 && x <= x1 && y >= y0 && y <= y1 && geoContains(country, lonLat)
+      );
+    });
+  };
+  const isInWater = (
+    box: { x: number; y: number; width: number; height: number },
+    lineCount: number,
+  ): boolean => {
+    const left = box.x - box.width / 2;
+    const top = box.y - box.height / 2;
+    const xs = [0, 0.25, 0.5, 0.75, 1].map((f) => left + box.width * f);
+    const ys = Array.from(
+      { length: lineCount * 2 + 1 },
+      (_, i) => top + (box.height * i) / (lineCount * 2),
+    );
+    return xs.every((x) => ys.every((y) => !isOnLand(x, y)));
+  };
+  // The area labels are placed for: the view with its margin, kept while
+  // the view (without the margin) stays inside it. Labels are still placed
+  // again on each pan step, because the lakes in view and the countries in
+  // view change with it; keeping them during a pan is left for a later
+  // release.
+  const labelRectRef = useRef(viewRect);
+  const labelViewRect = stickyRect(labelRectRef.current, viewRect);
+  labelRectRef.current = labelViewRect;
+  // Memoized, so hover and tooltip re-renders reuse the placement; checking
+  // labels against the land is the costly part.
+  const waterLabels = React.useMemo(
+    () =>
+      water && mapScale > 0
+        ? placeWaterLabels(
+            [
+              ...water.labels
+                .filter((label) => label.minScale <= zoomState.scale)
+                .map((label, i) => {
+                  const point = geoProjection(label.coordinates);
+                  // Only the names around the view are placed.
+                  const inView =
+                    point && (!labelViewRect || isInRect(point, labelViewRect));
+                  return inView
+                    ? createWaterLabelCandidate(
+                        { key: `w${i}`, kind: label.kind, name: label.name },
+                        point,
+                        resolveWaterLabelMapFontSize(
+                          label.kind,
+                          zoomState.scale,
+                          mapScale,
+                          zoomOptions,
+                        ),
+                        undefined,
+                        isInWater,
+                      )
+                    : undefined;
+                }),
+              ...lakesInView.map((lake, i) =>
+                createWaterLabelCandidate(
+                  { key: `l${i}`, kind: "lake", name: lake.name },
+                  lake.measurement.centroid,
+                  resolveWaterLabelMapFontSize(
+                    "lake",
+                    zoomState.scale,
+                    mapScale,
+                    zoomOptions,
+                  ),
+                  lake.measurement,
+                ),
+              ),
+            ],
+            countryLabels,
+          )
+        : [],
+    // GeoProjection and isInWater follow from projection, mapScale,
+    // antarcticaPath and the land mask; the font sizes from the zoom and
+    // the three country-label options.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      antarcticaPath,
+      countryLabels,
+      lakesInView,
+      mapScale,
+      projection,
+      labelViewRect,
+      water,
+      zoomState.scale,
+      zoomOptions.countryLabelMinFontSize,
+      zoomOptions.countryLabelMaxFontSize,
+      zoomOptions.countryLabelZoomGrowthRate,
+    ],
+  );
+
+  // Region labels: smaller, in small capitals, kept only where they fit
+  // inside their region without overlapping a country label.
+  const showRegionLabels =
+    zoomOptions.showRegionLabels && regionPaths.length > 0;
+  const regionLabelFontSize = resolveRegionLabelMapFontSize(
+    zoomState.scale,
+    mapScale,
+    zoomOptions,
+  );
+  // Memoized like the water labels, and only for regions whose anchor is in
+  // the label area.
+  const regionLabelFormat = zoomOptions.regionLabelFormat;
+  const regionLabels = React.useMemo(() => {
+    if (!showRegionLabels) return [];
+    const readyCollections = visibleCountryCodes.flatMap((countryCode) => {
+      const result: DetailProviderResult | undefined =
+        regionResults[countryCode];
+      return result && isReadyDetailResult(result) ? [result.collection] : [];
+    });
+    return placeRegionLabels(
+      readyCollections.flatMap((collection) => {
+        const anchors = getRegionAnchors(collection, projection);
+        return collection.regions.flatMap((region, i) => {
+          const anchor = anchors[i]!;
+          if (labelViewRect && !isInRect(anchor.centroid, labelViewRect))
+            return [];
+          return [
+            createRegionLabelCandidate(
+              {
+                id: region.id,
+                countryCode: region.countryCode.toUpperCase(),
+                name: region.name,
+                ...(region.shortName != null
+                  ? { shortName: region.shortName }
+                  : {}),
+              },
+              anchor,
+              regionLabelFontSize,
+              regionLabelFormat,
+            ),
+          ];
+        });
+      }),
+      [...countryLabels, ...waterLabels],
+    );
+  }, [
+    countryLabels,
+    labelViewRect,
+    projection,
+    regionLabelFontSize,
+    regionLabelFormat,
+    regionResults,
+    showRegionLabels,
+    visibleCountryCodes,
+    waterLabels,
+  ]);
 
   // Pins render with or without zoom; overlapping ones are dropped. They are
   // sized in screen pixels, so wait until the map has a width.
   const showPins =
     zoomOptions.showPins && pins != null && pins.length > 0 && mapScale > 0;
+  // With zoom, pins can start small and without captions (pinMinSize,
+  // pinCaptionMinScale) and grow as you zoom in.
+  const pinSize = zoomEnabled
+    ? resolvePinSize(
+        zoomState.scale,
+        zoomOptions.maxScale,
+        zoomOptions.pinMinSize,
+      )
+    : 1;
+  const pinCaptions =
+    !zoomEnabled || zoomState.scale >= zoomOptions.pinCaptionMinScale;
+  // Tooltip refs for pins with a `tooltip`, kept per pin key.
+  const pinTooltipRefs = useRef(
+    new Map<string, { current: SVGCircleElement | null }>(),
+  );
+  const pinTooltipRef = (key: string) => {
+    let ref = pinTooltipRefs.current.get(key);
+    if (!ref) {
+      ref = { current: null };
+      pinTooltipRefs.current.set(key, ref);
+    }
+    return ref;
+  };
+  // A pin's key does not depend on which other pins are shown, so its
+  // marker (and tooltip) survive pins appearing and disappearing.
+  const pinKey = (pin: MapPin, index: number) =>
+    pin.id ??
+    `${pin.caption}-${pin.coordinates.join(",")}-${pins?.indexOf(pin) ?? index}`;
   const mapPins = React.useMemo(
-    () => (showPins ? projectMapPins(pins, geoProjection, mapScale) : []),
-    [geoProjection, mapScale, pins, showPins],
+    () =>
+      showPins
+        ? projectMapPins(pins, geoProjection, mapScale, {
+            size: pinSize,
+            captions: pinCaptions,
+            keepOverlapping: zoomEnabled && zoomOptions.keepOverlappingPins,
+          })
+        : [],
+    [
+      geoProjection,
+      mapScale,
+      pinCaptions,
+      pinSize,
+      pins,
+      showPins,
+      zoomEnabled,
+      zoomOptions.keepOverlappingPins,
+    ],
   );
 
   // Build paths
   const countryPaths = regionElements.map((entry) => entry.path);
+
+  // Escape closes a tooltip opened by the pointer (WCAG 1.4.13); focused
+  // countries and pins close their own.
+  React.useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      for (const element of containerRef.current?.querySelectorAll(":hover") ??
+        [])
+        setTooltipShown(element, false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   // Build tooltips
   const regionTooltips = regionElements.map(
@@ -588,7 +1245,17 @@ export default function WorldMap<T extends number | string>(
       ref={containerRef}
       // A direct aria-label avoids SSR hydration mismatches from generated
       // ids while still giving the SVG an accessible name (WCAG 1.1.1).
-      role="img"
+      // An image when nothing in it is interactive (as in 2.x); a group
+      // when it holds controls, so they are not hidden inside an image
+      // (WCAG 4.1.2).
+      role={
+        zoomEnabled ||
+        onClickFunction ||
+        hrefFunction ||
+        mapPins.some(({ pin }) => pin.tooltip != null)
+          ? "group"
+          : "img"
+      }
       aria-label={title ?? "World map"}
       // Focus, keyboard and pointer handlers for richInteraction or zoom.
       // Spread before the size so the markup matches earlier releases.
@@ -606,7 +1273,7 @@ export default function WorldMap<T extends number | string>(
           y={0}
           width="100%"
           height="100%"
-          fill={backgroundColor}
+          fill={oceanInGlobe ? "none" : backgroundColor}
           aria-hidden="true"
         />
       </g>
@@ -626,16 +1293,16 @@ export default function WorldMap<T extends number | string>(
           <path
             className="worldmap__outline"
             d={pathGenerator({ type: "Sphere" })!}
-            fill="none"
+            fill={oceanInGlobe ? backgroundColor : "none"}
             stroke={borderColor}
             strokeOpacity={strokeOpacity}
             vectorEffect={vectorEffect}
             aria-hidden="true"
           />
         )}
-        {/* Themes with a land colour paint all land once beneath the
+        {/* Themes with a land colour paint the land once beneath the
             countries, so countries with data (drawn semi-transparent) show
-            over land rather than water. */}
+            over land rather than water. Antarctica paints itself. */}
         {landColor != null && (
           <path
             className="worldmap__land"
@@ -648,6 +1315,35 @@ export default function WorldMap<T extends number | string>(
           />
         )}
         {countryPaths}
+        {/* After the countries, so their paths come first in the DOM as in
+            2.x. */}
+        {antarcticaPath != null && (
+          <path
+            className="worldmap__antarctica"
+            data-map-sublayer="antarctica"
+            d={antarcticaPath}
+            fill={landColor ?? "none"}
+            stroke={borderColor}
+            strokeOpacity={strokeOpacity}
+            strokeWidth={1}
+            vectorEffect={vectorEffect}
+            pointerEvents="none"
+            aria-hidden="true"
+          />
+        )}
+        {/* The largest lakes, as water, above the countries (whose borders
+            include them as land). */}
+        {lakesInView.length > 0 && (
+          <path
+            className="worldmap__lakes"
+            data-map-sublayer="lakes"
+            d={lakesInView.map((lake) => lake.d).join("")}
+            fill={backgroundColor}
+            stroke="none"
+            pointerEvents="none"
+            aria-hidden="true"
+          />
+        )}
         {/* Region borders, above the countries and in the same layer, so
             the layer order numbers of earlier releases stay the same. */}
         {regionPaths.length > 0 && (
@@ -664,10 +1360,11 @@ export default function WorldMap<T extends number | string>(
                 data-region-name={region.name}
                 data-country-code={region.countryCode}
                 fill="none"
-                stroke={borderColor}
-                strokeOpacity={strokeOpacity}
-                strokeWidth={0.75}
-                strokeDasharray="3 2"
+                stroke={regionBorder.color ?? borderColor}
+                strokeOpacity={regionBorder.opacity ?? strokeOpacity}
+                strokeWidth={regionBorder.width}
+                strokeDasharray={regionBorder.dasharray}
+                strokeLinecap={regionBorder.linecap}
                 vectorEffect="non-scaling-stroke"
               />
             ))}
@@ -691,6 +1388,86 @@ export default function WorldMap<T extends number | string>(
           <TextLabel {...labelProps} key={labelProps.label} />
         ))}
       </g>
+      {showRegionLabels && (
+        <g
+          className="worldmap__region-labels"
+          data-map-layer="region-labels"
+          data-map-layer-order={mapRenderingLayerOrder["region-labels"]}
+          transform={mapTransform}
+          style={layerStyle}
+          pointerEvents="none"
+          aria-hidden="true">
+          {regionLabels.map((label) => (
+            <TextLabel
+              key={label.regionId}
+              label={label.label}
+              x={label.x}
+              y={label.y}
+              data-region-id={label.regionId}
+              data-country-code={label.countryCode}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontSize={regionLabelFontSize}
+              letterSpacing={`${REGION_LABEL_LETTER_SPACING}em`}
+              {...(labelFont != null
+                ? {
+                    fontFamily: labelFont.family,
+                    fontWeight: labelFont.regionWeight,
+                  }
+                : {})}
+              fill={regionLabelColor}
+              {...(labelHaloColor != null
+                ? {
+                    paintOrder: "stroke",
+                    stroke: labelHaloColor,
+                    strokeWidth: 2 / mapScale,
+                    strokeOpacity: 0.8,
+                    strokeLinejoin: "round" as const,
+                  }
+                : {})}
+            />
+          ))}
+        </g>
+      )}
+      {waterLabels.length > 0 && (
+        <g
+          className="worldmap__water-labels"
+          data-map-layer="water-labels"
+          data-map-layer-order={mapRenderingLayerOrder["water-labels"]}
+          transform={mapTransform}
+          style={layerStyle}
+          pointerEvents="none"
+          aria-hidden="true">
+          {waterLabels.map((label) => (
+            <text
+              key={label.key}
+              x={label.x}
+              y={label.y}
+              aria-label={label.label}
+              data-water-kind={label.kind}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontSize={label.fontSize}
+              fontStyle="italic"
+              letterSpacing={`${WATER_LABEL_LETTER_SPACING[label.kind]}em`}
+              {...(labelFont != null
+                ? { fontFamily: labelFont.family, fontWeight: 400 }
+                : {})}
+              fill={waterLabelColor}>
+              {label.lines.length === 1
+                ? label.label
+                : label.lines.map((line, i) => (
+                    <tspan
+                      key={line}
+                      x={label.x}
+                      dy={`${i === 0 ? -0.6 : 1.2}em`}>
+                      {line}
+                    </tspan>
+                  ))}
+            </text>
+          ))}
+        </g>
+      )}
       {showCountryLabels && (
         <g
           className="worldmap__country-labels"
@@ -710,6 +1487,12 @@ export default function WorldMap<T extends number | string>(
               textAnchor="middle"
               dominantBaseline="middle"
               fontSize={labelFontSize}
+              {...(labelFont != null
+                ? {
+                    fontFamily: labelFont.family,
+                    fontWeight: labelFont.countryWeight,
+                  }
+                : {})}
               fill={labelColor}
               {...(labelHaloColor != null
                 ? {
@@ -730,14 +1513,25 @@ export default function WorldMap<T extends number | string>(
           data-map-layer-order={mapRenderingLayerOrder.pins}
           transform={mapTransform}
           style={layerStyle}>
-          {mapPins.map(({ pin, x, y }, index) => (
+          {mapPins.map(({ pin, x, y, showCaption }, index) => (
             <PinMarker
-              key={pin.id ?? `${pin.caption}-${index}`}
+              key={pinKey(pin, index)}
               caption={pin.caption}
               mapScale={mapScale}
               x={x}
               y={y}
-              color={pinColor}
+              color={pin.color ?? pinColor}
+              size={pinSize}
+              showCaption={pinCaptions && showCaption}
+              {...(pin.shape != null ? { shape: pin.shape } : {})}
+              {...(pin.tooltip != null
+                ? {
+                    markerRef: pinTooltipRef(pinKey(pin, index)),
+                    label: pin.tooltip,
+                    // Out of view, out of the Tab order (WCAG 2.4.11).
+                    focusable: !viewRect || isInRect([x, y], viewRect),
+                  }
+                : {})}
               textColor={pinTextColor}
               outlineColor={pinOutlineColor}
               {...(pin.countryCode != null
@@ -749,6 +1543,20 @@ export default function WorldMap<T extends number | string>(
         </g>
       )}
       {regionTooltips}
+      {mapPins.map(({ pin }, index) =>
+        pin.tooltip != null ? (
+          <React.Fragment key={`tooltip-pin-${pinKey(pin, index)}`}>
+            {drawTooltip(
+              pin.tooltip,
+              tooltipBgColor,
+              tooltipTextColor,
+              rtl,
+              pinTooltipRef(pinKey(pin, index)),
+              containerRef,
+            )}
+          </React.Fragment>
+        ) : null,
+      )}
       {territoryElements.map((entry) => entry.tooltip)}
     </svg>
   );
@@ -764,9 +1572,12 @@ export default function WorldMap<T extends number | string>(
       <figure
         ref={setFigureEl}
         className="worldmap__figure-container"
-        style={{ backgroundColor }}>
+        style={oceanInGlobe ? {} : { backgroundColor }}>
         {title && (
-          <figcaption className="worldmap__figure-caption">{title}</figcaption>
+          // The map is named by the same title, so it is read once.
+          <figcaption aria-hidden="true" className="worldmap__figure-caption">
+            {title}
+          </figcaption>
         )}
         {zoomEnabled ? (
           <div
@@ -786,6 +1597,16 @@ export default function WorldMap<T extends number | string>(
           </div>
         ) : (
           svg
+        )}
+        {dataList !== false && (
+          <ul
+            className="worldmap__data-list"
+            aria-label={title ?? "World map"}
+            style={dataList === "visible" ? undefined : visuallyHidden}>
+            {dataListItems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
         )}
       </figure>
     </div>

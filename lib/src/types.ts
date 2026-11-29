@@ -13,9 +13,10 @@ export type SizeOption = "sm" | "md" | "lg" | "xl" | "xxl";
 export type ProjectionOption = "mercator" | "equalEarth";
 /**
  * Built-in colour theme. `"default"` keeps the original look; `"atlas"` is a
- * classic atlas style with blue water and light land.
+ * classic atlas style with blue water and light land; `"atlasLight"` is a
+ * lighter atlas with pale blue water drawn only inside the globe.
  */
-export type MapTheme = "default" | "atlas";
+export type MapTheme = "default" | "atlas" | "atlasLight";
 
 /**
  * The SVG layers of the map, in paint order (first is drawn at the back).
@@ -29,6 +30,8 @@ export const mapRenderingLayers = [
   "countries",
   "disputed-territories",
   "labels",
+  "region-labels",
+  "water-labels",
   "country-labels",
   "pins",
 ] as const;
@@ -64,6 +67,23 @@ export interface ZoomOptions {
   showControls?: boolean;
   /** Show country names that fit inside their country. Default `true`. */
   showCountryLabels?: boolean;
+  /**
+   * Which country name to show: `"long"` (United States), `"short"` (the UN
+   * three-letter code, USA), or `"auto"`, the name where it fits and the
+   * code otherwise. Default `"long"`.
+   */
+  countryLabelFormat?: "auto" | "long" | "short";
+  /**
+   * Show region names (with `detailLevel="regions"`) that fit inside their
+   * region, below the country labels. Default `false`.
+   */
+  showRegionLabels?: boolean;
+  /**
+   * Which region name to show: `"long"` (Massachusetts), `"short"` (MA), or
+   * `"auto"`, the long name where it fits and the short one otherwise.
+   * Default `"auto"`.
+   */
+  regionLabelFormat?: "auto" | "long" | "short";
   /** Country label size at zoom level 1, in pixels. Default `12`. */
   countryLabelMinFontSize?: number;
   /** Largest country label size, in pixels. Default `20`. */
@@ -72,6 +92,24 @@ export interface ZoomOptions {
   countryLabelZoomGrowthRate?: number;
   /** Show the `pins` prop's pins. Default `true`. */
   showPins?: boolean;
+  /**
+   * Pin size at zoom level 1, as a share of full size. Pins grow gradually
+   * (with the zoom level, on a log scale) to full size at `maxScale`.
+   * Default `1`: always full size.
+   */
+  pinMinSize?: number;
+  /**
+   * Zoom level from which pin captions are shown. Default `1`: always.
+   * Below it, overlapping markers are dropped like overlapping captions,
+   * unless `keepOverlappingPins` is set.
+   */
+  pinCaptionMinScale?: number;
+  /**
+   * When pins overlap, keep every pin and hide the captions that would
+   * overlap (of the lower-priority pins) instead of dropping those pins.
+   * Applies with and without captions. Default `false`.
+   */
+  keepOverlappingPins?: boolean;
   /**
    * Load the detailed (Natural Earth 10m) country borders when zoomed in to
    * `detailedGeometryMinScale` or more. They load once, on first use, as a
@@ -85,6 +123,12 @@ export interface ZoomOptions {
    * Default `4`.
    */
   regionDetailMinScale?: number;
+  /**
+   * Label the oceans, seas and the 100 largest lakes, and draw those lakes
+   * as water. The data (about 350 kB, 95 kB gzipped) loads once, as a
+   * separate file, the first time it is needed. Default `false`.
+   */
+  showWater?: boolean;
 }
 
 /** `"regions"` draws a `detailProvider`'s regions when zoomed in. */
@@ -106,6 +150,8 @@ export interface RegionFeature {
   id: string;
   countryCode: ISOCode;
   name: string;
+  /** Short name, such as `"MA"`, shown when `name` doesn't fit. */
+  shortName?: string;
   geometry: GeoJSON.Polygon | GeoJSON.MultiPolygon;
 }
 
@@ -131,17 +177,45 @@ export interface DetailProviderResult {
   warning?: string;
 }
 
+/** The part of the map in view, passed to a `DetailProvider`. */
+export interface DetailView {
+  /** Zoom level. */
+  scale: number;
+  /**
+   * The visible area, `[[west, south], [east, north]]` in degrees. `west` is
+   * greater than `east` when the view crosses the antimeridian.
+   */
+  bounds: [[number, number], [number, number]];
+}
+
 /**
  * Supplies region geometry for `detailLevel="regions"`. The map asks for the
  * countries in view once it is zoomed in to `regionDetailMinScale`, at most
  * once per country for a given provider.
+ *
+ * A provider with `viewKey` is asked again whenever the key it returns for a
+ * country changes, with the current view, so it can load only what is in view
+ * and at a level of detail for the zoom. The map keeps showing the previous
+ * regions until the new ones are ready.
  */
 export interface DetailProvider {
   supports: (countryCode: ISOCode) => boolean;
-  loadRegions: (countryCode: ISOCode) => Promise<DetailProviderResult>;
+  loadRegions: (
+    countryCode: ISOCode,
+    view?: DetailView,
+  ) => Promise<DetailProviderResult>;
+  /**
+   * Optional. Names the data `loadRegions` would return for this view (for
+   * example a level of detail and the tiles in view). Called on every render
+   * while regions are shown, so keep it cheap.
+   */
+  viewKey?: (countryCode: ISOCode, view: DetailView) => string;
 }
 
 /** A marker drawn at a longitude / latitude with a caption. */
+/** Shapes of a pin marker's head. */
+export type MapPinShape = "pin" | "square" | "diamond";
+
 export interface MapPin {
   /** Stable key. Defaults to the caption and index. */
   id?: string;
@@ -152,6 +226,21 @@ export interface MapPin {
   countryCode?: ISOCode;
   /** Written to the pin's `data-map-pin` attribute. Default `"pin"`. */
   kind?: string;
+  /** Fill colour of this pin's marker. Default: the `pinColor` prop. */
+  color?: string;
+  /**
+   * Shape of the marker's head, so pins can differ by more than colour
+   * (WCAG 1.4.1). Default `"pin"` (round).
+   */
+  shape?: MapPinShape;
+  /**
+   * Text shown in a tooltip (styled like the country tooltips) when the
+   * pointer is over the marker or the pin has keyboard focus. The pin then
+   * has a 24 px target, is in the Tab order, and is named by this text for
+   * assistive technology. Default: none, and the pin ignores the pointer
+   * as in 2.x.
+   */
+  tooltip?: string;
   /**
    * When pins overlap, the one with the higher priority is kept. Defaults to
    * the order of the `pins` array (earlier pins win).
@@ -269,9 +358,10 @@ export interface Props<T extends string | number = number> {
   /**
    * Colour theme. `"default"` (the original look) or `"atlas"`: blue water
    * (`#A0D7EB`), slate borders (`#607d86`), light land (`#F4F2F2`) for
-   * countries without data, and borders that stay one pixel wide. Colour
-   * props you pass (`backgroundColor`, `borderColor`, `styleFunction`, ...)
-   * override the theme.
+   * countries without data, and borders that stay one pixel wide.
+   * `"atlasLight"`: pale blue water drawn only inside the globe, white land
+   * and soft grey borders. Colour props you pass (`backgroundColor`,
+   * `borderColor`, `styleFunction`, ...) override the theme.
    */
   theme?: MapTheme;
   frame?: boolean;
@@ -317,6 +407,23 @@ export interface Props<T extends string | number = number> {
   labelColor?: string;
   /** Optional halo drawn behind the country labels. Default: none. */
   labelHaloColor?: string;
+  /** Colour of the region labels (`zoom.showRegionLabels`). */
+  regionLabelColor?: string;
+  /**
+   * Also list every country with data, as its tooltip text, in an HTML list
+   * after the map: for screen readers and keyboard users, who cannot hover
+   * the countries (WCAG 1.1.1, 2.1.1). `true` hides the list visually;
+   * `"visible"` shows it. Default `false` (no list, as in 2.x).
+   */
+  dataList?: boolean | "visible";
+  /** Colour of the ocean, sea and lake labels (`zoom.showWater`). */
+  waterLabelColor?: string;
+  /**
+   * Draw Antarctica, as land without data. It is not a country of the map:
+   * it has no tooltip and takes no data. Default `true` (new in 3.0.0);
+   * `false` gives the 2.x map.
+   */
+  showAntarctica?: boolean;
   /**
    * Draw the disputed territories (Crimea, Kashmir areas, West Bank, Gaza,
    * Western Sahara, Kosovo, Taiwan) as an overlay above the countries.

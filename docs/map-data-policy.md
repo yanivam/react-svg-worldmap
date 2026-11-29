@@ -109,6 +109,29 @@ With `zoom`, the map draws more detailed country borders once zoomed in. They ar
 - Countries and territories that the default map does not include (for example Andorra, Monaco, Singapore, Malta, or Gibraltar) are left out of the detailed borders too. The generator fails on any Natural Earth unit that is not explicitly listed, so new source units need a policy decision.
 - Some countries gain outlying islands or overseas territories that the coarser default map omits (for example French overseas departments or the Caribbean Netherlands).
 
+## Antarctica
+
+Since 3.0.0 the map draws Antarctica (turn it off with `showAntarctica={false}`) as land without data, from the same Natural Earth sources (110m by default, 10m when zoomed in). It is not one of the map's countries: it takes no data and has no tooltip. Territorial claims, which the Antarctic Treaty sets aside, are not shown.
+
+## Oceans, Seas And Lakes
+
+With `zoom.showWater`, the map names oceans, seas and lakes and draws the 100 largest lakes as water.
+
+- Sources: `Natural Earth Geography Marine Polys` and `Natural Earth Lakes` (10m), v5.1.2, public domain, pinned by SHA-256. `lib/scripts/build-water.mjs` generates `lib/src/map-assets/water.cjs`, and CI fails if the committed file is out of date.
+- Names are Natural Earth's English names, which follow UN usage where a name is disputed: "Sea of Japan" (also called "East Sea"), "Persian Gulf" (also called "Arabian Gulf"), "South China Sea". Naming a body of water does not endorse any claim over it or its islands.
+- Lakes are drawn by their Natural Earth outlines, on top of the countries; they do not change which country any land or water belongs to.
+
+## Regions (Optional Companion Package)
+
+States, provinces, and other regions are not part of this package. The optional [`react-svg-worldmap-regions`](https://github.com/yanivam/react-svg-worldmap-regions) package supplies them through `detailProvider`, and follows this policy:
+
+- Sources, all public domain and pinned by SHA-256: `Natural Earth Admin 1 States, Provinces` (10m), v5.1.2; and geoBoundaries for Kenya's counties, which replaced the provinces Natural Earth has. Countries whose current governing tier is available only under a license that requires attribution (Nepal, Bangladesh, Côte d'Ivoire, Senegal) have no governing-tier regions.
+- By default only regions that govern: a level of government between the country and its municipalities, per the OECD–UCLG World Observatory on Subnational Government Finance and Investment (SNG-WOFI) and national sources. Countries without one (for example Israel or Ireland) have no regions. `tier: "all"` gives every Natural Earth admin-1 unit. Each country's tier and the reason are listed in that repository's `docs/governing-tier.md`.
+- Regions only subdivide the countries this map draws. Every region must lie inside the country that the detailed borders above draw it in; the generator checks this for every region and fails otherwise, so the two layers never disagree on a disputed boundary.
+- Crimea (UA-43) and Sevastopol (UA-40) are regions of Ukraine. Natural Earth's default view places them in Russia; the generator moves them and fails if they end up anywhere else.
+- Countries and territories the map does not draw get no regions.
+- Recognition-sensitive cases are listed in that repository's `docs/map-data.md`.
+
 ## Maintenance Workflow
 
 When maintainers need to revisit a geopolitical case or update the bundled map:

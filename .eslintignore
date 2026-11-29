@@ -4,3 +4,5 @@ build
 .docusaurus
 coverage
 lib/coverage
+lib/src/antarctica.ts
+lib/src/map-assets

@@ -17,8 +17,12 @@
     "lib/src/countries.topo.ts",
     "lib/src/disputed-territories.topo.ts",
     "lib/src/map-assets/countries-detailed.cjs",
+    "lib/src/map-assets/water.cjs",
     ".specify",
     ".github",
-    "**/__snapshots__/**"
+    "**/__snapshots__/**",
+    "lib/src/antarctica.ts",
+    "website/src/data/cloudRegionPins.ts",
+    "lib/src/map-assets/countries-fine"
   ]
 }
