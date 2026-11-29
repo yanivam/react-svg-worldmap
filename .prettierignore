@@ -9,3 +9,5 @@ website/src/data/cloudRegionPins.ts
 
 lib/src/countryShortNames.ts
 lib/src/map-assets
+lib/src/countries.topo.ts
+lib/src/disputed-territories.topo.ts
