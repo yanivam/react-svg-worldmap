@@ -6,10 +6,10 @@ const darkCodeTheme = prismThemes.vsDark;
 /** @type {import('@docusaurus/types').DocusaurusConfig} */
 module.exports = {
   title: "React Worldmap",
-  tagline:
-    "A pure react component to draw a map of world countries. Simple. Free.",
+  tagline: "A free React world map in SVG: no API key, no tiles, no limits.",
   url: "https://yanivam.github.io",
   baseUrl: "/react-svg-worldmap/",
+  favicon: "img/icon.svg",
   onBrokenLinks: "throw",
   markdown: {
     hooks: {
@@ -17,8 +17,19 @@ module.exports = {
     },
   },
   themeConfig: {
+    // The sun / moon button in the navbar switches between light and dark
+    // mode; the first visit follows the system setting.
+    colorMode: {
+      defaultMode: "light",
+      disableSwitch: false,
+      respectPrefersColorScheme: true,
+    },
     navbar: {
-      title: "React Worldmap",
+      title: "react-svg-worldmap",
+      logo: {
+        alt: "react-svg-worldmap logo",
+        src: "img/icon.svg",
+      },
       items: [
         {
           type: "doc",
@@ -31,16 +42,19 @@ module.exports = {
           label: "Examples",
           items: [
             { to: "/examples/regions", label: "States and provinces" },
-            { to: "/examples/equal-earth", label: "Equal Earth" },
-            { to: "/examples/atlas-theme", label: "Atlas theme" },
+            {
+              to: "/examples/projections-and-themes",
+              label: "Projections and themes",
+            },
             { to: "/examples/sizing", label: "Sizing" },
             { to: "/examples/custom-style", label: "Custom styles" },
             { to: "/examples/localization", label: "Localization" },
-            { to: "/examples/onclick", label: "Onclick action" },
-            { to: "/examples/tooltip-and-click", label: "Tooltip + Click" },
+            {
+              to: "/examples/tooltips-and-clicks",
+              label: "Tooltips and clicks",
+            },
             { to: "/examples/links", label: "Binding links" },
             { to: "/examples/text-labels", label: "Text labels" },
-            { to: "/examples/rich-interaction", label: "Rich interactions" },
             { to: "/examples/zoom", label: "Zoom, pins and labels" },
             { to: "/examples/disputes", label: "Dispute metadata" },
           ],

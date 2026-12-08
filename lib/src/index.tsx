@@ -38,6 +38,7 @@ import { setTooltipShown } from "./components/tooltipTrigger.js";
 import ZoomControls from "./components/ZoomControls.js";
 import ZoomStatus from "./components/ZoomStatus.js";
 import { useZoom } from "./zoom/useZoom.js";
+import { applyPreset } from "./preset.js";
 import { projectMapPins, resolvePinSize } from "./pins/mapPins.js";
 import {
   createCountryLabelCandidateFromAnchor,
@@ -87,6 +88,7 @@ export type {
   SizeOption,
   ProjectionOption,
   MapTheme,
+  MapPreset,
   DataItem,
   Data,
   CountryContext,
@@ -431,8 +433,10 @@ function toValue({ value }: DataItem<string | number>): number {
 // Returns React.ReactElement rather than JSX.Element: the global JSX
 // namespace is gone from the React 19 types.
 export default function WorldMap<T extends number | string>(
-  props: Props<T>,
+  presetProps: Props<T>,
 ): React.ReactElement {
+  // A preset fills in the props it sets that are not passed.
+  const props = applyPreset(presetProps);
   const {
     data,
     title,

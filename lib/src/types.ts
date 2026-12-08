@@ -17,6 +17,13 @@ export type ProjectionOption = "mercator" | "equalEarth";
  * lighter atlas with pale blue water drawn only inside the globe.
  */
 export type MapTheme = "default" | "atlas" | "atlasLight";
+/**
+ * A set of defaults in one prop. `"v3"` is the 3.x look: the `atlasLight`
+ * theme, the Equal Earth projection, a responsive size, and zoom up to 64x
+ * with country, region and water names, and regions from a
+ * `detailProvider`.
+ */
+export type MapPreset = "v3";
 
 /**
  * The SVG layers of the map, in paint order (first is drawn at the back).
@@ -335,6 +342,17 @@ export interface CountryContext<T extends string | number = number> {
 
 export interface Props<T extends string | number = number> {
   data: DataItem<T>[];
+  /**
+   * Sets several props at once. `"v3"`: `theme="atlasLight"`,
+   * `projection="equalEarth"`, `size="responsive"`, `detailLevel="regions"`
+   * and `zoom={{ maxScale: 64, countryLabelFormat: "auto",
+   * showRegionLabels: true, showWater: true, pinMinSize: 0.5,
+   * pinCaptionMinScale: 4, keepOverlappingPins: true }}`. Props you pass
+   * override it; a `zoom` object is merged over the preset's zoom options,
+   * and `zoom={false}` turns zoom off. Regions also need a
+   * `detailProvider`. Default: none, the map as without a preset.
+   */
+  preset?: MapPreset;
   title?: string;
   valuePrefix?: string;
   valueSuffix?: string;

@@ -12,6 +12,7 @@ sidebar_position: 4
 - `projectionOptions`: the list of available projections.
 - `MapTheme`: the union of available themes, `"default" | "atlas" | "atlasLight"`.
 - `mapThemeOptions`: the list of available themes.
+- `MapPreset`: the union of available presets, `"v3"`.
 - `ISOCode`: the ISO code available to name countries.
 - `DataItem`: the type for each country's value to be passed in the `data` prop.
 - `Data`: it's just `DataItem[]`, for more convenience.
@@ -40,6 +41,7 @@ sidebar_position: 4
 | Prop | Type | Description |
 | --- | --- | --- |
 | `data` | `Data` | Mandatory. Array of JSON records, each with country/value. |
+| `preset` | `'v3'` | Sets several props in one. `v3` is the 3.x look: `theme="atlasLight"`, `projection="equalEarth"`, `size="responsive"`, `detailLevel="regions"` and `zoom={{ maxScale: 64, countryLabelFormat: "auto", showRegionLabels: true, showWater: true, pinMinSize: 0.5, pinCaptionMinScale: 4, keepOverlappingPins: true }}`. Props you pass override it; a `zoom` object is merged over the preset's zoom options, and `zoom={false}` turns zoom off. Regions also need a `detailProvider`. Default: none. See the [main example](/examples/regions). |
 | `size` | <code>SizeOption &#124; 'responsive' &#124; number</code> | The size of your map. `responsive` mode fills the width of its container. See [Sizing](/customization#sizing) for details, and see [Sizing example](/examples/sizing) |
 | `title` | `string` | Any string for the title of your map. |
 | `color` | `string` | Color for highlighted countries. A standard color string. E.g. "red" or "#ff0000". |
@@ -68,13 +70,13 @@ sidebar_position: 4
 | `detailLevel` | <code>'countries' &#124; 'regions'</code> | `regions` draws the regions (states, provinces) of the countries in view from `detailProvider`, once zoomed in to `zoom.regionDetailMinScale`. Needs `zoom`. Default `countries`. See [Region detail](#region-detail). |
 | `detailProvider` | `DetailProvider` | Supplies region geometry for `detailLevel="regions"`, for example `createRegionsDetailProvider()` from the optional [`react-svg-worldmap-regions`](https://www.npmjs.com/package/react-svg-worldmap-regions) package. |
 | `onDetailStatusChange` | `(status: DetailProviderResult) => void` | Called when regions start loading, finish or fail for a country, and with `idle` when they are hidden again. |
-| `theme` | <code>'default' &#124; 'atlas' &#124; 'atlasLight'</code> | Colour theme. Default `default` (the original look). `atlas` draws blue water, slate borders and light land, and keeps borders one pixel wide. `atlasLight` draws pale blue water only inside the globe, white land and soft grey borders. Colour props you set, including `styleFunction`, override the theme. See [Themes](./customization.md#themes) and the [Atlas theme example](/examples/atlas-theme). |
-| `projection` | <code>'mercator' &#124; 'equalEarth'</code> | Map projection. Default `mercator`. `equalEarth` shows countries at their true relative size. See [Projections](./customization.md#projections) and the [Equal Earth example](/examples/equal-earth). |
+| `theme` | <code>'default' &#124; 'atlas' &#124; 'atlasLight'</code> | Colour theme. Default `default` (the original look). `atlas` draws blue water, slate borders and light land, and keeps borders one pixel wide. `atlasLight` draws pale blue water only inside the globe, white land and soft grey borders. Colour props you set, including `styleFunction`, override the theme. See [Themes](./customization.md#themes) and the [Projections and themes example](/examples/projections-and-themes). |
+| `projection` | <code>'mercator' &#124; 'equalEarth'</code> | Map projection. Default `mercator`. `equalEarth` shows countries at their true relative size. See [Projections](./customization.md#projections) and the [Projections and themes example](/examples/projections-and-themes). |
 | :construction: `type` :construction: | `string` | Select type of map you want, either "tooltip" or "marker". <br />:memo: This functionality not only complicates the code, but is infrequently used and needs to be redesigned to make it better. For now it is deprecated and has no effect. :memo: |
 | `styleFunction` | `(context: CountryContext) => React.CSSProperties` | A callback function to customize styling of each country (see [Custom styles example](/examples/custom-style)) |
 | `hrefFunction` | <code>(context: CountryContext) => object &#124; string &#124; undefined</code> | A callback function to bind an href link to each country. The return can be the target URL as a string or an object specifying props passed to the anchor element (e.g. `href` and `target`). (see [Href binding example](/examples/links)) |
 | `tooltipTextFunction` | `(context: CountryContext) => string` | A callback function to customize tooltip text (see [Localization example](/examples/localization)) |
-| `onClickFunction` | `(context: CountryContext & {event: React.MouseEvent}) => void` | A callback function to add custom onclick logic (see [Onclick action example](/examples/onclick)) |
+| `onClickFunction` | `(context: CountryContext & {event: React.MouseEvent}) => void` | A callback function to add custom onclick logic (see [Tooltips and clicks example](/examples/tooltips-and-clicks)) |
 | `showDisputedTerritories` | `boolean` | Draw the disputed territories (Crimea, the Kashmir areas, West Bank, Gaza, Western Sahara, Kosovo, Taiwan) as a red overlay above the countries. Off by default. (see [Dispute metadata example](/examples/disputes)) |
 | `disputedTerritoryColor` | `string` | Fill and border color of the disputed-territory overlay. Default `#d32f2f`. |
 | `disputedTerritoryTooltipFunction` | `(context: DisputedTerritoryContext) => string` | Tooltip text for each territory. The default lists status, recognized sovereign, controlling power, and parties. |
