@@ -1,6 +1,10 @@
 import * as React from "react";
 
+import type { StyleMode } from "../styleMode.js";
+
 interface Props {
+  /** `"attributes"`: class names styled by styles.css instead of styles. */
+  readonly styleMode?: StyleMode;
   readonly onZoomIn: () => void;
   readonly onZoomOut: () => void;
   readonly onResetZoom: () => void;
@@ -18,6 +22,8 @@ const buttonStyle: React.CSSProperties = {
   lineHeight: 1,
   padding: 0,
 };
+
+const dividerBorder = "1px solid rgba(38, 50, 56, 0.16)";
 
 const controlGroupStyle: React.CSSProperties = {
   position: "absolute",
@@ -37,23 +43,27 @@ export default function ZoomControls({
   onZoomIn,
   onZoomOut,
   onResetZoom,
+  styleMode = "inline",
 }: Props): JSX.Element {
+  const classes = styleMode === "attributes";
+  const divided = { ...buttonStyle, borderBottom: dividerBorder };
   return (
     <div
       aria-label="Map zoom controls"
       data-placement="bottom-right"
       role="group"
-      style={controlGroupStyle}>
+      {...(classes
+        ? { className: "worldmap__zoom-controls" }
+        : { style: controlGroupStyle })}>
       <button
         type="button"
         aria-label="Zoom in"
         // Hover hints name the keys too (with the map focused).
         title="Zoom in (+)"
         onClick={onZoomIn}
-        style={{
-          ...buttonStyle,
-          borderBottom: "1px solid rgba(38, 50, 56, 0.16)",
-        }}>
+        {...(classes
+          ? { className: "worldmap__zoom-button" }
+          : { style: divided })}>
         +
       </button>
       <button
@@ -61,10 +71,9 @@ export default function ZoomControls({
         aria-label="Zoom out"
         title="Zoom out (-)"
         onClick={onZoomOut}
-        style={{
-          ...buttonStyle,
-          borderBottom: "1px solid rgba(38, 50, 56, 0.16)",
-        }}>
+        {...(classes
+          ? { className: "worldmap__zoom-button" }
+          : { style: divided })}>
         -
       </button>
       <button
@@ -72,7 +81,9 @@ export default function ZoomControls({
         aria-label="Reset zoom"
         title="Reset zoom (Escape); arrow keys pan"
         onClick={onResetZoom}
-        style={buttonStyle}>
+        {...(classes
+          ? { className: "worldmap__zoom-button" }
+          : { style: buttonStyle })}>
         <svg
           aria-hidden="true"
           focusable="false"

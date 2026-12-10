@@ -1,0 +1,68 @@
+/*
+ * react-svg-worldmap styles for styleMode="attributes" (CSP-safe server
+ * rendering). Import once: import "react-svg-worldmap/styles.css";
+ * Every rule is scoped to maps rendered with styleMode="attributes", so the
+ * default inline-style maps are not affected.
+ */
+
+[data-worldmap-style="attributes"] {
+  width: 100%;
+  min-height: 0;
+}
+
+[data-worldmap-style="attributes"] [data-map-transition="on"] {
+  transition: all 0.2s;
+}
+
+[data-worldmap-style="attributes"] [data-map-transition="off"] {
+  transition: none;
+}
+
+[data-worldmap-style="attributes"] .worldmap__zoom-viewport {
+  position: relative;
+  width: fit-content;
+}
+
+[data-worldmap-style="attributes"] .worldmap__visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+[data-worldmap-style="attributes"] .worldmap__zoom-controls {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(38, 50, 56, 0.28);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(31, 41, 51, 0.22);
+}
+
+[data-worldmap-style="attributes"] .worldmap__zoom-button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-bottom: 1px solid rgba(38, 50, 56, 0.16);
+  background: #fff;
+  color: #1f2933;
+  cursor: pointer;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0;
+}
+
+[data-worldmap-style="attributes"] .worldmap__zoom-button:last-child {
+  border-bottom: 0;
+}

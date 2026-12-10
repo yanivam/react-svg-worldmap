@@ -1,5 +1,11 @@
 # react-svg-worldmap
 
+## 3.0.2
+
+### Patch Changes
+
+- New opt-in `styleMode` prop (#155): `styleMode="attributes"` draws the countries and disputed territories with SVG presentation attributes (`fill`, `fill-opacity`, `stroke`, ...) instead of `style` attributes, and gives the data list, zoom buttons, zoom status and zoom transition class names styled by the new `react-svg-worldmap/styles.css`. Server-rendered maps (Next.js, `renderToString`) then keep their colors under a Content Security Policy whose `style-src` has no `'unsafe-inline'`; before, the browser dropped the style attributes and the map showed black. In this mode `styleFunction` applies only its presentation properties. Without `styleMode`, or with `styleMode="inline"`, the map renders exactly as before. New exports: the `StyleMode` type and `styleModeOptions`.
+
 ## 3.0.1
 
 ### Patch Changes

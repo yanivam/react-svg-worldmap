@@ -1,6 +1,10 @@
 import type React from "react";
 import type GeoJSON from "geojson";
 
+import type { StyleMode } from "./styleMode.js";
+
+export type { StyleMode } from "./styleMode.js";
+
 // ISO 3166-1 alpha-2 codes for every country in the world map.
 // Kept as a const tuple so that `ISOCode` is a precise string-literal union
 // rather than plain `string`, giving consumers autocomplete and typo-checking.
@@ -460,6 +464,18 @@ export interface Props<T extends string | number = number> {
   ) => void;
 
   styleFunction?: (context: CountryContext<T>) => React.CSSProperties;
+  /**
+   * How the map applies its styles. `"inline"` (default) uses `style`
+   * attributes, as before. `"attributes"` uses SVG presentation attributes
+   * (`fill`, `stroke`, ...) and class names styled by
+   * `react-svg-worldmap/styles.css` (import it once), so the map renders no
+   * `style` attribute: server-rendered pages then work under a Content
+   * Security Policy whose `style-src` has no `'unsafe-inline'`. In this mode
+   * only the presentation properties of `styleFunction` apply (`fill`,
+   * `fillOpacity`, `stroke`, `strokeWidth`, `strokeOpacity`,
+   * `strokeDasharray`, `opacity`, `cursor`, ...).
+   */
+  styleMode?: StyleMode;
 
   onClickFunction?: (
     context: CountryContext<T> & { event: React.MouseEvent<SVGElement, Event> },

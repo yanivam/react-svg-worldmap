@@ -28,7 +28,12 @@ import {
   mapThemeOptions,
   mapThemes,
 } from "./constants.js";
-import { useWindowWidth, useContainerWidth, responsify } from "./utils.js";
+import {
+  useWindowWidth,
+  useContainerWidth,
+  responsify,
+  useIsomorphicLayoutEffect,
+} from "./utils.js";
 import { drawTooltip } from "./draw.js";
 import Frame from "./components/Frame.js";
 import Region from "./components/Region.js";
@@ -89,6 +94,7 @@ export type {
   ProjectionOption,
   MapTheme,
   MapPreset,
+  StyleMode,
   DataItem,
   Data,
   CountryContext,
@@ -128,6 +134,7 @@ export type { DisputeId } from "./disputes.js";
 export { disputedTerritoryAreas } from "./disputedTerritoryAreas.js";
 export type { DisputedTerritoryArea } from "./disputedTerritoryAreas.js";
 export { projectionOptions } from "./projections.js";
+export { styleModeOptions } from "./styleMode.js";
 export { mapThemeOptions } from "./constants.js";
 export { countryShortNames } from "./countryShortNames.js";
 export {
@@ -469,7 +476,11 @@ export default function WorldMap<T extends number | string>(
     detailLevel = "countries",
     detailProvider,
     onDetailStatusChange,
+    styleMode,
   } = props;
+  // Presentation attributes and class names instead of style attributes,
+  // for server rendering under a strict Content Security Policy (#155).
+  const attributeStyles = styleMode === "attributes";
   // Plain JavaScript callers can pass any string; fall back to the default
   // theme. Colour props that are set override the theme's values.
   const themeValues =
@@ -537,6 +548,20 @@ export default function WorldMap<T extends number | string>(
     svgRef: containerRef,
   });
   const zoomEnabled = zoomOptions.enabled;
+  // The layers' transition: a style, or a data attribute that styles.css
+  // turns into the same transition.
+  const layerStyleProps = attributeStyles
+    ? {
+        "data-map-transition": layerStyle.transition === "none" ? "off" : "on",
+      }
+    : { style: layerStyle };
+  // Style attributes of HTML elements are blocked by a strict CSP when they
+  // come from server-rendered HTML, but not when set through the DOM, so the
+  // figure's background colour (not known to styles.css) is set here.
+  useIsomorphicLayoutEffect(() => {
+    if (!attributeStyles || !figureEl) return;
+    figureEl.style.backgroundColor = oceanInGlobe ? "" : backgroundColor;
+  }, [attributeStyles, figureEl, oceanInGlobe, backgroundColor]);
   // Keep borders one pixel wide at any zoom. Only with zoom or a theme that
   // asks for it, so the default render is unchanged.
   const vectorEffect =
@@ -875,6 +900,7 @@ export default function WorldMap<T extends number | string>(
         vectorEffect={vectorEffect}
         svgTitle={svgTitle}
         isInteractive={isInteractive}
+        styleMode={attributeStyles ? "attributes" : "inline"}
         // Zoomed in, countries out of view leave the Tab order (WCAG 2.4.11).
         focusable={!inViewCodes || inViewCodes.has(isoCode)}
         {...(regionClassName != null ? { regionClassName } : {})}
@@ -936,6 +962,7 @@ export default function WorldMap<T extends number | string>(
               countryName={n}
               svgTitle={tooltipContent}
               isInteractive={handleTerritoryClick != null}
+              styleMode={attributeStyles ? "attributes" : "inline"}
               data-disputed-territory={id}
               vectorEffect={vectorEffect}
             />
@@ -1292,7 +1319,7 @@ export default function WorldMap<T extends number | string>(
           zoomEnabled ? (detailedPaths ? "detailed" : "default") : undefined
         }
         transform={mapTransform}
-        style={layerStyle}>
+        {...layerStyleProps}>
         {layout.outline && (
           <path
             className="worldmap__outline"
@@ -1381,7 +1408,7 @@ export default function WorldMap<T extends number | string>(
           data-map-layer="disputed-territories"
           data-map-layer-order={mapRenderingLayerOrder["disputed-territories"]}
           transform={mapTransform}
-          style={layerStyle}>
+          {...layerStyleProps}>
           {territoryElements.map((entry) => entry.path)}
         </g>
       )}
@@ -1398,7 +1425,7 @@ export default function WorldMap<T extends number | string>(
           data-map-layer="region-labels"
           data-map-layer-order={mapRenderingLayerOrder["region-labels"]}
           transform={mapTransform}
-          style={layerStyle}
+          {...layerStyleProps}
           pointerEvents="none"
           aria-hidden="true">
           {regionLabels.map((label) => (
@@ -1439,7 +1466,7 @@ export default function WorldMap<T extends number | string>(
           data-map-layer="water-labels"
           data-map-layer-order={mapRenderingLayerOrder["water-labels"]}
           transform={mapTransform}
-          style={layerStyle}
+          {...layerStyleProps}
           pointerEvents="none"
           aria-hidden="true">
           {waterLabels.map((label) => (
@@ -1478,7 +1505,7 @@ export default function WorldMap<T extends number | string>(
           data-map-layer="country-labels"
           data-map-layer-order={mapRenderingLayerOrder["country-labels"]}
           transform={mapTransform}
-          style={layerStyle}
+          {...layerStyleProps}
           pointerEvents="none"
           aria-hidden="true">
           {countryLabels.map((label) => (
@@ -1516,7 +1543,7 @@ export default function WorldMap<T extends number | string>(
           data-map-layer="pins"
           data-map-layer-order={mapRenderingLayerOrder.pins}
           transform={mapTransform}
-          style={layerStyle}>
+          {...layerStyleProps}>
           {mapPins.map(({ pin, x, y, showCaption }, index) => (
             <PinMarker
               key={pinKey(pin, index)}
@@ -1572,11 +1599,15 @@ export default function WorldMap<T extends number | string>(
   return (
     <div
       className={containerClassName ?? "worldmap__wrapper"}
-      style={{ width: "100%", minHeight: 0 }}>
+      {...(attributeStyles
+        ? { "data-worldmap-style": "attributes" }
+        : { style: { width: "100%", minHeight: 0 } })}>
       <figure
         ref={setFigureEl}
         className="worldmap__figure-container"
-        style={oceanInGlobe ? {} : { backgroundColor }}>
+        {...(attributeStyles
+          ? {}
+          : { style: oceanInGlobe ? {} : { backgroundColor } })}>
         {title && (
           // The map is named by the same title, so it is read once.
           <figcaption aria-hidden="true" className="worldmap__figure-caption">
@@ -1586,27 +1617,42 @@ export default function WorldMap<T extends number | string>(
         {zoomEnabled ? (
           <div
             className="worldmap__zoom-viewport"
-            style={{ position: "relative", width: `${width}px` }}>
+            {...(attributeStyles
+              ? {}
+              : { style: { position: "relative", width: `${width}px` } })}>
             {/* The buttons come before the map in the tab order, so keyboard
                 users don't have to tab through every clickable country first. */}
             {zoomOptions.showControls && (
               <ZoomControls
+                styleMode={attributeStyles ? "attributes" : "inline"}
                 onZoomIn={controls.zoomIn}
                 onZoomOut={controls.zoomOut}
                 onResetZoom={controls.reset}
               />
             )}
             {svg}
-            <ZoomStatus message={zoomStatus} />
+            <ZoomStatus
+              message={zoomStatus}
+              styleMode={attributeStyles ? "attributes" : "inline"}
+            />
           </div>
         ) : (
           svg
         )}
         {dataList !== false && (
           <ul
-            className="worldmap__data-list"
             aria-label={title ?? "World map"}
-            style={dataList === "visible" ? undefined : visuallyHidden}>
+            {...(attributeStyles
+              ? {
+                  className:
+                    dataList === "visible"
+                      ? "worldmap__data-list"
+                      : "worldmap__data-list worldmap__visually-hidden",
+                }
+              : {
+                  className: "worldmap__data-list",
+                  style: dataList === "visible" ? undefined : visuallyHidden,
+                })}>
             {dataListItems.map((item) => (
               <li key={item}>{item}</li>
             ))}

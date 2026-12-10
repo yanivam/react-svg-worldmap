@@ -2,6 +2,8 @@ import * as React from "react";
 import { useState } from "react";
 import type { ComponentProps, ForwardedRef } from "react";
 
+import { toPresentationAttributes } from "../styleMode.js";
+import type { StyleMode } from "../styleMode.js";
 import {
   hideTooltipOnBlur,
   hideTooltipOnEscape,
@@ -27,6 +29,11 @@ export interface Props extends Omit<ComponentProps<"path">, "href"> {
   readonly isInteractive?: boolean;
   /** Whether an interactive region is in the Tab order. Default `true`. */
   readonly focusable?: boolean;
+  /**
+   * `"attributes"` draws the style as SVG presentation attributes instead of
+   * a `style` attribute (CSP-safe server rendering). Default `"inline"`.
+   */
+  readonly styleMode?: StyleMode;
 }
 
 const HOVER_CLASS = "worldmap__region--hover";
@@ -40,6 +47,7 @@ function Region(
     svgTitle,
     isInteractive,
     focusable = true,
+    styleMode = "inline",
     ...pathProps
   }: Props,
   forwardedRef: ForwardedRef<SVGPathElement>,
@@ -105,9 +113,21 @@ function Region(
       aria-label={isInteractive ? countryName : undefined}
       {...buttonProps}
       {...pathProps}
-      style={
-        hoverStyle ? { ...pathProps.style, ...hoverStyle } : pathProps.style
-      }
+      {...(styleMode === "attributes"
+        ? // After the other props, as a style attribute would override them.
+          {
+            style: undefined,
+            ...toPresentationAttributes(
+              hoverStyle
+                ? { ...pathProps.style, ...hoverStyle }
+                : pathProps.style,
+            ),
+          }
+        : {
+            style: hoverStyle
+              ? { ...pathProps.style, ...hoverStyle }
+              : pathProps.style,
+          })}
       // Accessibility handlers come after pathProps spread so they are never
       // accidentally overridden by the consumer.
       onMouseOver={showHover}
