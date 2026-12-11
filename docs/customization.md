@@ -63,6 +63,23 @@ The map's SVG carries stable attributes you can target from CSS or tests, so you
 screen.getByRole("img").querySelector('[data-country-code="US"]');
 ```
 
+## Strict Content Security Policy
+
+By default the map styles its countries with `style` attributes. When the page is rendered on the server (Next.js, Remix, `renderToString`) and its Content Security Policy has `style-src` without `'unsafe-inline'`, the browser drops those attributes and the map shows black. Pages rendered only in the browser are not affected.
+
+Pass `styleMode="attributes"` and import the stylesheet once:
+
+```tsx
+import WorldMap from "react-svg-worldmap";
+import "react-svg-worldmap/styles.css";
+
+<WorldMap data={data} styleMode="attributes" />;
+```
+
+The countries and disputed territories then get SVG presentation attributes (`fill`, `fill-opacity`, `stroke`, ...), which a CSP does not block, and the other parts of the map (the hidden data list, the zoom buttons, the zoom transition) get class names that `styles.css` styles. Serve the stylesheet from your own origin, as `style-src 'self'` allows. The figure's background colour is set from script after the page loads.
+
+In this mode `styleFunction` applies only its presentation properties: `fill`, `fillOpacity`, `fillRule`, `stroke`, `strokeWidth`, `strokeOpacity`, `strokeDasharray`, `strokeDashoffset`, `strokeLinecap`, `strokeLinejoin`, `strokeMiterlimit`, `opacity`, `cursor`, `filter`, `clipPath`, `mask`, `pointerEvents`, `visibility`, `display`, `color`, `paintOrder`, `shapeRendering` and `vectorEffect`. Others (such as `transition`) are left out; set them in your own stylesheet with `regionClassName`. A nonce does not help here: CSP nonces apply to `<style>` elements, not to `style` attributes.
+
 ## Sizing
 
 The `size` can be a number specifying the width of the map, in pixels. It can also be one of the following aliases:

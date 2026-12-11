@@ -13,6 +13,8 @@ sidebar_position: 4
 - `MapTheme`: the union of available themes, `"default" | "atlas" | "atlasLight"`.
 - `mapThemeOptions`: the list of available themes.
 - `MapPreset`: the union of available presets, `"v3"`.
+- `StyleMode`: how the map applies its styles, `"inline" | "attributes"`.
+- `styleModeOptions`: the list of style modes.
 - `ISOCode`: the ISO code available to name countries.
 - `DataItem`: the type for each country's value to be passed in the `data` prop.
 - `Data`: it's just `DataItem[]`, for more convenience.
@@ -74,6 +76,7 @@ sidebar_position: 4
 | `projection` | <code>'mercator' &#124; 'equalEarth'</code> | Map projection. Default `mercator`. `equalEarth` shows countries at their true relative size. See [Projections](./customization.md#projections) and the [Projections and themes example](/examples/projections-and-themes). |
 | :construction: `type` :construction: | `string` | Select type of map you want, either "tooltip" or "marker". <br />:memo: This functionality not only complicates the code, but is infrequently used and needs to be redesigned to make it better. For now it is deprecated and has no effect. :memo: |
 | `styleFunction` | `(context: CountryContext) => React.CSSProperties` | A callback function to customize styling of each country (see [Custom styles example](/examples/custom-style)) |
+| `styleMode` | <code>'inline' &#124; 'attributes'</code> | How the map applies its styles. `inline` (default) uses `style` attributes, as before. `attributes` uses SVG presentation attributes and class names styled by `react-svg-worldmap/styles.css`, so server-rendered pages work under a strict Content Security Policy (no `'unsafe-inline'` in `style-src`). See [Strict Content Security Policy](./customization.md#strict-content-security-policy). |
 | `hrefFunction` | <code>(context: CountryContext) => object &#124; string &#124; undefined</code> | A callback function to bind an href link to each country. The return can be the target URL as a string or an object specifying props passed to the anchor element (e.g. `href` and `target`). (see [Href binding example](/examples/links)) |
 | `tooltipTextFunction` | `(context: CountryContext) => string` | A callback function to customize tooltip text (see [Localization example](/examples/localization)) |
 | `onClickFunction` | `(context: CountryContext & {event: React.MouseEvent}) => void` | A callback function to add custom onclick logic (see [Tooltips and clicks example](/examples/tooltips-and-clicks)) |

@@ -98,5 +98,24 @@ describe.skipIf(regionsPackage == null && !required)(
       expect(governing.supports("IL")).toBe(false);
       expect(all.supports("IL")).toBe(true);
     });
+
+    it('draws its regions without style attributes in styleMode="attributes"', async () => {
+      const { container } = render(
+        <WorldMap
+          data={[{ country: "ca", value: 1 }]}
+          size={640}
+          zoom={{ initialScale: 4 }}
+          detailLevel="regions"
+          detailProvider={regionsPackage!.createRegionsDetailProvider({
+            countries: ["CA"],
+          })}
+          styleMode="attributes"
+        />,
+      );
+      await waitFor(() =>
+        expect(regionIds(container).length).toBeGreaterThan(0),
+      );
+      expect(container.querySelectorAll("svg [style]")).toHaveLength(0);
+    });
   },
 );

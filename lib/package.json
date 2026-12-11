@@ -1,6 +1,6 @@
 {
   "name": "react-svg-worldmap",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "license": "MIT",
   "displayName": "React Worldmap",
   "description": "Free React world map and choropleth in SVG: no API key, no tiles, no limits. Equal Earth, zoom, pins and labels, optional states and provinces, TypeScript types.",
@@ -14,11 +14,14 @@
     "dist/index.cjs",
     "dist/index.d.ts",
     "dist/index.d.cts",
+    "dist/styles.css",
     "dist/map-assets/countries-detailed.cjs",
     "dist/map-assets/water.cjs",
     "dist/map-assets/countries-fine/*.cjs"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "engines": {
     "node": ">=18"
   },
@@ -38,7 +41,8 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
-    }
+    },
+    "./styles.css": "./dist/styles.css"
   },
   "typesVersions": {
     "*": {
